@@ -1,0 +1,46 @@
+<app-overview-panel title="DASHBOARD.TODAY_SCHEDULE" link="/dashboard/queue" linkLabel="NAV.QUEUE" icon="pi-desktop">
+  <div class="mt-6 grid grid-cols-2">
+    <div class="min-w-0 pe-4">
+      <p class="text-2xl font-bold text-heading">{{ next() ? (next()!.timeSlot | localeTime) : '—' }}</p>
+      <p class="mt-1 text-muted">{{ 'DASHBOARD.NEXT_APPOINTMENT' | translate }}</p>
+    </div>
+    <div class="min-w-0 border-s border-line ps-4">
+      <p class="truncate text-lg leading-8 font-semibold text-heading">{{ next()?.patientName ?? '—' }}</p>
+      <p class="mt-1 text-muted">{{ (next() ? (next()!.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') : 'DASHBOARD.NONE') | translate }}</p>
+    </div>
+  </div>
+
+  <h2 class="mt-8 text-xl">{{ 'DASHBOARD.QUEUE_SECTION' | translate }}</h2>
+  @if (upcoming().length) {
+    <ol class="mt-3 grid gap-2">
+      @for (appointment of upcoming().slice(0, 4); track appointment.id) {
+        <li class="flex items-center justify-between gap-3 rounded-lg bg-hover px-4 py-3">
+          <div class="min-w-0">
+            <p class="truncate font-semibold text-heading">{{ appointment.patientName }}</p>
+            <p class="text-sm text-muted">{{ appointment.timeSlot | localeTime }}</p>
+          </div>
+          <app-status-badge [status]="appointment.status" />
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="mt-3 rounded-lg border border-line bg-hover px-4 py-6 text-center text-muted">{{ 'DASHBOARD.NO_UPCOMING' | translate }}</p>
+  }
+
+  <div class="mt-auto pt-6">
+    <div class="h-3 overflow-hidden rounded-full bg-sunken" aria-hidden="true">
+      <div class="h-full rounded-full bg-brand" [style.width.%]="progress() * 100"></div>
+    </div>
+    <div class="mt-3 flex flex-wrap justify-between gap-3 text-muted">
+      <span class="legend done">{{ today().completed | localeNumber }} {{ 'DASHBOARD.EXAMINED' | translate }}</span>
+      <span class="legend">{{ today().waiting | localeNumber }} {{ 'QUEUE.WAITING' | translate }}</span>
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button type="button" class="btn btn-sm gray" (click)="dialogs.newPatient()">
+        <i class="pi pi-user-plus" aria-hidden="true"></i>{{ 'DASHBOARD.ADD_PATIENT' | translate }}
+      </button>
+      <a class="btn btn-sm gray" routerLink="/dashboard/branches"><i class="pi pi-calendar-clock" aria-hidden="true"></i>{{ 'DASHBOARD.WORK_HOURS' | translate }}</a>
+      <a class="btn btn-sm gray" routerLink="/dashboard/whatsapp"><i class="pi pi-comment" aria-hidden="true"></i>{{ 'DASHBOARD.MESSAGES' | translate }}</a>
+    </div>
+  </div>
+</app-overview-panel>

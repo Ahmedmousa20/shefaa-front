@@ -5,8 +5,8 @@ import { Subject } from 'rxjs';
 export class SharedService {
   sideMenuToggle$ = new Subject<void>();
 
-  // A booking was added from the top bar: an open list, queue or overview loads itself again
-  bookingSaved$ = new Subject<void>();
+  // A booking or a patient was added from outside its list: an open list, queue or overview loads itself again
+  clinicDataSaved$ = new Subject<void>();
 
   toggleSideMenu(): void {
     this.sideMenuToggle$.next();

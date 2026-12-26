@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+// The lines between the cells are the gaps, so they fit any number of columns
+dl {
+  gap: 1px;
+  background: var(--color-line);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.5rem;
+  background: var(--color-surface);
+}

@@ -1,21 +1,19 @@
-.kpi-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem;
-  text-align: end;
+:host {
+  display: block;
 }
-.kpi-title { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.5rem; }
-.kpi-value { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); }
-.kpi-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; }
 
-.stat-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  padding: 1rem;
-  text-align: center;
-  i { font-size: 1.25rem; color: var(--color-primary); margin-bottom: 0.5rem; display: block; }
+.rows {
+  display: grid;
+  gap: 1.25rem;
 }
-.stat-value { font-size: 1.125rem; font-weight: 700; color: var(--text-primary); }
-.stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+@media (min-width: 1280px) {
+  .rows {
+    grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  }
+
+  // Today's schedule stands beside two rows
+  .tall {
+    grid-row: span 2;
+  }
+}

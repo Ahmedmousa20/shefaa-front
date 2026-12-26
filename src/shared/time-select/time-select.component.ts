@@ -2,7 +2,7 @@ import { Component, computed, forwardRef, inject, input, signal } from '@angular
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Select } from 'primeng/select';
 import { LanguageService } from '@/services/shared/language.service';
-import { toMinutes, toTime12 } from '@/utils/time';
+import { formatMinutes, toMinutes, toTime12 } from '@/utils/time';
 
 const STEP = 30;
 
@@ -28,11 +28,10 @@ export class TimeSelectComponent implements ControlValueAccessor {
     const current = toMinutes(this.value());
     if (current !== null && !times.includes(current)) times.push(current);
 
-    const locale = this.language.getLocale() === 'ar-EG' ? 'ar-EG-u-nu-arab' : 'en-US';
-    const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+    const locale = this.language.getLocale();
     return times
       .sort((a, b) => a - b)
-      .map((minutes) => ({ label: format.format(minutes * 60_000), value: toTime12(minutes) }));
+      .map((minutes) => ({ label: formatMinutes(minutes, locale), value: toTime12(minutes) }));
   });
 
   protected onChange: (value: string) => void = () => {};

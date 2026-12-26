@@ -1,11 +1,10 @@
-import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
-import { UrlService } from '@/services/url.service';
+import { inject, Injectable } from '@angular/core';
+import { map, Observable } from 'rxjs';
 import { DashboardOverview } from '@/models/clinic/dashboard/dashboard-overview';
-import { BookingTrend } from '@/models/clinic/dashboard/booking-trend';
-import { SingleResponseData } from '@/models/shared/response/single-response-data';
-import { ListResponseData } from '@/models/shared/response/list-response-data';
+import { ResponseData } from '@/models/shared/response/response-data';
+import { UrlService } from '@/services/url.service';
+import { unwrapResponse } from '@/utils/api-response';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
@@ -13,15 +12,8 @@ export class DashboardService {
   private http = inject(HttpClient);
 
   getOverview(): Observable<DashboardOverview> {
-    return this.http.get<SingleResponseData<DashboardOverview>>(
-      this.urlService.URLS['DASHBOARD_OVERVIEW'], { withCredentials: true }
-    ).pipe(map((r) => r.data));
-  }
-
-  getBookingTrend(days: number = 14): Observable<BookingTrend[]> {
-    return this.http.get<ListResponseData<BookingTrend>>(
-      this.urlService.URLS['DASHBOARD_BOOKING_TREND'],
-      { params: { days: days.toString() }, withCredentials: true }
-    ).pipe(map((r) => r.data as BookingTrend[]));
+    return this.http
+      .get<ResponseData<DashboardOverview>>(this.urlService.URLS.DASHBOARD_OVERVIEW)
+      .pipe(map((response) => unwrapResponse<DashboardOverview>(response)));
   }
 }

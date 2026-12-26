@@ -1,0 +1,11 @@
+<dl class="workspace-panel grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+  @for (stat of stats(); track stat.label) {
+    <div class="cell">
+      <span class="icon-circle"><i class="pi" [class]="stat.icon" aria-hidden="true"></i></span>
+      <dd class="mt-4 text-xl font-bold text-heading">
+        {{ stat.value | localeNumber: (stat.percent ? 'percent' : 'decimal') }}@if (stat.unit) { {{ stat.unit | translate }}}
+      </dd>
+      <dt class="mt-1 text-sm text-muted">{{ stat.label | translate }}</dt>
+    </div>
+  }
+</dl>
