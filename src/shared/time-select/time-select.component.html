@@ -1,0 +1,12 @@
+<p-select
+  [options]="options()"
+  optionLabel="label"
+  optionValue="value"
+  [(ngModel)]="value"
+  (onChange)="onChange($event.value)"
+  (onBlur)="onTouched()"
+  [disabled]="disabled()"
+  [ariaLabel]="label()"
+  [checkmark]="true"
+  appendTo="body"
+/>

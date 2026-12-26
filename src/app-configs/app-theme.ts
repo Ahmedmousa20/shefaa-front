@@ -62,7 +62,7 @@ const colors = {
       selectedFocusColor: 'var(--color-primary)',
       icon: { color: 'var(--color-muted)', focusColor: 'var(--color-body)' },
     },
-    optionGroup: { background: 'transparent', color: 'var(--color-muted)' },
+    optionGroup: { background: 'transparent', color: 'var(--color-heading)', fontWeight: '700' },
   },
   navigation: {
     item: {

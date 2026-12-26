@@ -1,8 +1,26 @@
-<section class="auth-page">
-  <header class="fixed-navbar auth-header container mx-auto px-4 flex justify-end h-(--topbar-height) items-center">
-    <app-language-switch />
+<div class="content form-lg">
+  <header class="flex items-center justify-between gap-4 px-6 pt-6 sm:px-10">
+    <a routerLink="/" class="rounded-sm"><app-brand-logo /></a>
+    <app-language-switch class="icon-btn" />
   </header>
-  <main class="container mx-auto px-4 pb-8">
-    <router-outlet></router-outlet>
+  <main class="mx-auto w-full max-w-md px-6 pt-10 pb-12 sm:px-0">
+    <router-outlet />
+    @if (supportUrl) {
+      <p class="mt-6 border-t border-line pt-4 text-center text-muted">
+        {{ 'COMMON.NEED_HELP' | translate }}
+        <a [href]="supportUrl" target="_blank" rel="noopener" class="font-semibold text-heading underline">{{ 'COMMON.WHATSAPP_US' | translate }}</a>
+      </p>
+    }
   </main>
-</section>
+</div>
+<aside class="panel">
+  <app-brand-logo markOnly />
+  <div>
+    <p class="mb-10 text-4xl leading-tight font-bold">{{ 'AUTH.LEFT_SIDE_TITLE' | translate }}</p>
+    <ul>
+      @for (item of points; track item) {
+        <li>{{ item | translate }}</li>
+      }
+    </ul>
+  </div>
+</aside>

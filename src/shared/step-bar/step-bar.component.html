@@ -1,0 +1,8 @@
+<ol class="flex gap-2" [attr.aria-label]="label() | translate">
+  @for (step of steps(); track step; let i = $index) {
+    <li class="flex-1" [class.done]="i < current()" [attr.aria-current]="i + 1 === current() ? 'step' : null">
+      <div class="bar"></div>
+      <span class="mt-2 block text-sm">{{ step | translate }}</span>
+    </li>
+  }
+</ol>

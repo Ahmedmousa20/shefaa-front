@@ -1,0 +1,31 @@
+:host {
+  display: block;
+}
+
+.bar {
+  height: 0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--color-line);
+}
+
+li {
+  color: var(--color-muted);
+
+  &.done {
+    color: var(--color-heading);
+    font-weight: 600;
+  }
+
+  // Each step has its own shade of the brand colour
+  &.done:nth-child(1) .bar {
+    background: var(--color-primary-dark);
+  }
+
+  &.done:nth-child(2) .bar {
+    background: var(--color-brand);
+  }
+
+  &.done:nth-child(3) .bar {
+    background: color-mix(in srgb, var(--color-brand) 65%, var(--color-surface));
+  }
+}

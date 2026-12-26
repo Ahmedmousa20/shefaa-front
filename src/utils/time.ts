@@ -15,3 +15,20 @@ export function toTimeSpan(value: string): string {
 export function toTimeInput(timeSpan: string | undefined): string {
   return timeSpan?.slice(0, 5) ?? '';
 }
+
+// "05:30 PM", "17:30" or "17:30:00" -> 1050. Null when it isn't a time.
+export function toMinutes(value: string | null | undefined): number | null {
+  try {
+    const [hours, minutes] = toTimeSpan(value ?? '').split(':').map(Number);
+    return hours * 60 + minutes;
+  } catch {
+    return null;
+  }
+}
+
+// 1050 -> "05:30 PM"
+export function toTime12(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${pad(hours % 12 || 12)}:${pad(minutes % 60)} ${hours < 12 ? 'AM' : 'PM'}`;
+}

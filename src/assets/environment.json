@@ -1,5 +1,8 @@
 {
   "API_URL": "/api/",
   "VERSION": "1.0.0",
-  "ENVIRONMENT": "development"
+  "ENVIRONMENT": "development",
+  "PUBLIC_DOMAIN": "",
+  "SUBDOMAINS_ENABLED": false,
+  "SUPPORT_WHATSAPP": ""
 }

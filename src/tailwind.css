@@ -62,12 +62,16 @@
   --color-surface-700: var(--color-body);
   --color-surface-900: var(--color-heading);
 
+  /* Side panel of the sign-in pages: dark in both themes */
+  --color-night: #0a0f1a;
+
   --radius-xs: 0.25rem;
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-xl: 1.25rem;
   --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
   --radius-full: 9999px;
 
   --shadow-card: 0 1px 2px rgb(22 36 58 / 4%);

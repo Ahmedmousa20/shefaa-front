@@ -1,6 +1,7 @@
 export const ENDPOINTS = {
   AUTH: {
     LOGIN: 'auth/login',
+    LOGIN_ASSISTANT: 'auth/login-assistant',
     LOGIN_ADMIN: 'auth/login-admin',
     REGISTER: 'auth/register',
     REFRESH: 'auth/refresh',

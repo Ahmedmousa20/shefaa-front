@@ -1,9 +1,49 @@
-.auth-page {
-  min-height: 100vh;
-  background-color: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface-50));
+:host {
+  display: flex;
+  min-height: 100dvh;
 }
 
-// Pinned header blends with the tinted page background instead of the white navbar default.
-.auth-header {
-  background-color: inherit;
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    position: sticky;
+    inset-block-start: 0.75rem;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: min(33%, 32rem);
+    height: calc(100dvh - 1.5rem);
+    margin: 0.75rem;
+    padding: 3rem;
+    overflow-y: auto;
+    border-radius: var(--radius-3xl);
+    background:
+      radial-gradient(circle at 15% 12%, color-mix(in srgb, var(--color-brand) 55%, transparent), transparent 55%),
+      radial-gradient(circle at 100% 90%, color-mix(in srgb, var(--color-brand) 28%, transparent), transparent 45%),
+      var(--color-night);
+    color: #fff;
+
+    app-brand-logo {
+      --color-brand: #5eead4;
+    }
+
+    li {
+      padding-block: 1rem;
+      border-block-start: 1px solid rgb(255 255 255 / 12%);
+      color: rgb(255 255 255 / 80%);
+
+      &:last-child {
+        border-block-end: 1px solid rgb(255 255 255 / 12%);
+      }
+    }
+  }
 }

@@ -5,9 +5,11 @@
   }
 </label>
 <ng-content />
+<div [id]="messagesId()">
 @if (control(); as field) {
   <app-validation-messages [control]="field" />
 }
 @if (hint()) {
   <p class="field-hint">{{ hint() | translate }}</p>
 }
+</div>
