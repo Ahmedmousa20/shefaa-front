@@ -25,7 +25,6 @@ export interface UrlsMap {
   SPECIALTIES: string;
   CITIES: string;
   DASHBOARD_OVERVIEW: string;
-  DASHBOARD_BOOKING_TREND: string;
   PUBLIC_DOCTORS: string;
   PUBLIC_BOOKINGS: string;
   QUEUE_ACTIVE: string;
@@ -60,7 +59,6 @@ export class UrlService {
     SPECIALTIES: '',
     CITIES: '',
     DASHBOARD_OVERVIEW: '',
-    DASHBOARD_BOOKING_TREND: '',
     PUBLIC_DOCTORS: '',
     PUBLIC_BOOKINGS: '',
     QUEUE_ACTIVE: '',
@@ -96,7 +94,6 @@ export class UrlService {
     this.URLS.SPECIALTIES = api + '/specialties';
     this.URLS.CITIES = api + '/cities';
     this.URLS.DASHBOARD_OVERVIEW = api + '/dashboard/overview';
-    this.URLS.DASHBOARD_BOOKING_TREND = api + '/dashboard/booking-trend';
     this.URLS.PUBLIC_DOCTORS = api + '/public/doctors';
     this.URLS.PUBLIC_BOOKINGS = api + '/public/bookings';
     this.URLS.QUEUE_ACTIVE = api + '/appointments/queue/today';

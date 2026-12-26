@@ -1,0 +1,23 @@
+<div class="chart" [class.by-month]="by() === 'month'" aria-hidden="true">
+  @for (point of points(); track point.date; let last = $last) {
+    <div class="column" [class.current]="last">
+      <span class="tooltip">
+        <strong>{{ point.value | localeNumber }}@if (unit()) { {{ unit() | translate }}}</strong>
+        {{ point.date | localeDate: (by() === 'month' ? 'monthYear' : 'dayMonth') }}
+      </span>
+      <div class="track"><div class="bar" [style.height.%]="(point.value / max()) * 100"></div></div>
+      <span class="tick">{{ point.date | localeDate: (by() === 'month' ? 'month' : 'day') }}</span>
+    </div>
+  }
+</div>
+<table class="sr-only">
+  <caption>{{ label() | translate }}</caption>
+  <tbody>
+    @for (point of points(); track point.date) {
+      <tr>
+        <th scope="row">{{ point.date | localeDate: (by() === 'month' ? 'monthYear' : 'dayMonth') }}</th>
+        <td>{{ point.value | localeNumber }}@if (unit()) { {{ unit() | translate }}}</td>
+      </tr>
+    }
+  </tbody>
+</table>

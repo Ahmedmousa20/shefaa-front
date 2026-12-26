@@ -35,7 +35,7 @@ export class AppointmentsListComponent extends BaseListComponent<
 
   override get service() { return this.appointmentService; }
   override initListComponent(): void {
-    this.sharedService.bookingSaved$.pipe(takeUntil(this.destroy$)).subscribe(() => this.reloadList());
+    this.sharedService.clinicDataSaved$.pipe(takeUntil(this.destroy$)).subscribe(() => this.reloadList());
   }
 
   protected override getBreadcrumbKeys() {

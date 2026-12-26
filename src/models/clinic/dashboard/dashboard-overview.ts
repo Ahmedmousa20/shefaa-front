@@ -1,44 +1,47 @@
+import type { AppointmentStatus } from '@/enums/appointment-status.enum';
 import type { Appointment } from '@/models/clinic/appointment';
-import type { BookingTrend } from '@/models/clinic/dashboard/booking-trend';
 
-// The API sends the KPI numbers as text
-export interface KpiCard {
-  label: string;
-  value: string;
-  subValue1Label?: string;
-  subValue1?: string;
-  subValue2Label?: string;
-  subValue2?: string;
-  sparklineData?: number[];
+// The answer of GET /dashboard/overview
+export interface DashboardOverview {
+  today: {
+    total: number;
+    completed: number;
+    remaining: number;
+    waiting: number;
+    collected: number;
+    uncollected: number;
+  };
+  patients: { total: number; newThisMonth: number; newLastMonth: number };
+  bookings: {
+    thisMonth: number;
+    lastMonth: number;
+    onlineThisMonth: number;
+    followUpsThisMonth: number;
+    completedThisMonth: number;
+    noShowsThisMonth: number;
+    daily: DashboardPoint[];
+    monthly: DashboardPoint[];
+  };
+  revenue: { thisMonth: number; lastMonth: number; monthly: DashboardPoint[] };
+  nextAppointment?: Appointment;
+  upcomingToday: Appointment[];
+  pendingOnline: Appointment[];
+  pendingOnlineCount: number;
+  activity: DashboardActivity[];
+  pendingReminders: number;
+  whatsAppMessagesThisMonth: number;
 }
 
-export class DashboardOverview {
-  // subValue1 = examined, subValue2 = remaining
-  declare todayAppointments: KpiCard;
-  // subValue1 = new this month, subValue2 = returning
-  declare totalPatients: KpiCard;
-  // subValue1 = online, subValue2 = phone and walk-in
-  declare newBookings: KpiCard;
-  // subValue1 = collected, subValue2 = uncollected
-  declare todayRevenue: KpiCard;
-  declare bookingTrend: BookingTrend[];
-  declare appointmentDistribution: { month: string; bookingsCount: number }[];
-  declare revenue: { amount: number; percentage: number };
-  declare nextAppointment?: Appointment;
-  declare patientGrowth: {
-    newPatientsThisMonth: number;
-    totalPatients: number;
-    followUpRatio: number;
-    growthPercentage: number;
-  };
-  declare pendingConfirmationCount: number;
-  declare quickStats: {
-    followUpRatio: number;
-    onlineBookingPercentage: number;
-    noShowPercentage: number;
-    uncollectedToday: number;
-    remindersIn24Hours: number;
-    whatsAppMessagesThisMonth: number;
-  };
-  declare todayAppointmentsList: Appointment[];
+export interface DashboardPoint {
+  // "yyyy-MM-dd": the day, or the first day of the month
+  date: string;
+  value: number;
+}
+
+export interface DashboardActivity {
+  appointmentId: number;
+  patientName?: string;
+  status: AppointmentStatus;
+  isNew: boolean;
+  date: string;
 }

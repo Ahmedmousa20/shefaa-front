@@ -32,3 +32,16 @@ export function toTime12(minutes: number): string {
   const pad = (value: number) => String(value).padStart(2, '0');
   return `${pad(hours % 12 || 12)}:${pad(minutes % 60)} ${hours < 12 ? 'AM' : 'PM'}`;
 }
+
+const timeFormats = new Map<string, Intl.DateTimeFormat>();
+
+// 1050 -> "٥:٣٠ م" or "5:30 PM"
+export function formatMinutes(minutes: number, locale: string): string {
+  let format = timeFormats.get(locale);
+  if (!format) {
+    const digits = locale === 'ar-EG' ? 'ar-EG-u-nu-arab' : 'en-US';
+    format = new Intl.DateTimeFormat(digits, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+    timeFormats.set(locale, format);
+  }
+  return format.format(minutes * 60_000);
+}

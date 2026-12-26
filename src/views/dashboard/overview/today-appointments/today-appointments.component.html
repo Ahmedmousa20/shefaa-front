@@ -1,0 +1,48 @@
+<section class="workspace-panel h-full" aria-labelledby="today-appointments-title">
+  <div class="workspace-list-header">
+    <div>
+      <h2 id="today-appointments-title" class="text-xl">{{ 'DASHBOARD.TODAY_TABLE' | translate }}</h2>
+      <p class="mt-1 text-muted">{{ 'DASHBOARD.UPCOMING_SORTED' | translate }}</p>
+    </div>
+    <a class="btn secondary-btn" routerLink="/dashboard/appointments">
+      {{ 'DASHBOARD.VIEW_ALL_APPOINTMENTS' | translate }}
+      @if (total() > appointments().length) { ({{ total() | localeNumber }}) }
+      <i class="pi pi-arrow-right flip-rtl text-xs" aria-hidden="true"></i>
+    </a>
+  </div>
+  @if (appointments().length) {
+    <table class="w-full">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'DASHBOARD.QUEUE_COL' | translate }}</th>
+          <th scope="col">{{ 'DASHBOARD.PATIENT_COL' | translate }}</th>
+          <th scope="col">{{ 'DASHBOARD.TIME_COL' | translate }}</th>
+          <th scope="col">{{ 'DASHBOARD.TYPE_COL' | translate }}</th>
+          <th scope="col">{{ 'DASHBOARD.STATUS_COL' | translate }}</th>
+          <th scope="col">{{ 'DASHBOARD.PAYMENT_COL' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (appointment of appointments(); track appointment.id) {
+          <tr>
+            <td class="position">{{ $index + 1 | localeNumber }}</td>
+            <td class="patient font-semibold text-heading">
+              {{ appointment.patientName }}
+              @if (appointment.isUrgent) { <span class="status-badge danger ms-1">{{ 'APPOINTMENTS.URGENT' | translate }}</span> }
+            </td>
+            <td class="time">{{ appointment.timeSlot | localeTime }}</td>
+            <td class="type">{{ (appointment.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</td>
+            <td class="status"><app-status-badge [status]="appointment.status" /></td>
+            <td class="payment">{{ (appointment.paymentStatus === paymentStatus.Paid ? 'COMMON.PAID' : 'COMMON.UNPAID') | translate }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <app-empty-state icon="pi-calendar" title="DASHBOARD.NO_APPOINTMENTS_TODAY" hint="DASHBOARD.NO_APPOINTMENTS_HINT">
+      <button type="button" class="btn primary-btn" (click)="add.emit()">
+        <i class="pi pi-calendar-plus" aria-hidden="true"></i>{{ 'APPOINTMENTS.ADD' | translate }}
+      </button>
+    </app-empty-state>
+  }
+</section>

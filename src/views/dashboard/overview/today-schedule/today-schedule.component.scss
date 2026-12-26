@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &::before {
+    width: 1rem;
+    height: 0.375rem;
+    border-radius: var(--radius-full);
+    background: var(--color-line-strong);
+    content: '';
+  }
+
+  &.done::before {
+    background: var(--color-brand);
+  }
+}
+
+.gray {
+  border-color: var(--color-line);
+  background: var(--color-hover);
+  color: var(--color-body);
+  font-weight: 600;
+
+  &:hover {
+    background: var(--color-sunken);
+  }
+}

@@ -261,6 +261,29 @@
     }
   }
 
+  // A small figure with its name, for a <div> in a <dl>
+  .stat {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-hover);
+
+    dt {
+      color: var(--color-muted);
+      font-size: 0.8125rem;
+    }
+
+    dd {
+      color: var(--color-heading);
+      font-weight: 700;
+    }
+  }
+
   // ── Status badge ──
   .status-badge {
     display: inline-flex;

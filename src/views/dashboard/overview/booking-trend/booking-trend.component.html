@@ -1,0 +1,20 @@
+<app-overview-panel title="DASHBOARD.BOOKING_TREND" subtitle="DASHBOARD.LAST_14_DAYS" link="/dashboard/appointments" linkLabel="DASHBOARD.VIEW_ALL_APPOINTMENTS">
+  <div class="mt-4 flex flex-1 flex-col gap-5 sm:flex-row">
+    <div class="flex flex-col sm:w-36">
+      <p class="text-muted">{{ 'DASHBOARD.MONTHLY_BOOKINGS' | translate }}</p>
+      <p class="text-3xl font-bold text-heading">{{ bookings().thisMonth | localeNumber }}</p>
+      <app-growth-chip class="mt-1" [value]="monthGrowth()" />
+      <dl class="mt-4 grid gap-2 max-sm:grid-cols-2">
+        <div class="stat"><dt>{{ 'DASHBOARD.EXAMINED' | translate }}</dt><dd>{{ bookings().completedThisMonth | localeNumber }}</dd></div>
+        <div class="stat"><dt>{{ 'APPOINTMENTS.PENDING_CONFIRMATION' | translate }}</dt><dd>{{ pendingCount() | localeNumber }}</dd></div>
+      </dl>
+    </div>
+    <div class="min-h-44 min-w-0 flex-1">
+      @if (hasBookings()) {
+        <app-bar-chart label="DASHBOARD.BOOKING_TREND" [points]="bookings().daily" />
+      } @else {
+        <p class="grid h-full place-items-center text-center text-muted">{{ 'DASHBOARD.NO_BOOKINGS_14' | translate }}</p>
+      }
+    </div>
+  </div>
+</app-overview-panel>

@@ -1,10 +1,17 @@
 import { inject, Pipe, PipeTransform } from '@angular/core';
 import { LanguageService } from '@/services/shared/language.service';
 
-const STYLES: Record<string, Intl.DateTimeFormatOptions> = {
+type DateStyle = 'weekday' | 'date' | 'time' | 'dateTime' | 'day' | 'dayMonth' | 'month' | 'monthYear';
+
+const STYLES: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   weekday: { weekday: 'long', day: 'numeric', month: 'long' },
   date: { day: 'numeric', month: 'long', year: 'numeric' },
-  time: { hour: 'numeric', minute: '2-digit' },
+  time: { hour: 'numeric', minute: '2-digit', hour12: true },
+  dateTime: { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true },
+  day: { day: 'numeric' },
+  dayMonth: { day: 'numeric', month: 'long' },
+  month: { month: 'short' },
+  monthYear: { month: 'long', year: 'numeric' },
 };
 const formats = new Map<string, Intl.DateTimeFormat>();
 
@@ -13,7 +20,7 @@ const formats = new Map<string, Intl.DateTimeFormat>();
 export class LocaleDatePipe implements PipeTransform {
   private language = inject(LanguageService);
 
-  transform(value: Date | string | null | undefined, style: 'weekday' | 'date' | 'time' = 'date'): string {
+  transform(value: Date | string | null | undefined, style: DateStyle = 'date'): string {
     if (!value) return '';
     const locale = this.language.getLocale();
     const key = `${locale}|${style}`;
@@ -22,6 +29,8 @@ export class LocaleDatePipe implements PipeTransform {
       format = new Intl.DateTimeFormat(locale === 'ar-EG' ? 'ar-EG-u-nu-arab' : 'en-GB', { timeZone: 'Africa/Cairo', ...STYLES[style] });
       formats.set(key, format);
     }
-    return format.format(new Date(value));
+    // A date without a time is the same day in every time zone
+    const isDateOnly = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(T00:00:00)?$/.test(value);
+    return format.format(new Date(isDateOnly ? `${value.slice(0, 10)}T12:00:00Z` : value));
   }
 }

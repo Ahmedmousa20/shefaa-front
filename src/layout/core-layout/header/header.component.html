@@ -31,7 +31,7 @@
       {{ today | localeDate: 'weekday' }}
     </p>
     @if (!isAdmin) {
-      <button type="button" class="btn btn-lg primary-btn shadow-action max-sm:size-11 max-sm:p-0" (click)="newBooking()" [attr.aria-label]="'NAV.NEW_BOOKING' | translate">
+      <button type="button" class="btn btn-lg primary-btn shadow-action max-sm:size-11 max-sm:p-0" (click)="dialogs.newBooking()" [attr.aria-label]="'NAV.NEW_BOOKING' | translate">
         <i class="pi pi-calendar-plus" aria-hidden="true"></i>
         <span class="max-sm:hidden">{{ 'NAV.NEW_BOOKING' | translate }}</span>
       </button>
