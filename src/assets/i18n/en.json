@@ -95,7 +95,24 @@
     "COPIED": "✓ Copied",
     "CHANGED_BY_OTHERS": "Someone else changed this record. Reload and try again",
     "ALREADY_EXISTS": "This record already exists",
-    "IN_USE": "This can't be deleted because other records use it"
+    "IN_USE": "This can't be deleted because other records use it",
+    "INTERNAL_ERROR": "Something went wrong on our side. Try again shortly",
+    "INVALID_DATE": "Enter a valid date",
+    "NOT_FOUND": "This record wasn't found",
+    "RETRY": "Try again",
+    "LOAD_FAILED": "We couldn't load the data",
+    "LOAD_FAILED_HINT": "Check your internet connection and try again.",
+    "DARK_MODE": "Dark mode",
+    "LIGHT_MODE": "Light mode",
+    "LOCKED": "Available with a subscription",
+    "NO_RESULTS": "No results",
+    "OPTIONAL": "optional",
+    "SUCCESS_SUMMARY": "Done",
+    "SUCCESS_DETAIL": "The operation was completed.",
+    "INFO_SUMMARY": "Note",
+    "WARN_SUMMARY": "Attention",
+    "ERROR_SUMMARY": "Something went wrong",
+    "ERROR_DETAIL": "We couldn't complete this. Try again."
   },
   "SIDE_MENU": {
     "DASHBOARD": "Dashboard",
@@ -845,7 +862,68 @@
       "rowsPerPageLabel": "Rows per page",
       "jumpToPageDropdownLabel": "Choose a page to jump to",
       "jumpToPageInputLabel": "Enter a page number"
-    }
+    },
+    "dayNames": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "dayNamesShort": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "dayNamesMin": [
+      "Su",
+      "Mo",
+      "Tu",
+      "We",
+      "Th",
+      "Fr",
+      "Sa"
+    ],
+    "monthNames": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "monthNamesShort": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "am": "AM",
+    "pm": "PM",
+    "dateFormat": "dd/mm/yy",
+    "firstDayOfWeek": 6,
+    "today": "Today",
+    "clear": "Clear"
   },
   "ADMIN": {
     "TITLE": "Platform administration",
@@ -914,5 +992,28 @@
     "REQUIRED": "Choose a file",
     "TOO_LARGE": "The file is too large",
     "INVALID_TYPE": "This image type isn't allowed"
+  },
+  "SHELL": {
+    "MY_CLINIC": "My clinic",
+    "COLLAPSE": "Collapse menu",
+    "EXPAND": "Expand menu",
+    "TRIAL_LEFT": "Free trial: {{days}} left",
+    "TRIAL_ENDED": "Your free trial has ended",
+    "PLAN_ENDED": "Your subscription has ended",
+    "ENDED_HINT": "Your data is safe, but new bookings and additions are paused until you subscribe.",
+    "DAYS": {
+      "zero": "0 days",
+      "one": "1 day",
+      "two": "2 days",
+      "few": "{{count}} days",
+      "many": "{{count}} days",
+      "other": "{{count}} days"
+    },
+    "PATIENTS": "Patients",
+    "WHATSAPP": "WhatsApp messages",
+    "USAGE": "{{used}} of {{limit}}",
+    "NO_PATIENT": "No patient with this name or number",
+    "SEARCH_FAILED": "Search isn't working right now. Try again",
+    "BREADCRUMB": "Breadcrumb"
   }
 }

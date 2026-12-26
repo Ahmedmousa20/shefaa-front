@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BaseCrudService } from '@/abstracts/base-crud-service';
 import { CastResponseContainer } from 'cast-response';
 import { Subscription } from '@/models/clinic/subscription';
+import { PlanLimitsUsage } from '@/models/clinic/plan-limits-usage';
 import { Observable, map } from 'rxjs';
 
 @CastResponseContainer({
@@ -15,6 +16,12 @@ export class SubscriptionService extends BaseCrudService<Subscription> {
 
   override getUrlSegment(): string {
     return this.urlService.URLS.SUBSCRIPTIONS;
+  }
+
+  loadUsage(): Observable<PlanLimitsUsage> {
+    return this.http
+      .get<{ data: PlanLimitsUsage }>(this.getUrlSegment() + '/plan-limits')
+      .pipe(map((response) => response.data));
   }
 
   loadCurrent(): Observable<Subscription> {

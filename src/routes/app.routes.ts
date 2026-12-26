@@ -1,6 +1,8 @@
+import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard } from '@/guards/auth-guard';
 import { adminGuard } from '@/guards/admin-guard';
+import { doctorGuard } from '@/guards/doctor-guard';
 import { appointmentResolver } from '@/resolvers/clinic/appointment.resolver';
 import { patientResolver } from '@/resolvers/clinic/patient.resolver';
 import { branchResolver } from '@/resolvers/clinic/branch.resolver';
@@ -53,6 +55,14 @@ export const routes: Routes = [
 
   // ── Dashboard (auth required) ──
   {
+    path: 'dashboard/queue/waiting-screen',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('../views/dashboard/queue/waiting-screen/waiting-screen.component').then(
+        (m) => m.WaitingScreenComponent
+      ),
+  },
+  {
     path: 'dashboard',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -63,6 +73,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'overview', pathMatch: 'full' },
       {
         path: 'overview',
+        canActivate: [doctorGuard],
         loadComponent: () =>
           import('../views/dashboard/overview/overview.component').then(
             (m) => m.OverviewComponent
@@ -70,18 +81,13 @@ export const routes: Routes = [
       },
       {
         path: 'queue',
+        data: { title: 'NAV.QUEUE' },
         loadComponent: () =>
           import('../views/dashboard/queue/queue.component').then((m) => m.QueueComponent),
       },
       {
-        path: 'queue/waiting-screen',
-        loadComponent: () =>
-          import('../views/dashboard/queue/waiting-screen/waiting-screen.component').then(
-            (m) => m.WaitingScreenComponent
-          ),
-      },
-      {
         path: 'appointments',
+        data: { title: 'NAV.APPOINTMENTS' },
         resolve: { list: appointmentResolver },
         loadComponent: () =>
           import(
@@ -90,6 +96,7 @@ export const routes: Routes = [
       },
       {
         path: 'patients',
+        data: { title: 'NAV.PATIENTS' },
         resolve: { list: patientResolver },
         loadComponent: () =>
           import('../views/dashboard/patients/patients-list.component').then(
@@ -98,6 +105,8 @@ export const routes: Routes = [
       },
       {
         path: 'whatsapp',
+        canActivate: [doctorGuard],
+        data: { title: 'NAV.WHATSAPP' },
         loadComponent: () =>
           import('../views/dashboard/whatsapp/whatsapp.component').then(
             (m) => m.WhatsappComponent
@@ -105,6 +114,8 @@ export const routes: Routes = [
       },
       {
         path: 'reminders',
+        canActivate: [doctorGuard],
+        data: { title: 'NAV.REMINDERS' },
         loadComponent: () =>
           import('../views/dashboard/reminders/reminders.component').then(
             (m) => m.RemindersComponent
@@ -112,6 +123,8 @@ export const routes: Routes = [
       },
       {
         path: 'automation',
+        canActivate: [doctorGuard],
+        data: { title: 'NAV.AUTOMATION' },
         loadComponent: () =>
           import('../views/dashboard/automation/automation.component').then(
             (m) => m.AutomationComponent
@@ -119,6 +132,8 @@ export const routes: Routes = [
       },
       {
         path: 'accounts',
+        canActivate: [doctorGuard],
+        data: { title: 'NAV.ACCOUNTS' },
         loadComponent: () =>
           import('../views/dashboard/accounts/accounts.component').then(
             (m) => m.AccountsComponent
@@ -126,11 +141,15 @@ export const routes: Routes = [
       },
       {
         path: 'team',
+        canActivate: [doctorGuard],
+        data: { title: 'NAV.TEAM' },
         loadComponent: () =>
           import('../views/dashboard/team/team.component').then((m) => m.TeamComponent),
       },
       {
         path: 'branches',
+        canActivate: [doctorGuard],
+        data: { title: 'NAV.BRANCHES' },
         resolve: { list: branchResolver },
         loadComponent: () =>
           import('../views/dashboard/branches/branches-list.component').then(
@@ -139,6 +158,8 @@ export const routes: Routes = [
       },
       {
         path: 'profile-page',
+        canActivate: [doctorGuard],
+        data: { title: 'NAV.PROFILE_PAGE' },
         loadComponent: () =>
           import('../views/dashboard/profile-page/profile-page.component').then(
             (m) => m.ProfilePageComponent
@@ -146,6 +167,8 @@ export const routes: Routes = [
       },
       {
         path: 'settings',
+        canActivate: [doctorGuard],
+        data: { title: 'NAV.SETTINGS' },
         loadComponent: () =>
           import('../views/dashboard/settings/settings.component').then(
             (m) => m.SettingsComponent
@@ -153,6 +176,8 @@ export const routes: Routes = [
       },
       {
         path: 'upgrade',
+        canActivate: [doctorGuard],
+        data: { title: 'NAV.UPGRADE' },
         resolve: { subscription: subscriptionResolver },
         loadComponent: () =>
           import('../views/dashboard/upgrade/upgrade.component').then(
@@ -161,6 +186,8 @@ export const routes: Routes = [
       },
       {
         path: 'account',
+        canActivate: [doctorGuard],
+        data: { title: 'NAV.ACCOUNT' },
         loadComponent: () =>
           import('../views/dashboard/account/account.component').then(
             (m) => m.AccountComponent
@@ -181,30 +208,44 @@ export const routes: Routes = [
       { path: '', redirectTo: 'doctors', pathMatch: 'full' },
       {
         path: 'doctors',
+        data: { title: 'ADMIN.DOCTORS' },
         resolve: { list: adminDoctorResolver },
         loadComponent: () =>
           import('../views/admin/admin-doctors/admin-doctors-list.component').then((m) => m.AdminDoctorsListComponent),
       },
       {
         path: 'subscriptions',
+        data: { title: 'ADMIN.SUBSCRIPTIONS' },
         resolve: { list: adminSubscriptionResolver },
         loadComponent: () =>
           import('../views/admin/admin-subscriptions/admin-subscriptions-list.component').then((m) => m.AdminSubscriptionsListComponent),
       },
       {
         path: 'cities',
+        data: { title: 'ADMIN.CITIES' },
         resolve: { list: adminCityResolver },
         loadComponent: () =>
           import('../views/admin/admin-cities/admin-cities-list.component').then((m) => m.AdminCitiesListComponent),
       },
       {
         path: 'specialties',
+        data: { title: 'ADMIN.SPECIALTIES' },
         resolve: { list: adminSpecialtyResolver },
         loadComponent: () =>
           import('../views/admin/admin-specialties/admin-specialties-list.component').then((m) => m.AdminSpecialtiesListComponent),
       },
     ],
   },
+
+  // ── Shared components in every state, in development only ──
+  ...(isDevMode()
+    ? [
+        {
+          path: 'style-guide',
+          loadComponent: () => import('../views/style-guide/style-guide.component').then((m) => m.StyleGuideComponent),
+        },
+      ]
+    : []),
 
   // ── Fallback ──
   {

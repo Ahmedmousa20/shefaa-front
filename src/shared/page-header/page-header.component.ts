@@ -1,42 +1,16 @@
-import { Component, inject, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
-import { SharedService } from '@/services/shared.service';
+import { booleanAttribute, Component, input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
-// Title row of the merchant pages: menu button, title, optional subtitle and back link, actions on the other side.
+// Title row of a page. The page's actions go inside the tag.
 @Component({
   selector: 'app-page-header',
-  imports: [TranslateModule, RouterLink],
-  template: `
-    @if (backLink(); as link) {
-      <a class="mw-back" [routerLink]="link"><i class="pi pi-arrow-right rtl-only" aria-hidden="true"></i
-        ><i class="pi pi-arrow-left ltr-only" aria-hidden="true"></i>{{ backLabel() | translate }}</a>
-    }
-    <header class="mw-header">
-      <div>
-        <div class="mw-title">
-          <button type="button" class="order-button icon-only" [attr.aria-label]="'COMMON.MENU' | translate"
-            (click)="sharedService.toggleSideMenu()"><i class="pi pi-objects-column" aria-hidden="true"></i></button>
-          <h1 dir="auto">{{ title() | translate }}</h1>
-          <ng-content select="[titleExtra]"></ng-content>
-        </div>
-        @if (subtitle()) {
-          <p class="mw-subtitle">{{ subtitle() | translate }}</p>
-        }
-      </div>
-      <div class="mw-actions"><ng-content></ng-content></div>
-    </header>
-  `,
-  styles: `
-    :host { display: block; }
-    :host-context([dir='ltr']) .rtl-only, :host-context([dir='rtl']) .ltr-only { display: none; }
-  `,
+  imports: [TranslatePipe],
+  templateUrl: './page-header.component.html',
+  styleUrl: './page-header.component.scss',
 })
 export class PageHeaderComponent {
-  sharedService = inject(SharedService);
-  // Translation key, or plain text (a product name)
-  title = input.required<string>();
-  subtitle = input<string>('');
-  backLink = input<string | unknown[] | null>(null);
-  backLabel = input<string>('COMMON.BACK');
+  // Translation keys
+  readonly title = input.required<string>();
+  readonly subtitle = input('');
+  readonly large = input(false, { transform: booleanAttribute });
 }

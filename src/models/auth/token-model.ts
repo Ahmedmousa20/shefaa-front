@@ -9,4 +9,6 @@ export interface TokenModel {
   role: UserRole;
   displayName: string;
   slug: string;
+  specialtyName?: string;
+  specialtyNameAr?: string;
 }

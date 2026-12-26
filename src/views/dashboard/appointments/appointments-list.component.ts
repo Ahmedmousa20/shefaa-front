@@ -6,6 +6,8 @@ import { PaginatorModule } from 'primeng/paginator';
 import { InputTextModule } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { TranslateModule } from '@ngx-translate/core';
+import { takeUntil } from 'rxjs';
+import { SharedService } from '@/services/shared.service';
 import { BaseListComponent } from '@/abstracts/base-components/base-list/base-list.component';
 import { Appointment } from '@/models/clinic/appointment';
 import { AppointmentFilter } from '@/models/clinic/filters/appointment-filter';
@@ -28,10 +30,13 @@ export class AppointmentsListComponent extends BaseListComponent<
 > {
   dialogSize = { width: '100%', maxWidth: '720px' };
   appointmentService = inject(AppointmentService);
+  private sharedService = inject(SharedService);
   filterModel: AppointmentFilter = new AppointmentFilter();
 
   override get service() { return this.appointmentService; }
-  override initListComponent(): void {}
+  override initListComponent(): void {
+    this.sharedService.bookingSaved$.pipe(takeUntil(this.destroy$)).subscribe(() => this.reloadList());
+  }
 
   protected override getBreadcrumbKeys() {
     return [{ labelKey: 'SIDE_MENU.APPOINTMENTS' }];
@@ -48,8 +53,8 @@ export class AppointmentsListComponent extends BaseListComponent<
 
   getStatusClass(status: number): string {
     const classes: Record<number, string> = {
-      0: 'status-pending', 1: 'status-confirmed', 2: 'status-checked-in',
-      3: 'status-with-doctor', 4: 'status-completed', 5: 'status-cancelled', 6: 'status-no-show',
+      0: 'warning', 1: 'info', 2: 'brand',
+      3: 'brand', 4: 'success', 5: 'danger', 6: 'danger',
     };
     return classes[status] ?? '';
   }

@@ -1,0 +1,9 @@
+<header class="mb-5 flex flex-wrap items-end justify-between gap-4">
+  <div class="min-w-0">
+    <h1 class="text-2xl" [class.lg:text-4xl]="large()">{{ title() | translate }}</h1>
+    @if (subtitle()) {
+      <p class="mt-1 text-muted">{{ subtitle() | translate }}</p>
+    }
+  </div>
+  <div class="flex flex-wrap items-center gap-2 empty:hidden"><ng-content /></div>
+</header>

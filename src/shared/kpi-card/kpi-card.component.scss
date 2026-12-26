@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+.bars {
+  display: flex;
+  justify-content: space-between;
+  height: 2.125rem;
+
+  span {
+    width: 2px;
+    border-radius: 1px;
+    background: var(--color-line-strong);
+  }
+
+  .first {
+    background: var(--color-brand);
+  }
+
+  .second {
+    background: var(--color-accent);
+  }
+}

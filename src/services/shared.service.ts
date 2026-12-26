@@ -1,16 +1,14 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class SharedService {
   sideMenuToggle$ = new Subject<void>();
-  isDarkMode$ = new BehaviorSubject<boolean>(false);
+
+  // A booking was added from the top bar: an open list, queue or overview loads itself again
+  bookingSaved$ = new Subject<void>();
 
   toggleSideMenu(): void {
     this.sideMenuToggle$.next();
-  }
-
-  toggleDarkMode(): void {
-    this.isDarkMode$.next(!this.isDarkMode$.value);
   }
 }

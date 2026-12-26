@@ -55,7 +55,9 @@
               {
                 "glob": "**/*",
                 "input": "public",
-                "ignore": ["assets/i18n/*.json"]
+                "ignore": [
+                  "assets/i18n/*.json"
+                ]
               },
               {
                 "glob": "**/*",
@@ -64,6 +66,7 @@
               }
             ],
             "styles": [
+              "src/tailwind.css",
               "src/styles.scss"
             ],
             "outputPath": "dist/sehatak-frontend",
@@ -143,6 +146,7 @@
               }
             ],
             "styles": [
+              "src/tailwind.css",
               "src/styles.scss"
             ]
           }

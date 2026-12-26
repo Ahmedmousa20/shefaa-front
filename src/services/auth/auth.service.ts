@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, map, Observable } from 'rxjs';
+import { BehaviorSubject, finalize, map, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { Router } from '@angular/router';
 import { UrlService } from '@/services/url.service';
 import { ENDPOINTS } from '@/constants/endpoints';
@@ -15,8 +15,8 @@ export interface AuthUser {
   displayName: string;
   slug: string;
   role: UserRole;
-  // Not part of the login answer yet, so it stays empty
   specialtyName?: string;
+  specialtyNameAr?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -27,6 +27,7 @@ export class AuthService {
 
   private userSubject = new BehaviorSubject<AuthUser | null>(this.loadUserFromStorage());
   user$ = this.userSubject.asObservable();
+  private refresh$?: Observable<TokenModel>;
 
   private get baseUrl(): string {
     return this.urlService.URLS.MAIN_URL;
@@ -60,8 +61,12 @@ export class AuthService {
       displayName: session.displayName,
       slug: session.slug,
       role: session.role,
+      specialtyName: session.specialtyName,
+      specialtyNameAr: session.specialtyNameAr,
     };
     localStorage.setItem('auth_token', session.token);
+    if (session.refreshToken) localStorage.setItem('auth_refresh_token', session.refreshToken);
+    else localStorage.removeItem('auth_refresh_token');
     localStorage.setItem('auth_user', JSON.stringify(user));
     this.userSubject.next(user);
   }
@@ -82,13 +87,42 @@ export class AuthService {
     return this.isLoggedIn() && this.userSubject.value?.role === UserRole.Admin;
   }
 
+  isDoctor(): boolean {
+    return this.isLoggedIn() && this.userSubject.value?.role === UserRole.Doctor;
+  }
+
   getUser(): BehaviorSubject<AuthUser | null> {
     return this.userSubject;
   }
 
+  // A refresh token works once, so requests that fail together share one renewal
+  refreshSession(): Observable<TokenModel> {
+    const refreshToken = localStorage.getItem('auth_refresh_token');
+    if (!refreshToken) return throwError(() => new Error('No refresh token'));
+
+    this.refresh$ ??= this.http
+      .post<ResponseData<TokenModel>>(`${this.baseUrl}${ENDPOINTS.AUTH.REFRESH}`, { refreshToken })
+      .pipe(
+        map((response) => unwrapResponse<TokenModel>(response)),
+        tap((session) => this.saveSession(session)),
+        finalize(() => (this.refresh$ = undefined)),
+        shareReplay(1)
+      );
+    return this.refresh$;
+  }
+
   logout(): void {
+    const refreshToken = localStorage.getItem('auth_refresh_token');
+    if (refreshToken) {
+      this.http.post(`${this.baseUrl}${ENDPOINTS.AUTH.LOGOUT}`, { refreshToken }).subscribe({ error: () => {} });
+    }
+    this.endSession();
+  }
+
+  endSession(): void {
     const loginUrl = this.isAdmin() ? '/admin/login' : '/login';
     localStorage.removeItem('auth_token');
+    localStorage.removeItem('auth_refresh_token');
     localStorage.removeItem('auth_user');
     this.userSubject.next(null);
     this.router.navigate([loginUrl]);
