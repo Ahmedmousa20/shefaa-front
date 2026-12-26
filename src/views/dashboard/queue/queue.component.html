@@ -1,0 +1,53 @@
+<div class="p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div class="flex items-center gap-3">
+      <button type="button" class="btn primary-btn flex items-center" (click)="openWaitingScreen()">
+        <i class="pi pi-desktop" aria-hidden="true"></i>
+        <span>{{ 'QUEUE.WAITING_SCREEN' | translate }}</span>
+      </button>
+      <button type="button" class="btn primary-btn flex items-center">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        <span>{{ 'QUEUE.ADD_TO_QUEUE' | translate }}</span>
+      </button>
+    </div>
+    <div class="text-end">
+      <h1 class="text-2xl font-bold text-surface-900">{{ 'QUEUE.TITLE' | translate }}</h1>
+      <p class="text-sm text-surface-500">{{ 'QUEUE.AUTO_REFRESH' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <!-- With Doctor + Waiting -->
+    <div class="queue-column">
+      <div class="queue-header">
+        <span class="queue-count">{{ withDoctor.length + waiting.length }}</span>
+        <span>{{ 'QUEUE.WITH_DOCTOR_AND_WAITING' | translate }}</span>
+      </div>
+      @if (withDoctor.length === 0 && waiting.length === 0) {
+        <div class="queue-empty">{{ 'COMMON.NO_DATA' | translate }}</div>
+      }
+    </div>
+
+    <!-- Expected -->
+    <div class="queue-column">
+      <div class="queue-header">
+        <span class="queue-count">{{ expected.length }}</span>
+        <span>{{ 'QUEUE.EXPECTED' | translate }}</span>
+      </div>
+      @if (expected.length === 0) {
+        <div class="queue-empty">{{ 'COMMON.NO_DATA' | translate }}</div>
+      }
+    </div>
+
+    <!-- Completed -->
+    <div class="queue-column">
+      <div class="queue-header">
+        <span class="queue-count">{{ completed.length }}</span>
+        <span>{{ 'QUEUE.COMPLETED' | translate }}</span>
+      </div>
+      @if (completed.length === 0) {
+        <div class="queue-empty">{{ 'COMMON.NO_DATA' | translate }}</div>
+      }
+    </div>
+  </div>
+</div>

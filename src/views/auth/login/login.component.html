@@ -1,0 +1,35 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="text-center mb-6">
+      <img src="assets/brand/shefaa-mark.svg" alt="Shefaa" class="login-logo" width="56" height="56" />
+      <h1 class="text-2xl font-bold text-primary mb-2">{{ 'APP_NAME' | translate }}</h1>
+      <p class="text-surface-500">{{ (isAdminLogin ? 'ADMIN.LOGIN_SUBTITLE' : 'LOGIN.SUBTITLE') | translate }}</p>
+    </div>
+
+    @if (errorMessage) {
+      <div class="error-banner mb-4">{{ errorMessage | translate }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onLogin()" class="space-y-4">
+      <div>
+        <label class="label">{{ 'LOGIN.EMAIL' | translate }}</label>
+        <input pInputText fluid="true" formControlName="email" type="email" dir="ltr" />
+      </div>
+      <div>
+        <label class="label">{{ 'LOGIN.PASSWORD' | translate }}</label>
+        <input pInputText fluid="true" formControlName="password" type="password" dir="ltr" />
+      </div>
+      <button type="submit" class="btn primary-btn w-full" [disabled]="form.invalid || loading">
+        @if (loading) { <i class="pi pi-spin pi-spinner me-2"></i> }
+        {{ 'LOGIN.SUBMIT' | translate }}
+      </button>
+    </form>
+
+    @if (!isAdminLogin) {
+      <p class="text-center mt-4 text-sm text-surface-500">
+        {{ 'LOGIN.NO_ACCOUNT' | translate }}
+        <a routerLink="/register" class="text-primary font-semibold">{{ 'LOGIN.REGISTER_LINK' | translate }}</a>
+      </p>
+    }
+  </div>
+</div>

@@ -1,0 +1,64 @@
+<div class="p-6">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-surface-900 text-end">{{ 'DASHBOARD.OVERVIEW' | translate }}</h1>
+    <p class="text-surface-500 text-end">{{ 'DASHBOARD.GREETING' | translate }} {{ doctorName }}</p>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="kpi-card">
+      <h3 class="kpi-title">{{ 'DASHBOARD.TODAY_APPOINTMENTS' | translate }}</h3>
+      <p class="kpi-value">{{ overview.todayAppointments?.value || 0 }}</p>
+      <p class="kpi-sub">{{ 'DASHBOARD.EXAMINED' | translate }}: {{ overview.todayAppointments?.subValue1 || 0 }} / {{ 'DASHBOARD.REMAINING' | translate }}: {{ overview.todayAppointments?.subValue2 || 0 }}</p>
+    </div>
+    <div class="kpi-card">
+      <h3 class="kpi-title">{{ 'DASHBOARD.TOTAL_PATIENTS' | translate }}</h3>
+      <p class="kpi-value">{{ overview.totalPatients?.value || 0 }}</p>
+      <p class="kpi-sub">{{ 'DASHBOARD.NEW_THIS_MONTH' | translate }}: {{ overview.totalPatients?.subValue1 || 0 }}</p>
+    </div>
+    <div class="kpi-card">
+      <h3 class="kpi-title">{{ 'DASHBOARD.NEW_BOOKINGS' | translate }}</h3>
+      <p class="kpi-value">{{ overview.newBookings?.value || 0 }}</p>
+      <p class="kpi-sub">{{ 'DASHBOARD.ONLINE' | translate }}: {{ overview.newBookings?.subValue1 || 0 }}</p>
+    </div>
+    <div class="kpi-card">
+      <h3 class="kpi-title">{{ 'DASHBOARD.TODAY_REVENUE' | translate }}</h3>
+      <p class="kpi-value">{{ overview.todayRevenue?.subValue1 || 0 }} {{ 'COMMON.EGP' | translate }}</p>
+      <p class="kpi-sub">{{ 'DASHBOARD.UNCOLLECTED' | translate }}: {{ overview.todayRevenue?.subValue2 || 0 }} {{ 'COMMON.EGP' | translate }}</p>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div class="stat-card">
+      <i class="pi pi-replay" aria-hidden="true"></i>
+      <p class="stat-value">{{ overview.quickStats?.followUpRatio || 0 }}%</p>
+      <p class="stat-label">{{ 'DASHBOARD.FOLLOWUP_RATIO' | translate }}</p>
+    </div>
+    <div class="stat-card">
+      <i class="pi pi-globe" aria-hidden="true"></i>
+      <p class="stat-value">{{ overview.quickStats?.onlineBookingPercentage || 0 }}%</p>
+      <p class="stat-label">{{ 'DASHBOARD.ONLINE_BOOKING' | translate }}</p>
+    </div>
+    <div class="stat-card">
+      <i class="pi pi-times-circle" aria-hidden="true"></i>
+      <p class="stat-value">{{ overview.quickStats?.noShowPercentage || 0 }}%</p>
+      <p class="stat-label">{{ 'DASHBOARD.NO_SHOW' | translate }}</p>
+    </div>
+    <div class="stat-card">
+      <i class="pi pi-wallet" aria-hidden="true"></i>
+      <p class="stat-value">{{ overview.quickStats?.uncollectedToday || 0 }} {{ 'COMMON.EGP' | translate }}</p>
+      <p class="stat-label">{{ 'DASHBOARD.UNCOLLECTED_TODAY' | translate }}</p>
+    </div>
+    <div class="stat-card">
+      <i class="pi pi-bell" aria-hidden="true"></i>
+      <p class="stat-value">{{ overview.quickStats?.remindersIn24Hours || 0 }}</p>
+      <p class="stat-label">{{ 'DASHBOARD.REMINDERS_24H' | translate }}</p>
+    </div>
+    <div class="stat-card">
+      <i class="pi pi-comments" aria-hidden="true"></i>
+      <p class="stat-value">{{ overview.quickStats?.whatsAppMessagesThisMonth || 0 }}</p>
+      <p class="stat-label">{{ 'DASHBOARD.WHATSAPP_MONTH' | translate }}</p>
+    </div>
+  </div>
+</div>

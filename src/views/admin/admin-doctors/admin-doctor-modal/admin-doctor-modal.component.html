@@ -1,0 +1,73 @@
+<div class="modal-container" [attr.dir]="direction">
+  <div class="p-4 sm:p-6">
+    <button type="button" class="dialog-close" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+    <h2 id="editor-dialog-title" class="text-lg font-semibold text-surface-900 mb-4">{{ 'ADMIN.NEW_DOCTOR' | translate }}</h2>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label class="label" for="doctor-name">{{ 'AUTH.DOCTOR_NAME' | translate }} *</label>
+          <input id="doctor-name" pInputText fluid="true" formControlName="displayName" />
+        </div>
+        <div>
+          <label class="label" for="doctor-specialty">{{ 'AUTH.SPECIALTY' | translate }} *</label>
+          <p-select inputId="doctor-specialty" formControlName="specialtyId" [options]="specialties" optionValue="id"
+                    [optionLabel]="nameField" appendTo="body" class="w-full"></p-select>
+        </div>
+        <div>
+          <label class="label" for="doctor-email">{{ 'AUTH.EMAIL' | translate }} *</label>
+          <input id="doctor-email" pInputText fluid="true" formControlName="email" type="email" dir="ltr" />
+        </div>
+        <div>
+          <label class="label" for="doctor-mobile">{{ 'AUTH.MOBILE_WHATSAPP' | translate }} *</label>
+          <input id="doctor-mobile" pInputText fluid="true" formControlName="mobile" type="tel" dir="ltr" placeholder="01xxxxxxxxx" />
+        </div>
+        <div>
+          <label class="label" for="doctor-password">{{ 'ADMIN.INITIAL_PASSWORD' | translate }} *</label>
+          <input id="doctor-password" pInputText fluid="true" formControlName="password" type="text" autocomplete="off" dir="ltr" />
+          <p class="text-xs text-surface-500 mt-1">{{ 'AUTH.MIN_8_CHARS' | translate }}</p>
+        </div>
+        <div>
+          <label class="label" for="doctor-slug">{{ 'AUTH.PAGE_URL' | translate }} *</label>
+          <input id="doctor-slug" pInputText fluid="true" formControlName="slug" dir="ltr" placeholder="dr-ahmed" />
+          <p class="text-xs text-surface-500 mt-1">{{ 'ADMIN.SLUG_HINT' | translate }}</p>
+        </div>
+        <div>
+          <label class="label" for="doctor-clinic">{{ 'AUTH.CLINIC_NAME' | translate }} *</label>
+          <input id="doctor-clinic" pInputText fluid="true" formControlName="clinicName" />
+        </div>
+        <div>
+          <label class="label" for="doctor-city">{{ 'AUTH.CITY' | translate }}</label>
+          <p-select inputId="doctor-city" formControlName="cityId" [options]="governorates" [group]="true" [optionGroupLabel]="nameField"
+                    optionGroupChildren="cities" optionValue="id" [optionLabel]="nameField" [filter]="true" filterBy="nameAr,name"
+                    [showClear]="true" appendTo="body" class="w-full"></p-select>
+        </div>
+        <div>
+          <label class="label" for="doctor-address">{{ 'AUTH.ADDRESS' | translate }} *</label>
+          <input id="doctor-address" pInputText fluid="true" formControlName="address" />
+        </div>
+        <div>
+          <label class="label" for="doctor-experience">{{ 'AUTH.YEARS_EXPERIENCE' | translate }}</label>
+          <input id="doctor-experience" pInputText fluid="true" formControlName="yearsOfExperience" type="number" min="0" />
+        </div>
+        <div>
+          <label class="label" for="doctor-consultation-fee">{{ 'AUTH.CONSULTATION_FEE' | translate }} *</label>
+          <input id="doctor-consultation-fee" pInputText fluid="true" formControlName="consultationFee" type="number" min="0" />
+        </div>
+        <div>
+          <label class="label" for="doctor-followup-fee">{{ 'AUTH.FOLLOWUP_FEE' | translate }} *</label>
+          <input id="doctor-followup-fee" pInputText fluid="true" formControlName="followupFee" type="number" min="0" />
+        </div>
+      </div>
+      <p class="text-sm text-surface-500">{{ 'ADMIN.NEW_DOCTOR_HINT' | translate }}</p>
+      @if (submitted && form.invalid) {
+        <p class="text-sm text-red-700 mt-2" role="alert">{{ 'COMMON.VALIDATION_ERROR' | translate }}</p>
+      }
+      <div class="flex flex-wrap gap-3 justify-end mt-6 pt-4 border-t border-surface-200">
+        <button type="button" class="btn gray-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+        <button type="submit" class="btn primary-btn" [disabled]="saving">{{ 'COMMON.SAVE' | translate }}</button>
+      </div>
+    </form>
+  </div>
+</div>

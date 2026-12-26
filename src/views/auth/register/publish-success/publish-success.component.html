@@ -1,0 +1,14 @@
+<div class="success">
+  <h2>{{ 'AUTH.PAGE_ONLINE' | translate }}</h2>
+  <p class="subtitle">{{ 'AUTH.TRIAL_STARTED' | translate }}</p>
+  <div class="success-card">
+    <div class="check-icon">✓</div>
+    <p class="url">{{ fullUrl }}</p>
+    <div class="action-buttons">
+      <button class="btn-action" (click)="preview()">👁 {{ 'COMMON.PREVIEW' | translate }}</button>
+      <button class="btn-action">📤 {{ 'COMMON.SHARE' | translate }}</button>
+      <button class="btn-action" (click)="copyUrl()">{{ (copied ? 'COMMON.COPIED' : 'COMMON.COPY') | translate }}</button>
+    </div>
+  </div>
+  <button class="btn-primary" (click)="enterDashboard.emit()">{{ 'AUTH.ENTER_DASHBOARD' | translate }}</button>
+</div>

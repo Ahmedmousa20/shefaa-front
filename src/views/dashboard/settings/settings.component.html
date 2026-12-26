@@ -1,0 +1,20 @@
+<div class="workspace-page">
+  <div class="p-6">
+    <h1 class="text-2xl font-bold text-surface-900 text-end mb-2">{{ 'SETTINGS.TITLE' | translate }}</h1>
+    <p class="text-surface-500 text-end mb-6">{{ 'SETTINGS.SUBTITLE' | translate }}</p>
+    <div class="flex flex-wrap gap-2 mb-6 justify-end">
+      @for (tab of tabs; track tab.key; let i = $index) {
+        <button type="button" [class.active]="activeTab === i" (click)="activeTab = i" class="tab-btn">
+          <i [class]="tab.icon" aria-hidden="true"></i>
+          {{ tab.key | translate }}
+        </button>
+      }
+    </div>
+    @switch (activeTab) {
+      @case (0) { <app-tab-profile /> }
+      @case (1) { <app-tab-booking-payment /> }
+      @case (2) { <app-tab-link-domain /> }
+      @case (3) { <app-tab-plan /> }
+    }
+  </div>
+</div>

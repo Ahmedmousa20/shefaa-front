@@ -1,0 +1,22 @@
+<div class="waiting-screen">
+  <div class="ws-header">
+    <div class="ws-exit">
+      <button type="button" (click)="exit()" class="exit-btn">{{ 'QUEUE.EXIT' | translate }} ✕</button>
+      <span class="ws-clock">{{ currentTime }}</span>
+    </div>
+    <div class="ws-doctor text-end">
+      <h1 class="ws-doctor-name">{{ doctorName }}</h1>
+      <p class="ws-subtitle">{{ 'QUEUE.WAITING_LIST' | translate }}</p>
+    </div>
+  </div>
+  <div class="ws-panels">
+    <div class="ws-panel ws-current">
+      <h2 class="ws-panel-title">{{ 'QUEUE.CURRENT' | translate }}</h2>
+      <p class="ws-patient-name">{{ currentPatient || ('QUEUE.NO_EXAM_NOW' | translate) }}</p>
+    </div>
+    <div class="ws-panel ws-next">
+      <h2 class="ws-panel-title">{{ 'QUEUE.NEXT' | translate }}</h2>
+      <p class="ws-patient-name">{{ nextPatient || ('QUEUE.NO_WAITING' | translate) }}</p>
+    </div>
+  </div>
+</div>

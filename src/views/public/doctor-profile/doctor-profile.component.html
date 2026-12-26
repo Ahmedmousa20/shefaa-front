@@ -1,0 +1,78 @@
+<div class="public-wrapper">
+  @if (loading) {
+    <div class="text-center py-16"><i class="pi pi-spin pi-spinner text-4xl text-primary"></i></div>
+  }
+  @if (errorKey) {
+    <div class="text-center py-16">
+      <i class="pi pi-exclamation-circle text-4xl text-red-500 mb-4"></i>
+      <p class="text-lg">{{ errorKey | translate }}</p>
+    </div>
+  }
+  @if (doctor) {
+    <!-- Hero -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <div class="avatar-circle">
+          <i class="pi pi-user text-3xl"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-white mt-4">{{ doctor.displayName }}</h1>
+        <p class="text-teal-100 text-lg mt-1">{{ doctor.specialtyName }}</p>
+        <p class="text-teal-200 text-sm mt-1"><i class="pi pi-map-marker me-1"></i>{{ doctor.branches.at(0)?.cityName }}</p>
+      </div>
+    </section>
+
+    <div class="profile-body">
+      <!-- About -->
+      @if (pageText?.bio) {
+        <div class="card-section">
+          <h2 class="section-title">{{ 'PUBLIC.ABOUT' | translate }}</h2>
+          <p class="text-surface-700 leading-relaxed">{{ pageText?.bio }}</p>
+        </div>
+      }
+
+      <!-- Qualifications -->
+      @if (doctor.qualifications.length) {
+        <div class="card-section">
+          <h2 class="section-title">{{ 'PUBLIC.QUALIFICATIONS' | translate }}</h2>
+          <ul class="list-disc pr-5 space-y-1">
+            @for (q of doctor.qualifications; track $index) {
+              <li class="text-surface-700">{{ q }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      <!-- Services -->
+      @if (doctor.services.length) {
+        <div class="card-section">
+          <h2 class="section-title">{{ 'PUBLIC.SERVICES' | translate }}</h2>
+          <div class="flex flex-wrap gap-2">
+            @for (s of doctor.services; track $index) {
+              <span class="service-chip">{{ s }}</span>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Branches -->
+      @if (doctor.branches.length) {
+        <div class="card-section">
+          <h2 class="section-title">{{ 'PUBLIC.BRANCHES' | translate }}</h2>
+          @for (b of doctor.branches; track b.id) {
+            <div class="branch-item">
+              <h3 class="font-semibold text-surface-900">{{ b.name }}</h3>
+              <p class="text-sm text-surface-500">{{ b.address }} — {{ b.consultationFee }} {{ 'COMMON.EGP' | translate }}</p>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Book button -->
+      <div class="text-center mt-8">
+        <button class="btn primary-btn text-lg px-8 py-3">
+          <i class="pi pi-calendar me-2"></i>{{ 'PUBLIC.BOOK_NOW' | translate }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

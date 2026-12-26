@@ -1,0 +1,32 @@
+<div class="header-bar">
+  <!-- start: menu button (opens the slide-over below lg, collapses the sidebar on desktop) and logo -->
+  <div class="header-group">
+    <button
+      type="button"
+      (click)="toggleSideMenu()"
+      class="grid place-items-center size-10 shrink-0 rounded-sm text-surface-700 hover:bg-surface-100 transition-colors duration-150"
+      [attr.aria-label]="'COMMON.MENU' | translate"
+    >
+      <i class="pi pi-bars text-lg" aria-hidden="true"></i>
+    </button>
+    <div class="header-brand-group">
+      <img src="assets/brand/shefaa-mark.svg" alt="" class="header-logo-icon" width="24" height="24" />
+      <span class="header-brand">{{ 'APP_NAME' | translate }}</span>
+    </div>
+  </div>
+
+  <!-- end: user and language -->
+  <div class="header-group">
+    <div class="header-group">
+      <span
+        class="grid place-items-center size-8 shrink-0 rounded-full bg-primary-light text-primary"
+        aria-hidden="true"
+      >
+        <i class="pi pi-user text-sm" aria-hidden="true"></i>
+      </span>
+      <span class="header-name" dir="auto">{{ getName() }}</span>
+    </div>
+
+    <app-language-switch />
+  </div>
+</div>

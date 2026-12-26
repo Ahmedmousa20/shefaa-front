@@ -1,0 +1,66 @@
+<div class="landing">
+  <app-landing-navbar />
+
+  <!-- Hero -->
+  <section id="about" class="hero">
+    <span class="trial-badge">🎉 {{ 'LANDING.TRIAL_BADGE' | translate }}</span>
+    <h1>{{ 'LANDING.HERO_LEAD' | translate }}<br/><span class="highlight">{{ 'LANDING.HERO_HIGHLIGHT' | translate }}</span></h1>
+    <p>{{ 'LANDING.HERO_DESCRIPTION' | translate }}</p>
+    <div class="hero-actions">
+      <a routerLink="/register" class="btn-primary-lg">{{ 'LANDING.CTA' | translate }}</a>
+      <a href="#demo" class="btn-link">{{ 'LANDING.REQUEST_DEMO' | translate }}</a>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="solutions" class="how-it-works">
+    <h2>{{ 'LANDING.HOW_TO_START' | translate }}</h2>
+    <div class="steps-grid">
+      @for (step of steps; track step.title) {
+        <div class="step-card">
+          <span class="step-icon">{{ step.icon }}</span>
+          <h3>{{ step.title | translate }}</h3>
+          <p>{{ step.desc | translate }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="features">
+    <h2>{{ 'LANDING.FEATURES_TITLE' | translate }}</h2>
+    <div class="features-grid">
+      <div class="feature"><span>📅</span><h3>{{ 'SIDE_MENU.APPOINTMENTS' | translate }}</h3><p>{{ 'LANDING.APPOINTMENTS_DESC' | translate }}</p></div>
+      <div class="feature"><span>📋</span><h3>{{ 'LANDING.FEAT_PATIENTS_TITLE' | translate }}</h3><p>{{ 'LANDING.PATIENTS_DESC' | translate }}</p></div>
+      <div class="feature"><span>💊</span><h3>{{ 'LANDING.PRESCRIPTIONS' | translate }}</h3><p>{{ 'LANDING.PRESCRIPTIONS_DESC' | translate }}</p></div>
+      <div class="feature"><span>💬</span><h3>{{ 'SIDE_MENU.WHATSAPP' | translate }}</h3><p>{{ 'LANDING.WHATSAPP_DESC' | translate }}</p></div>
+      <div class="feature"><span>🏥</span><h3>{{ 'LANDING.BRANCHES' | translate }}</h3><p>{{ 'LANDING.BRANCHES_DESC' | translate }}</p></div>
+      <div class="feature"><span>👥</span><h3>{{ 'SIDE_MENU.TEAM' | translate }}</h3><p>{{ 'LANDING.TEAM_DESC' | translate }}</p></div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="pricing">
+    <h2>{{ 'SUBSCRIPTION.CHOOSE_PLAN' | translate }}</h2>
+    <div class="plans-grid">
+      @for (plan of plans; track plan.name) {
+        <div class="plan-card" [class.featured]="plan.name === 'SUBSCRIPTION.PRO'">
+          <h3>{{ plan.name | translate }}</h3>
+          <div class="price"><strong>{{ plan.price }}</strong> {{ 'LANDING.PRICE_UNIT' | translate }}</div>
+          <ul>
+            <li>{{ (plan.branches === 1 ? 'LANDING.BRANCH_ONE' : 'LANDING.BRANCH_COUNT') | translate: { count: plan.branches } }}</li>
+            <li>{{ (plan.assistants === 1 ? 'LANDING.ASSISTANT_ONE' : 'LANDING.ASSISTANT_COUNT') | translate: { count: plan.assistants } }}</li>
+            <li>{{ 'LANDING.WHATSAPP_COUNT' | translate: { count: plan.whatsapp } }}</li>
+          </ul>
+          <a routerLink="/register" class="btn-plan">{{ 'LANDING.GET_STARTED' | translate }}</a>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <span class="logo">{{ 'APP_NAME' | translate }}</span>
+    <p>{{ 'LANDING.COPYRIGHT' | translate: { year } }}</p>
+  </footer>
+</div>

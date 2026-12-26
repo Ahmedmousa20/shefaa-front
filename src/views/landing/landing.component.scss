@@ -1,0 +1,49 @@
+.landing { font-family: var(--font-family); }
+
+.landing section[id] { scroll-margin-block-start: 5rem; }
+
+@media (max-width: 1050px) {
+  .landing section[id] { scroll-margin-block-start: 9rem; }
+}
+
+.hero { text-align: center; padding: 6rem 3rem 4rem; background: linear-gradient(180deg, #f0fdfa 0%, white 100%);
+  .trial-badge { display: inline-block; background: #dcfce7; color: #16a34a; padding: 0.5rem 1rem; border-radius: 2rem; font-size: 0.9rem; margin-bottom: 2rem; }
+  h1 { font-size: 3.5rem; font-weight: 800; color: var(--text-primary); line-height: 1.2; margin-bottom: 1.5rem; .highlight { color: #0d9488; } }
+  > p { font-size: 1.2rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 2rem; line-height: 1.8; }
+  .hero-actions { display: flex; justify-content: center; gap: 1rem;
+    .btn-primary-lg { background: #0d9488; color: white; padding: 0.875rem 2rem; border-radius: 0.5rem; text-decoration: none; font-weight: 600; font-size: 1.1rem; }
+    .btn-link { color: #0d9488; padding: 0.875rem 1rem; text-decoration: underline; font-size: 1rem; } } }
+
+.how-it-works { padding: 4rem 3rem; text-align: center;
+  h2 { font-size: 2rem; margin-bottom: 2rem; }
+  .steps-grid { display: flex; gap: 2rem; justify-content: center;
+    .step-card { flex: 1; max-width: 280px; padding: 2rem; background: var(--bg-surface); border-radius: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      .step-icon { font-size: 2.5rem; display: block; margin-bottom: 1rem; }
+      h3 { margin-bottom: 0.5rem; } p { color: var(--text-muted); } } } }
+
+.features { padding: 4rem 3rem; background: var(--bg-page); text-align: center;
+  h2 { font-size: 2rem; margin-bottom: 2rem; }
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; max-width: 900px; margin: 0 auto;
+    .feature { background: white; padding: 2rem; border-radius: 1rem; text-align: center;
+      span { font-size: 2rem; display: block; margin-bottom: 1rem; }
+      h3 { margin-bottom: 0.5rem; } p { color: var(--text-muted); font-size: 0.9rem; } } } }
+
+.pricing { padding: 4rem 3rem; text-align: center;
+  h2 { font-size: 2rem; margin-bottom: 2rem; }
+  .plans-grid { display: flex; gap: 1.5rem; justify-content: center;
+    .plan-card { flex: 1; max-width: 300px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 1rem; padding: 2rem; text-align: center;
+      &.featured { border-color: #0d9488; box-shadow: 0 4px 20px rgba(13,148,136,0.15); }
+      h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+      .price { margin-bottom: 1.5rem; strong { font-size: 2rem; color: #0d9488; } }
+      ul { list-style: none; padding: 0; margin-bottom: 1.5rem; li { padding: 0.5rem 0; border-bottom: 1px solid var(--border-default); color: var(--text-secondary); } }
+      .btn-plan { display: block; background: #0d9488; color: white; padding: 0.75rem; border-radius: 0.5rem; text-decoration: none; font-weight: 600; } } } }
+
+.landing-footer { text-align: center; padding: 2rem; background: #1e293b; color: white;
+  .logo { font-size: 1.25rem; } p { color: var(--text-placeholder); margin-top: 0.5rem; font-size: 0.85rem; } }
+
+@media (max-width: 700px) {
+  .hero, .how-it-works, .features, .pricing { padding-inline: 1rem; }
+  .hero .hero-actions, .steps-grid, .plans-grid { flex-wrap: wrap; }
+  .features .features-grid { grid-template-columns: 1fr; }
+  .how-it-works .steps-grid .step-card, .pricing .plans-grid .plan-card { flex: 1 1 100%; }
+}
