@@ -1,37 +1,38 @@
-import { HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
-import { catchError, throwError } from 'rxjs';
+import { HttpErrorResponse, HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '@/services/auth/auth.service';
 
-export const authInterceptor: HttpInterceptorFn = (
-  req: HttpRequest<unknown>,
-  next: HttpHandlerFn
-) => {
-  // Skip token injection for asset files
-  const isAsset = /\.(js|css|png|jpg|json|jpeg|svg|ico|woff2?)$/i.test(req.url);
-  if (isAsset) {
-    return next(req);
-  }
+const ASSET = /\.(js|css|png|jpg|json|jpeg|svg|ico|woff2?)$/i;
+const AUTH_CALL = /\/auth\/(login|login-assistant|login-admin|register|refresh|logout)$/;
+
+export const authInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, next: HttpHandlerFn) => {
+  if (ASSET.test(req.url)) return next(req);
 
   const authService = inject(AuthService);
+  const withToken = () => {
+    const token = authService.getToken();
+    return token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+  };
 
-  // Attach JWT token from localStorage
-  const token = localStorage.getItem('auth_token');
-  if (token) {
-    req = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-  }
-
-  return next(req).pipe(
-    catchError((error) => {
-      // 401 Unauthorized → redirect to login
-      if (error?.status === 401 && !req.url.includes('/login')) {
-        authService.logout();
+  return next(withToken()).pipe(
+    catchError((error: HttpErrorResponse) => {
+      if (error.status !== 401 || AUTH_CALL.test(req.url) || !authService.isLoggedIn()) {
+        return throwError(() => error);
       }
-      return throwError(() => error);
+
+      // The access token ended: renew the session once and repeat the request
+      return authService.refreshSession().pipe(
+        catchError((refreshError: unknown) => {
+          // Only a refused token ends the session. A lost connection keeps it.
+          if (refreshError instanceof HttpErrorResponse && refreshError.status !== 401) {
+            return throwError(() => error);
+          }
+          authService.endSession();
+          return throwError(() => error);
+        }),
+        switchMap(() => next(withToken()))
+      );
     })
   );
 };

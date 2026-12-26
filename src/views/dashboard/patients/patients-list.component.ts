@@ -5,6 +5,7 @@ import { TableModule } from 'primeng/table';
 import { PaginatorModule } from 'primeng/paginator';
 import { InputTextModule } from 'primeng/inputtext';
 import { TranslateModule } from '@ngx-translate/core';
+import { takeUntil } from 'rxjs';
 import { BaseListComponent } from '@/abstracts/base-components/base-list/base-list.component';
 import { Patient } from '@/models/clinic/patient';
 import { PatientFilter } from '@/models/clinic/filters/patient-filter';
@@ -25,7 +26,15 @@ export class PatientsListComponent extends BaseListComponent<Patient, PatientMod
   filterModel: PatientFilter = new PatientFilter();
 
   override get service() { return this.patientService; }
-  override initListComponent(): void {}
+  override initListComponent(): void {
+    // Opened from the search box in the top bar
+    this.activatedRoute.queryParamMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
+      const search = params.get('search') ?? undefined;
+      if (search === this.filterModel.search) return;
+      this.filterModel = { search };
+      this.search();
+    });
+  }
   protected override getBreadcrumbKeys() { return [{ labelKey: 'SIDE_MENU.PATIENTS' }]; }
 
   override openDialog(model: Patient): void {

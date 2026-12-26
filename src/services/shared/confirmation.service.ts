@@ -10,7 +10,7 @@ export class ConfirmationService {
   matDialog = inject(MatDialog);
 
   open(
-    params: { icon?: string; messages?: string[]; confirmText?: string; cancelText?: string },
+    params: { icon?: string; messages?: string[]; confirmText?: string; cancelText?: string; danger?: boolean },
     dialogSize?: {
       width: string;
       maxWidth: string;
@@ -18,12 +18,13 @@ export class ConfirmationService {
   ) {
     return this.matDialog.open(ConfirmationDialogComponent, {
       width: dialogSize?.width || '100%',
-      maxWidth: dialogSize?.maxWidth || '480px',
+      maxWidth: dialogSize?.maxWidth || 'min(420px, calc(100vw - 24px))',
       data: <ConfirmationDialogData>{
         icon: params.icon || 'warning',
         messages: params.messages || ['COMMON.CONFIRM'],
         confirmText: params.confirmText || 'COMMON.OK',
         cancelText: params.cancelText || 'COMMON.CANCEL',
+        danger: params.danger ?? false,
       },
     });
   }

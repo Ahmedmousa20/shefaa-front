@@ -21,15 +21,8 @@ export function unwrapResponse<T>(response: ResponseData<T> | T): T {
   return Object.keys(response).length ? (response as T) : (null as T);
 }
 
-// The messageKey values of the API that have a translation
-const TRANSLATED_ERROR_KEYS = [
-  'AUTH.EMAIL_ALREADY_EXISTS',
-  'AUTH.INVALID_CREDENTIALS',
-  'AUTH.ACCOUNT_INACTIVE',
-  'AUTH.TOO_MANY_ATTEMPTS',
-  'COMMON.VALIDATION_ERROR',
-  'COMMON.CONFLICT',
-];
+// The messageKey groups of the API. Every key in them has a text in assets/i18n.
+const TRANSLATED_ERROR_GROUPS = /^(AUTH|BOOKING|PLAN|BRANCH|PATIENT|TEAM|FILE|COMMON)\./;
 
 export function getApiErrorKey(error: unknown, fallbackKey: string): string {
   const info: ErrorInfo | undefined =
@@ -39,5 +32,5 @@ export function getApiErrorKey(error: unknown, fallbackKey: string): string {
         ? error.error?.error
         : undefined;
 
-  return info && TRANSLATED_ERROR_KEYS.includes(info.messageKey) ? info.messageKey : fallbackKey;
+  return info?.messageKey && TRANSLATED_ERROR_GROUPS.test(info.messageKey) ? info.messageKey : fallbackKey;
 }

@@ -1,5 +1,5 @@
 {
-  "^/api(?:/|\\?|$)": {
+  "^/(api|uploads)(?:/|\\?|$)": {
     "target": "https://localhost:52599",
     "secure": false,
     "changeOrigin": true

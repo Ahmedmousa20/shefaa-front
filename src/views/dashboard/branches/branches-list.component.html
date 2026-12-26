@@ -14,10 +14,10 @@
           @for (branch of list; track branch.id) {
             <div class="bg-surface-0 rounded-lg border border-surface-200 p-4">
               <div class="flex items-start justify-between mb-3">
-                <span class="text-xs px-2 py-1 rounded-full" [class]="branch.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
+                <span class="status-badge" [class]="branch.isActive ? 'success' : 'danger'">
                   {{ branch.isActive ? ('COMMON.ACTIVE' | translate) : ('COMMON.INACTIVE' | translate) }}
                 </span>
-                <div class="text-end">
+                <div class="text-start">
                   <h3 class="text-lg font-semibold">{{ branch.name }}</h3>
                   <p class="text-sm text-surface-500">{{ branch.address }}</p>
                 </div>

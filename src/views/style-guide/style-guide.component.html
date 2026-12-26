@@ -1,0 +1,111 @@
+<div class="mx-auto grid max-w-6xl gap-8 p-6">
+  <header class="flex items-center justify-between gap-4">
+    <app-brand-logo />
+    <div class="flex gap-2">
+      <app-language-switch segmented />
+      <button type="button" class="icon-btn" (click)="theme.toggle()" [attr.aria-label]="'COMMON.DARK_MODE' | translate">
+        <i class="pi" [class]="theme.isDark() ? 'pi-sun' : 'pi-moon'" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <section class="grid grid-cols-3 gap-3 sm:grid-cols-6 lg:grid-cols-12">
+    @for (color of colors; track color) {
+      <div>
+        <div class="h-12 rounded-md border border-line" [style.background]="'var(--color-' + color + ')'"></div>
+        <p class="ltr-text mt-1 truncate text-xs text-muted">{{ color }}</p>
+      </div>
+    }
+  </section>
+
+  <section class="card flex flex-wrap items-center gap-3">
+    <button type="button" class="btn primary-btn"><i class="pi pi-plus" aria-hidden="true"></i>{{ 'NAV.NEW_BOOKING' | translate }}</button>
+    <button type="button" class="btn secondary-btn">{{ 'COMMON.EDIT' | translate }}</button>
+    <button type="button" class="btn ghost-btn">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="button" class="btn danger-btn" (click)="confirm()">{{ 'COMMON.DELETE' | translate }}</button>
+    <button type="button" class="btn danger-text-btn"><i class="pi pi-trash" aria-hidden="true"></i>{{ 'COMMON.DELETE' | translate }}</button>
+    <button type="button" class="btn primary-btn" disabled>{{ 'COMMON.SAVE' | translate }}</button>
+    <button type="button" class="btn btn-sm secondary-btn" (click)="toasts()">Toast</button>
+    <button type="button" class="icon-btn" [attr.aria-label]="'COMMON.SEARCH' | translate"><i class="pi pi-search" aria-hidden="true"></i></button>
+  </section>
+
+  <section class="card grid gap-5 md:grid-cols-2" [formGroup]="form">
+    <app-form-field label="BOOKING.PATIENT_NAME" for="sg-name" [control]="form.controls.name">
+      <input pInputText id="sg-name" formControlName="name" [placeholder]="'BOOKING.PATIENT_NAME' | translate" />
+    </app-form-field>
+    <app-form-field label="BOOKING.BRANCH" for="sg-branch" optional>
+      <p-select inputId="sg-branch" formControlName="branch" [options]="specialties" [placeholder]="'BOOKING.BRANCH' | translate" [showClear]="true" appendTo="body" />
+    </app-form-field>
+    <app-form-field label="BOOKING.VISIT_TYPE">
+      <app-segmented fill label="BOOKING.VISIT_TYPE" formControlName="type" [options]="visitTypes" />
+    </app-form-field>
+    <app-form-field label="BOOKING.DAY" for="sg-day">
+      <p-datepicker inputId="sg-day" formControlName="day" [showIcon]="true" iconDisplay="input" appendTo="body" />
+    </app-form-field>
+    <app-form-field label="BOOKING.TIME_SLOT" for="sg-time">
+      <p-datepicker inputId="sg-time" formControlName="time" [timeOnly]="true" hourFormat="12" [stepMinute]="5" appendTo="body" />
+    </app-form-field>
+    <app-form-field label="BOOKING.NOTES" for="sg-notes">
+      <textarea pTextarea id="sg-notes" formControlName="notes" rows="2"></textarea>
+    </app-form-field>
+    <label class="flex items-center gap-3"><p-toggleswitch formControlName="urgent" />{{ 'COMMON.ACTIVE' | translate }}</label>
+  </section>
+
+  <app-segmented label="COMMON.STATUS" [options]="tabs" [(value)]="tab" />
+
+  <section class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <app-kpi-card title="DASHBOARD.TODAY_APPOINTMENTS" icon="pi-calendar" [value]="12" firstLabel="DASHBOARD.EXAMINED" [first]="7" secondLabel="DASHBOARD.REMAINING" [second]="5" />
+    <app-kpi-card title="DASHBOARD.TOTAL_PATIENTS" icon="pi-users" [value]="0" firstLabel="DASHBOARD.NEW_THIS_MONTH" secondLabel="DASHBOARD.RETURNING" />
+    <app-kpi-card title="DASHBOARD.TODAY_REVENUE" icon="pi-wallet" unit="COMMON.EGP" [value]="1800" firstLabel="DASHBOARD.COLLECTED" [first]="1500" secondLabel="DASHBOARD.UNCOLLECTED" [second]="300" />
+    <app-kpi-card title="DASHBOARD.NEW_BOOKINGS" icon="pi-clock" [loading]="true" firstLabel="DASHBOARD.ONLINE" secondLabel="DASHBOARD.PHONE_WALKIN" />
+  </section>
+
+  <section class="workspace-panel">
+    <p-table [value]="statuses">
+      <ng-template #header>
+        <tr>
+          <th>{{ 'COMMON.NAME' | translate }}</th>
+          <th>{{ 'COMMON.DATE' | translate }}</th>
+          <th>{{ 'COMMON.STATUS' | translate }}</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-row>
+        <tr>
+          <td class="font-semibold text-heading">{{ 'DASHBOARD.PATIENT' | translate }} {{ row.status + 1 | localeNumber }}</td>
+          <td>{{ now | localeDate: 'weekday' }}، {{ now | localeDate: 'time' }}</td>
+          <td><app-status-badge [status]="row.status" /></td>
+        </tr>
+      </ng-template>
+    </p-table>
+    <p-paginator [rows]="10" [totalRecords]="60" [locale]="language.getLocale()" />
+  </section>
+
+  <section class="grid gap-5 lg:grid-cols-3">
+    <div class="card p-0">
+      <app-empty-state icon="pi-calendar" title="APPOINTMENTS.NO_APPOINTMENTS" hint="APPOINTMENTS.NO_APPOINTMENTS_HINT">
+        <button type="button" class="btn primary-btn">{{ 'NAV.NEW_BOOKING' | translate }}</button>
+      </app-empty-state>
+    </div>
+    <div class="card p-0">
+      <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+        <button type="button" class="btn secondary-btn">{{ 'COMMON.RETRY' | translate }}</button>
+      </app-empty-state>
+    </div>
+    <div class="card p-0"><app-list-skeleton /></div>
+  </section>
+
+  <section class="card grid gap-6 sm:grid-cols-2">
+    <app-usage-meter label="SHELL.PATIENTS" [used]="12" [limit]="30" />
+    <app-usage-meter label="SHELL.WHATSAPP" [used]="50" [limit]="50" />
+  </section>
+
+  <section class="overflow-hidden rounded-2xl bg-surface shadow-overlay">
+    <app-dialog-layout title="NAV.NEW_BOOKING" subtitle="APPOINTMENTS.NEW_BOOKING_SUBTITLE">
+      <p>{{ 'PATIENTS.AUTO_CREATED' | translate }}</p>
+      <ng-container dialogActions>
+        <button type="button" class="btn ghost-btn">{{ 'COMMON.CANCEL' | translate }}</button>
+        <button type="button" class="btn primary-btn"><i class="pi pi-check" aria-hidden="true"></i>{{ 'COMMON.SAVE' | translate }}</button>
+      </ng-container>
+    </app-dialog-layout>
+  </section>
+</div>

@@ -1,23 +1,24 @@
-import { SharedService } from '@/services/shared.service';
-import { Component, ElementRef, inject, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { RouterModule } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { AuthService } from '@/services/auth/auth.service';
+import { Component, ElementRef, HostListener, inject, OnDestroy, OnInit, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-
-interface ClinicMenuItem {
-  label: string;
-  icon: string;
-  routerLink: string[];
-  section: string;
-  roles?: string[];
-}
+import { Subscription } from 'rxjs';
+import { LANGUAGE_ENUM } from '@/enums/language-enum';
+import { LOCALSTORAGE_ENUM } from '@/enums/local-storage-enum';
+import { UserRole } from '@/enums/user-role.enum';
+import { InitialsPipe } from '@/pipes/initials.pipe';
+import { AuthService } from '@/services/auth/auth.service';
+import { PlanUsageService } from '@/services/clinic/plan-usage.service';
+import { SharedService } from '@/services/shared.service';
+import { LanguageService } from '@/services/shared/language.service';
+import { LocalStorageService } from '@/services/shared/local-storage.service';
+import { BrandLogoComponent } from '@/shared/brand-logo/brand-logo.component';
+import { ADMIN_MENU, CLINIC_MENU, MenuGroup, MenuItem } from './menu-items';
 
 @Component({
   selector: 'app-side-menu',
-  standalone: true,
-  imports: [RouterModule, TranslatePipe, CdkTrapFocus],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, CdkTrapFocus, BrandLogoComponent, InitialsPipe],
   host: {
     '[class.sidebar-open]': 'sidebarVisible',
     '[class.sidebar-collapsed]': 'collapsed',
@@ -26,83 +27,43 @@ interface ClinicMenuItem {
   styleUrl: './side-menu.component.scss',
 })
 export class SideMenuComponent implements OnInit, OnDestroy {
-  authService = inject(AuthService);
-  sharedService = inject(SharedService);
+  private authService = inject(AuthService);
+  private sharedService = inject(SharedService);
+  private planUsage = inject(PlanUsageService);
+  private language = inject(LanguageService);
+  private storage = inject(LocalStorageService);
+
   sidebarVisible = true;
   collapsed = false;
   isMobile = false;
-  showSettings = false;
+  readonly user = toSignal(this.authService.user$);
+  readonly menu = this.visibleMenu();
+  readonly homeLink = this.menu[0].items[0].link;
+
   private closeButton = viewChild.required<ElementRef<HTMLButtonElement>>('closeButton');
   private menuTrigger?: HTMLElement;
-  private toggleSubscription!: Subscription;
+  private toggleSubscription?: Subscription;
 
-  isAdmin = this.authService.isAdmin();
-  adminItems: ClinicMenuItem[] = [
-    { label: 'ADMIN.DOCTORS', icon: 'pi pi-users', routerLink: ['/admin/doctors'], section: 'admin' },
-    { label: 'ADMIN.SUBSCRIPTIONS', icon: 'pi pi-credit-card', routerLink: ['/admin/subscriptions'], section: 'admin' },
-    { label: 'ADMIN.CITIES', icon: 'pi pi-map-marker', routerLink: ['/admin/cities'], section: 'admin' },
-    { label: 'ADMIN.SPECIALTIES', icon: 'pi pi-tags', routerLink: ['/admin/specialties'], section: 'admin' },
-  ];
-
-  // ── Clinic menu structure ──
-  dailyWorkItems: ClinicMenuItem[] = [
-    { label: 'SIDE_MENU.DASHBOARD', icon: 'pi pi-th-large', routerLink: ['/dashboard/overview'], section: 'daily' },
-    { label: 'SIDE_MENU.QUEUE', icon: 'pi pi-list', routerLink: ['/dashboard/queue'], section: 'daily' },
-    { label: 'SIDE_MENU.APPOINTMENTS', icon: 'pi pi-calendar', routerLink: ['/dashboard/appointments'], section: 'daily' },
-    { label: 'SIDE_MENU.PATIENTS', icon: 'pi pi-users', routerLink: ['/dashboard/patients'], section: 'daily' },
-  ];
-
-  communicationItems: ClinicMenuItem[] = [
-    { label: 'SIDE_MENU.WHATSAPP', icon: 'pi pi-comments', routerLink: ['/dashboard/whatsapp'], section: 'communication' },
-    { label: 'SIDE_MENU.REMINDERS', icon: 'pi pi-bell', routerLink: ['/dashboard/reminders'], section: 'communication' },
-    { label: 'SIDE_MENU.AUTOMATION', icon: 'pi pi-cog', routerLink: ['/dashboard/automation'], section: 'communication' },
-  ];
-
-  financeItems: ClinicMenuItem[] = [
-    { label: 'SIDE_MENU.ACCOUNTS', icon: 'pi pi-wallet', routerLink: ['/dashboard/accounts'], section: 'finance' },
-  ];
-
-  settingsItems: ClinicMenuItem[] = [
-    { label: 'SIDE_MENU.TEAM', icon: 'pi pi-lock', routerLink: ['/dashboard/team'], section: 'settings' },
-    { label: 'SIDE_MENU.BRANCHES', icon: 'pi pi-building', routerLink: ['/dashboard/branches'], section: 'settings' },
-    { label: 'SIDE_MENU.ONLINE_APPEARANCE', icon: 'pi pi-eye', routerLink: ['/dashboard/profile-page'], section: 'settings' },
-    { label: 'SIDE_MENU.PUBLIC_PAGE', icon: 'pi pi-globe', routerLink: ['/dashboard/profile-page'], section: 'settings' },
-    { label: 'SIDE_MENU.SUBSCRIPTION', icon: 'pi pi-credit-card', routerLink: ['/dashboard/upgrade'], section: 'settings' },
-    { label: 'SIDE_MENU.SETTINGS', icon: 'pi pi-sliders-h', routerLink: ['/dashboard/settings'], section: 'settings' },
-  ];
-
-  get doctorName(): string {
-    return this.authService.getUser().value?.displayName ?? '';
-  }
-
-  get doctorSpecialty(): string {
-    return this.authService.getUser().value?.specialtyName ?? '';
-  }
-
-  private resizeListener = () => this.checkScreenSize();
-
-  constructor() {
-    window.addEventListener('resize', this.resizeListener);
+  get specialty(): string {
+    const user = this.user();
+    return (this.language.getCurrentLanguage() === LANGUAGE_ENUM.ARABIC ? user?.specialtyNameAr : user?.specialtyName) ?? '';
   }
 
   ngOnInit(): void {
+    this.collapsed = this.storage.get(LOCALSTORAGE_ENUM.SIDEBAR_COLLAPSED) === true;
     this.checkScreenSize();
-    this.toggleSubscription = this.sharedService.sideMenuToggle$.subscribe(() => {
-      this.toggleSidebar();
-    });
-  }
-
-  toggleSettings(): void {
-    this.showSettings = !this.showSettings;
+    this.toggleSubscription = this.sharedService.sideMenuToggle$.subscribe(() => this.toggleSidebar());
   }
 
   ngOnDestroy(): void {
-    window.removeEventListener('resize', this.resizeListener);
-    if (this.toggleSubscription) {
-      this.toggleSubscription.unsubscribe();
-    }
+    this.toggleSubscription?.unsubscribe();
   }
 
+  isLocked(item: MenuItem): boolean {
+    return !!item.needsPlan && this.planUsage.isTrial();
+  }
+
+  @HostListener('window:resize')
   checkScreenSize(): void {
     // Below the lg breakpoint (1024px) the sidebar is a slide-over
     const isMobile = window.innerWidth < 1024;
@@ -111,12 +72,13 @@ export class SideMenuComponent implements OnInit, OnDestroy {
     this.menuTrigger = undefined;
     this.isMobile = isMobile;
     this.sidebarVisible = !isMobile;
-    this.collapsed = false;
+    this.collapsed = !isMobile && this.storage.get(LOCALSTORAGE_ENUM.SIDEBAR_COLLAPSED) === true;
   }
 
   toggleSidebar(): void {
     if (!this.isMobile) {
       this.collapsed = !this.collapsed;
+      this.storage.set(LOCALSTORAGE_ENUM.SIDEBAR_COLLAPSED, this.collapsed);
       return;
     }
 
@@ -125,14 +87,12 @@ export class SideMenuComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const activeElement = document.activeElement;
+    this.menuTrigger = activeElement instanceof HTMLElement ? activeElement : undefined;
     this.sidebarVisible = true;
-    if (this.isMobile) {
-      const activeElement = document.activeElement;
-      this.menuTrigger = activeElement instanceof HTMLElement ? activeElement : undefined;
-      requestAnimationFrame(() => {
-        if (this.sidebarVisible) this.closeButton().nativeElement.focus({ preventScroll: true });
-      });
-    }
+    requestAnimationFrame(() => {
+      if (this.sidebarVisible) this.closeButton().nativeElement.focus({ preventScroll: true });
+    });
   }
 
   closeSidebar(): void {
@@ -142,7 +102,13 @@ export class SideMenuComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
-    // The auth interceptor clears the user and opens the login page when the call succeeds
     this.authService.logout();
+  }
+
+  private visibleMenu(): MenuGroup[] {
+    const role = this.authService.getUser().value?.role ?? UserRole.Doctor;
+    return (role === UserRole.Admin ? ADMIN_MENU : CLINIC_MENU)
+      .map((group) => ({ ...group, items: group.items.filter((item) => (item.roles ?? [UserRole.Doctor]).includes(role)) }))
+      .filter((group) => group.items.length > 0);
   }
 }

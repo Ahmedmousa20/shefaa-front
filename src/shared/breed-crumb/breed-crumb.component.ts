@@ -1,37 +1,16 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
-import { Breadcrumb } from 'primeng/breadcrumb';
+import { Component, Input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { MenuItem } from 'primeng/api';
 
+// Heading of the list pages. The breadcrumb itself is drawn once, by the main layout.
 @Component({
   selector: 'app-breed-crumb',
-  imports: [Breadcrumb, TranslateModule, CommonModule],
+  imports: [TranslatePipe],
   templateUrl: './breed-crumb.component.html',
   styleUrl: './breed-crumb.component.scss',
 })
-export class BreedCrumbComponent implements OnChanges {
-  @Input() breadcrumbs: any = [];
+export class BreedCrumbComponent {
+  @Input() breadcrumbs: MenuItem[] = [];
   @Input() homeTitle?: string;
-  @Input() title: string = '';
-  updatedBreadcrumbs: any[] = [];
-
-  ngOnChanges() {
-    this.setupBreadcrumbs();
-  }
-
-  setupBreadcrumbs() {
-    const homeCrumb = { label: this.homeTitle };
-    if (this.breadcrumbs?.length) {
-      this.updatedBreadcrumbs = [
-        homeCrumb,
-        ...this.breadcrumbs.map((b: { label: any; icon: any; routerLink: any }) => ({
-          label: b.label || '',
-          icon: b.icon,
-          routerLink: b.routerLink,
-        })),
-      ];
-    } else {
-      this.updatedBreadcrumbs = [homeCrumb];
-    }
-  }
+  @Input() title = '';
 }

@@ -1,42 +1,39 @@
-.merchant-layout {
+.app-shell {
   --sidebar-width: 16rem;
-  --sidebar-collapsed-width: 4.5rem;
-  --topbar-height: 3.5rem;
-  --control-height: 2.5rem;
-  --overlay-backdrop: rgb(15 23 42 / 35%);
+  --sidebar-collapsed-width: 5rem;
 }
 
-// The sidebar is fixed; the page column leaves room for it from the lg breakpoint (1024px).
-// Below lg the sidebar is a slide-over above the page.
 .page-container {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
   min-width: 0;
-  transition: margin-inline-start 200ms ease;
+  min-height: 100dvh;
+  padding-inline: 1rem;
 
+  // The sidebar is fixed, so the page leaves room for it and for the gap on each side of it
   @media (min-width: 1024px) {
-    .merchant-layout:has(> app-side-menu.sidebar-open) & {
-      margin-inline-start: var(--sidebar-width);
-    }
+    margin-inline-start: calc(var(--sidebar-width) + 2rem);
+    padding-inline: 0 1.5rem;
+    transition: margin-inline-start var(--duration-base) var(--ease-standard);
 
-    .merchant-layout:has(> app-side-menu.sidebar-open.sidebar-collapsed) & {
-      margin-inline-start: var(--sidebar-collapsed-width);
+    .app-shell:has(> .sidebar-collapsed) & {
+      margin-inline-start: calc(var(--sidebar-collapsed-width) + 2rem);
     }
   }
+}
 
-  .header {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 50;
-  }
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: var(--z-toast);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-weight: 700;
 
-  .content {
-    flex: 1;
-    min-width: 0;
-
-    &:focus {
-      outline: none;
-    }
+  &:not(:focus) {
+    transform: translateY(-200%);
   }
 }

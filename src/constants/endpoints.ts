@@ -3,6 +3,8 @@ export const ENDPOINTS = {
     LOGIN: 'auth/login',
     LOGIN_ADMIN: 'auth/login-admin',
     REGISTER: 'auth/register',
+    REFRESH: 'auth/refresh',
+    LOGOUT: 'auth/logout',
     CHECK_SLUG: 'auth/check-slug',
   },
   DOCTOR: 'doctors',

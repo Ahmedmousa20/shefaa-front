@@ -1,0 +1,44 @@
+<div class="relative">
+  <i class="pi pi-search pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true"></i>
+  <input
+    #box
+    type="search"
+    class="h-11 w-full rounded-full border border-transparent bg-surface ps-11 pe-4 text-heading shadow-card"
+    role="combobox"
+    autocomplete="off"
+    aria-controls="patient-search-results"
+    aria-autocomplete="list"
+    [attr.aria-expanded]="open()"
+    [attr.aria-activedescendant]="active() >= 0 ? 'patient-result-' + active() : null"
+    [attr.aria-label]="'NAV.SEARCH_PLACEHOLDER' | translate"
+    [placeholder]="'NAV.SEARCH_PLACEHOLDER' | translate"
+    [formControl]="query"
+    (keydown)="onKeydown($event)"
+    (focus)="reopen()"
+  />
+</div>
+@if (open()) {
+  <div class="absolute inset-x-0 top-full z-10 mt-2 overflow-hidden rounded-lg border border-line bg-surface p-1.5 shadow-overlay">
+    <ul id="patient-search-results" role="listbox" [attr.aria-label]="'SHELL.PATIENTS' | translate">
+      @for (patient of results(); track patient.id; let i = $index) {
+        <li
+          role="option"
+          [id]="'patient-result-' + i"
+          [attr.aria-selected]="i === active()"
+          class="flex cursor-pointer items-center justify-between gap-4 rounded-sm px-3 py-2"
+          [class.bg-sunken]="i === active()"
+          (mouseenter)="active.set(i)"
+          (mousedown)="select(patient); $event.preventDefault()"
+        >
+          <span class="truncate font-semibold text-heading"><bdi>{{ patient.name }}</bdi></span>
+          <span class="ltr-text shrink-0 text-[0.8125rem] text-muted">{{ patient.mobile }}</span>
+        </li>
+      }
+    </ul>
+    @if (results().length === 0) {
+      <p class="px-3 py-2 text-muted" role="status">
+        {{ (state() === 'loading' ? 'COMMON.LOADING' : state() === 'failed' ? 'SHELL.SEARCH_FAILED' : 'SHELL.NO_PATIENT') | translate }}
+      </p>
+    }
+  </div>
+}
