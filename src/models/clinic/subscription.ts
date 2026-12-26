@@ -9,7 +9,10 @@ export class Subscription extends BaseCrudModel<Subscription, any, number> {
   billingCycle!: number;
   // 0 = trial, 1 = active, 2 = pending review, 3 = expired, 4 = cancelled
   status!: number;
-  receiptImageUrl?: string;
+  hasReceipt!: boolean;
+  // What the uploaded receipt pays for, until the review
+  requestedPlan?: number;
+  requestedBillingCycle?: number;
   // "instapay", "vodafone_cash"
   paymentMethod?: string;
   activatedAt?: string;

@@ -92,7 +92,10 @@
     "PAID": "Paid",
     "UNPAID": "Unpaid",
     "MINUTES_SHORT": "min",
-    "COPIED": "✓ Copied"
+    "COPIED": "✓ Copied",
+    "CHANGED_BY_OTHERS": "Someone else changed this record. Reload and try again",
+    "ALREADY_EXISTS": "This record already exists",
+    "IN_USE": "This can't be deleted because other records use it"
   },
   "SIDE_MENU": {
     "DASHBOARD": "Dashboard",
@@ -436,7 +439,9 @@
     "TITLE": "Team",
     "LOCKED_DESCRIPTION": "This feature is available on paid plans only",
     "LOCKED_MESSAGE": "Add your assistant with a separate account to receive bookings and manage the queue. Unlocked with subscription.",
-    "ADD_ASSISTANT": "Add Assistant"
+    "ADD_ASSISTANT": "Add Assistant",
+    "NAME_REQUIRED": "Enter the assistant's name",
+    "INVALID_EMAIL": "Enter a valid email"
   },
   "ACCOUNT": {
     "TITLE": "Account",
@@ -675,7 +680,13 @@
     "GOVERNORATE": "Governorate",
     "CHOOSE_GOVERNORATE": "Choose a governorate",
     "CHOOSE_GOVERNORATE_FIRST": "Choose a governorate first",
-    "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a minute and try again."
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a minute and try again.",
+    "INVALID_SLUG": "A link has 3 to 50 lowercase letters, digits or hyphens",
+    "SLUG_TAKEN": "This link is taken. Choose another one",
+    "SESSION_ENDED": "Your session has ended. Sign in again",
+    "WEAK_PASSWORD": "Use at least 8 characters",
+    "FORBIDDEN": "Only the doctor can do this",
+    "UNAUTHORIZED": "Sign in first"
   },
   "NAV": {
     "DAILY_WORK": "Daily Work",
@@ -739,7 +750,19 @@
     "STEP_APPOINTMENT": "Appointment",
     "STEP_DETAILS": "Your Details",
     "BOOK_APPOINTMENT": "Book Your Appointment",
-    "SOURCE": "Booking source"
+    "SOURCE": "Booking source",
+    "SLOT_TAKEN": "This time has just been booked. Choose another one",
+    "DAY_CLOSED": "The branch is closed on this day",
+    "OUTSIDE_HOURS": "This time is outside the working hours",
+    "DATE_NOT_ALLOWED": "This date or time can't be booked",
+    "TIME_REQUIRED": "Choose a time",
+    "NAME_REQUIRED": "Enter the patient's name",
+    "INVALID_MOBILE": "Enter a valid mobile number",
+    "INVALID_SOURCE": "Choose walk-in or phone",
+    "WALKIN_TODAY_ONLY": "A walk-in without a time can only join today's queue on a working day",
+    "CANNOT_RESCHEDULE": "Only a pending or confirmed appointment can be moved",
+    "INVALID_TRANSITION": "This step isn't available for the appointment's current status",
+    "NOT_AVAILABLE": "This clinic isn't taking online bookings right now"
   },
   "PUBLIC_PAGE": {
     "NAVBAR_SERVICES": "Services",
@@ -872,5 +895,24 @@
     "ACTIVATE_PLAN": "Activate subscription",
     "REJECT_RECEIPT": "Reject receipt",
     "ACTIVATE_HINT": "The subscription starts today. Renewing the same plan before it ends adds to the time left."
+  },
+  "PLAN": {
+    "LIMIT_REACHED": "You've reached your plan's limit. Change your plan to add more",
+    "EXPIRED": "Your subscription has ended. Choose a plan to keep adding",
+    "INVALID_CHOICE": "Choose a plan and a billing period"
+  },
+  "BRANCH": {
+    "NAME_REQUIRED": "Enter the branch name",
+    "INVALID_FEE": "A fee can't be below zero",
+    "INVALID_DURATION": "A visit takes 5 to 240 minutes",
+    "INVALID_HOURS": "The end of a day must come after its start"
+  },
+  "PATIENT": {
+    "MOBILE_EXISTS": "A patient with this mobile number already exists"
+  },
+  "FILE": {
+    "REQUIRED": "Choose a file",
+    "TOO_LARGE": "The file is too large",
+    "INVALID_TYPE": "This image type isn't allowed"
   }
 }
