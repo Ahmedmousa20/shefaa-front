@@ -4,7 +4,7 @@ export enum ValidationErrorKeyEnum {
   MAX_LENGTH = 'maxlength',
   MIN = 'min',
   MAX = 'max',
-  EMAIL = 'EMAIL',
+  EMAIL = 'email',
   PASSWORD = 'PASSWORD',
   PHONE_NUMBER = 'PHONE_NUMBER',
   SUBDOMAIN = 'SUBDOMAIN',
@@ -12,4 +12,8 @@ export enum ValidationErrorKeyEnum {
   INTEGER = 'INTEGER',
   EG_MOBILE = 'EG_MOBILE',
   PASSWORD_MISMATCH = 'PASSWORD_MISMATCH',
+  SLUG_FORMAT = 'SLUG_FORMAT',
+  SLUG_TAKEN = 'SLUG_TAKEN',
+  SLUG_UNCHECKED = 'SLUG_UNCHECKED',
+  INVALID_HOURS = 'INVALID_HOURS',
 }

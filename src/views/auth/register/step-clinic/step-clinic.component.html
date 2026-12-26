@@ -1,54 +1,95 @@
-<div class="step-clinic">
-  <h2>{{ 'AUTH.SETUP_CLINIC_TITLE' | translate }}</h2>
-  <p class="subtitle">{{ 'AUTH.SETUP_CLINIC_SUBTITLE' | translate }}</p>
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
-    <div class="upload-area">
-      <div class="upload-icon">📷</div>
-      <div>
-        <strong>{{ 'AUTH.UPLOAD_PHOTO' | translate }}</strong>
-        <p>{{ 'AUTH.UPLOAD_PHOTO_HINT' | translate }}</p>
-      </div>
-    </div>
-    <div class="field"><label for="clinic-name">{{ 'AUTH.CLINIC_NAME' | translate }}</label><input id="clinic-name" type="text" formControlName="clinicName" /></div>
-    <div class="field"><label for="clinic-address">{{ 'AUTH.ADDRESS' | translate }}</label><input id="clinic-address" type="text" formControlName="address" /></div>
-    <div class="row">
-      <div class="field"><label for="clinic-governorate">{{ 'AUTH.GOVERNORATE' | translate }}</label><select id="clinic-governorate" formControlName="governorate" (change)="form.patchValue({ cityId: null })">
-          <option [ngValue]="null">{{ 'AUTH.CHOOSE_GOVERNORATE' | translate }}</option>
-          @for (governorate of governorates; track governorate.id) {
-            <option [ngValue]="governorate">{{ language === 'ar' ? governorate.nameAr : governorate.name }}</option>
-          }
-        </select></div>
-      <div class="field"><label for="clinic-city">{{ 'AUTH.CITY' | translate }}</label><select id="clinic-city" formControlName="cityId">
-          <option [ngValue]="null">{{ (form.value.governorate ? 'AUTH.CHOOSE_CITY' : 'AUTH.CHOOSE_GOVERNORATE_FIRST') | translate }}</option>
-          @for (city of form.value.governorate?.cities; track city.id) {
-            <option [ngValue]="city.id">{{ city.getName(language) }}</option>
-          }
-        </select></div>
-    </div>
-    <div class="row">
-      <div class="field"><label for="clinic-experience">{{ 'AUTH.YEARS_EXPERIENCE' | translate }}</label><input id="clinic-experience" type="number" formControlName="yearsOfExperience" /></div>
-    </div>
-    <div class="row">
-      <div class="field"><label for="clinic-consultation-fee">{{ 'AUTH.CONSULTATION_FEE' | translate }}</label><input id="clinic-consultation-fee" type="number" formControlName="consultationFee" /></div>
-      <div class="field"><label for="clinic-followup-fee">{{ 'AUTH.FOLLOWUP_FEE' | translate }}</label><input id="clinic-followup-fee" type="number" formControlName="followupFee" /></div>
-    </div>
-    <h3>{{ 'AUTH.WORKING_DAYS' | translate }}</h3>
-    <div formArrayName="workingDays">
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="grid gap-5">
+  <div>
+    <label class="photo" for="clinic-photo">
+      <span class="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-sunken text-muted">
+        @if (photoUrl) {
+          <img [src]="photoUrl" alt="" class="size-full object-cover" />
+        } @else {
+          <i class="pi pi-camera text-2xl" aria-hidden="true"></i>
+        }
+      </span>
+      <span class="min-w-0">
+        <strong class="block text-heading">{{ (photoUrl ? 'AUTH.CHANGE_PHOTO' : 'AUTH.UPLOAD_PHOTO') | translate }}</strong>
+        <span class="block text-sm text-muted">
+          @if (photo(); as file) { <bdi class="block truncate">{{ file.name }}</bdi> } @else { {{ 'AUTH.UPLOAD_PHOTO_HINT' | translate }} }
+        </span>
+      </span>
+      <input #photoInput id="clinic-photo" type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" aria-describedby="clinic-photo-error" (change)="onPhoto(photoInput)" />
+    </label>
+    <p id="clinic-photo-error" class="field-error empty:hidden" role="alert">{{ photoError ? (photoError | translate) : '' }}</p>
+    @if (photoUrl) {
+      <button type="button" class="mt-1 min-h-6 text-sm text-muted hover:text-heading" (click)="setPhoto(null)">{{ 'AUTH.REMOVE_PHOTO' | translate }}</button>
+    }
+  </div>
+
+  <app-form-field label="AUTH.CLINIC_NAME" for="clinic-name" [control]="form.controls.clinicName">
+    <input pInputText id="clinic-name" formControlName="clinicName" />
+  </app-form-field>
+  <app-form-field label="AUTH.ADDRESS" for="clinic-address" [control]="form.controls.address">
+    <input pInputText id="clinic-address" formControlName="address" />
+  </app-form-field>
+  <div class="grid grid-cols-2 gap-3">
+    <app-form-field label="AUTH.CITY" for="clinic-city">
+      <p-select
+        inputId="clinic-city"
+        formControlName="cityId"
+        [options]="governorates"
+        [group]="true"
+        [optionGroupLabel]="nameField"
+        optionGroupChildren="cities"
+        [optionLabel]="nameField"
+        optionValue="id"
+        [filter]="true"
+        [filterBy]="nameField"
+        [filterPlaceholder]="'AUTH.SEARCH_CITY' | translate"
+        [placeholder]="'AUTH.CHOOSE_CITY' | translate"
+        [virtualScroll]="false"
+        appendTo="body"
+      />
+      @if (citiesFailed) {
+        <p class="field-hint">{{ 'AUTH.CITIES_FAILED' | translate }}</p>
+      }
+    </app-form-field>
+    <app-form-field label="AUTH.YEARS_EXPERIENCE" for="clinic-experience" [control]="form.controls.yearsOfExperience">
+      <input pInputText id="clinic-experience" type="number" inputmode="numeric" min="0" max="80" formControlName="yearsOfExperience" />
+    </app-form-field>
+    <app-form-field label="AUTH.CONSULTATION_FEE" for="clinic-consultation-fee" [control]="form.controls.consultationFee">
+      <input pInputText id="clinic-consultation-fee" type="number" inputmode="decimal" min="0" formControlName="consultationFee" />
+    </app-form-field>
+    <app-form-field label="AUTH.FOLLOWUP_FEE" for="clinic-followup-fee" [control]="form.controls.followupFee">
+      <input pInputText id="clinic-followup-fee" type="number" inputmode="decimal" min="0" formControlName="followupFee" />
+    </app-form-field>
+  </div>
+
+  <fieldset>
+    <legend class="label">{{ 'AUTH.WORKING_DAYS' | translate }}</legend>
+    <div class="divide-y divide-line rounded-xl border border-control bg-surface" formArrayName="workingDays">
       @for (day of days; track day.key; let i = $index) {
-        <div class="day-row" [formGroupName]="i">
-          <label class="day-check">
-            <input type="checkbox" formControlName="isActive" />
-            <span>{{ day.name | translate }}</span>
-          </label>
-          @if (workingDaysArray.at(i).get('isActive')?.value) {
-            <input type="text" formControlName="fromTime" class="time-input" [attr.aria-label]="'COMMON.FROM' | translate" />
-            <input type="text" formControlName="toTime" class="time-input" [attr.aria-label]="'COMMON.TO' | translate" />
-          } @else {
-            <span class="holiday">{{ 'COMMON.HOLIDAY' | translate }}</span>
+        <div class="px-3 py-2" [formGroupName]="i">
+          <div class="flex min-h-10 flex-wrap items-center gap-2">
+            <label class="flex w-28 cursor-pointer items-center gap-2 text-sm text-heading">
+              <p-checkbox formControlName="isActive" [binary]="true" />
+              {{ day.name | translate }}
+            </label>
+            @if (workingDays.at(i).value.isActive) {
+              <div class="grid min-w-52 flex-1 grid-cols-2 gap-2">
+                <app-time-select formControlName="fromTime" [label]="'AUTH.FROM_DAY' | translate: { day: day.name | translate }" />
+                <app-time-select formControlName="toTime" [label]="'AUTH.TO_DAY' | translate: { day: day.name | translate }" />
+              </div>
+            } @else {
+              <span class="text-sm text-muted">{{ 'COMMON.HOLIDAY' | translate }}</span>
+            }
+          </div>
+          @if (workingDays.at(i).errors) {
+            <p class="field-error" role="alert">{{ 'BRANCH.INVALID_HOURS' | translate }}</p>
           }
         </div>
       }
     </div>
-    <button type="submit" class="btn-primary" [disabled]="form.invalid">{{ 'COMMON.NEXT' | translate }}</button>
-  </form>
-</div>
+  </fieldset>
+
+  <div class="flex gap-2">
+    <button type="button" class="btn btn-lg secondary-btn" (click)="goBack.emit(value)">{{ 'COMMON.BACK' | translate }}</button>
+    <button type="submit" class="btn btn-lg primary-btn flex-1">{{ 'COMMON.NEXT' | translate }}</button>
+  </div>
+</form>

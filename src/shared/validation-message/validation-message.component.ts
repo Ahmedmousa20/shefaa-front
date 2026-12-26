@@ -61,5 +61,9 @@ export class ValidationMessagesComponent implements OnInit {
     [ValidationErrorKeyEnum.INTEGER]: 'COMMON.INTEGER_VALIDATION',
     [ValidationErrorKeyEnum.EG_MOBILE]: 'COMMON.EG_MOBILE_VALIDATION',
     [ValidationErrorKeyEnum.PASSWORD_MISMATCH]: 'COMMON.PASSWORD_MISMATCH',
+    [ValidationErrorKeyEnum.SLUG_FORMAT]: 'AUTH.INVALID_SLUG',
+    [ValidationErrorKeyEnum.SLUG_TAKEN]: 'AUTH.SLUG_TAKEN',
+    [ValidationErrorKeyEnum.SLUG_UNCHECKED]: 'AUTH.SLUG_UNCHECKED',
+    [ValidationErrorKeyEnum.INVALID_HOURS]: 'BRANCH.INVALID_HOURS',
   };
 }

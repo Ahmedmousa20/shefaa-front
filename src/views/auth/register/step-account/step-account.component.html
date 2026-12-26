@@ -1,42 +1,46 @@
-<div class="step-account">
-  <h2>{{ 'AUTH.START_FREE_TRIAL' | translate }}</h2>
-  <p class="subtitle">{{ 'AUTH.TRIAL_7_DAYS' | translate }}</p>
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
-    <div class="field">
-      <label for="register-name">{{ 'AUTH.DOCTOR_NAME' | translate }}</label>
-      <input id="register-name" type="text" formControlName="displayName" [placeholder]="'AUTH.DOCTOR_NAME_PLACEHOLDER' | translate" />
-    </div>
-    <div class="field">
-      <label for="register-specialty">{{ 'AUTH.SPECIALTY' | translate }}</label>
-      <select id="register-specialty" formControlName="specialtyId">
-        <option [ngValue]="null" disabled>{{ 'AUTH.CHOOSE_SPECIALTY' | translate }}</option>
-        @for (s of specialties; track s.id) {
-          <option [ngValue]="s.id">{{ s.name | translate }}</option>
-        }
-      </select>
-    </div>
-    <div class="field">
-      <label for="register-mobile">{{ 'AUTH.MOBILE_WHATSAPP' | translate }}</label>
-      <input id="register-mobile" type="tel" formControlName="mobile" [placeholder]="'AUTH.MOBILE_PLACEHOLDER' | translate" dir="ltr" />
-    </div>
-    <div class="field">
-      <label for="register-email">{{ 'AUTH.EMAIL' | translate }}</label>
-      <input id="register-email" type="email" formControlName="email" dir="ltr" />
-    </div>
-    <div class="field">
-      <label for="register-password">{{ 'AUTH.PASSWORD' | translate }}</label>
-      <div class="password-wrapper">
-        <input id="register-password" [type]="showPassword ? 'text' : 'password'" formControlName="password" dir="ltr" />
-      </div>
-      <span class="hint">{{ 'AUTH.MIN_8_CHARS' | translate }}</span>
-      <button type="button" class="toggle-link" (click)="showPassword = !showPassword">
-        {{ (showPassword ? 'AUTH.HIDE_PASSWORD' : 'AUTH.SHOW_PASSWORD') | translate }}
-      </button>
-    </div>
-    <label class="checkbox-field">
-      <input type="checkbox" formControlName="whatsappOptIn" />
-      <span>{{ 'AUTH.WHATSAPP_OPTIN' | translate }}</span>
-    </label>
-    <button type="submit" class="btn-primary" [disabled]="form.invalid">{{ 'AUTH.CREATE_ACCOUNT' | translate }}</button>
-  </form>
-</div>
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="grid gap-5">
+  <app-form-field label="AUTH.DOCTOR_NAME" for="register-name" [control]="form.controls.displayName">
+    <input pInputText id="register-name" autocomplete="name" formControlName="displayName" [placeholder]="'AUTH.DOCTOR_NAME_PLACEHOLDER' | translate" />
+  </app-form-field>
+  <app-form-field label="AUTH.SPECIALTY" for="register-specialty" [control]="form.controls.specialtyId">
+    <p-select
+      inputId="register-specialty"
+      formControlName="specialtyId"
+      [options]="specialties"
+      optionValue="id"
+      [optionLabel]="language.getCurrentLanguage() === 'ar' ? 'nameAr' : 'name'"
+      [placeholder]="'AUTH.CHOOSE_SPECIALTY' | translate"
+      [loading]="loadingSpecialties"
+      appendTo="body"
+    />
+    @if (specialtiesFailed) {
+      <p class="field-error" role="alert">
+        {{ 'AUTH.SPECIALTIES_FAILED' | translate }}
+        <button type="button" class="font-bold underline" (click)="loadSpecialties()">{{ 'COMMON.RETRY' | translate }}</button>
+      </p>
+    }
+  </app-form-field>
+  <app-form-field label="AUTH.MOBILE_WHATSAPP" for="register-mobile" [control]="form.controls.mobile">
+    <input pInputText id="register-mobile" type="tel" autocomplete="tel" dir="ltr" formControlName="mobile" [placeholder]="'AUTH.MOBILE_PLACEHOLDER' | translate" />
+  </app-form-field>
+  <app-form-field label="AUTH.EMAIL" for="register-email" [control]="form.controls.email">
+    <input pInputText id="register-email" type="email" autocomplete="email" dir="ltr" formControlName="email" />
+  </app-form-field>
+  <div>
+    <app-form-field label="AUTH.PASSWORD" for="register-password" hint="AUTH.MIN_8_CHARS" [control]="form.controls.password">
+      <input pInputText id="register-password" [type]="showPassword ? 'text' : 'password'" autocomplete="new-password" dir="ltr" formControlName="password" />
+    </app-form-field>
+    <button type="button" class="mt-1 min-h-6 text-sm text-muted hover:text-heading" (click)="showPassword = !showPassword">
+      {{ (showPassword ? 'AUTH.HIDE_PASSWORD' : 'AUTH.SHOW_PASSWORD') | translate }}
+    </button>
+  </div>
+  <label class="flex cursor-pointer items-start gap-3 text-sm text-body">
+    <p-checkbox formControlName="whatsappOptIn" [binary]="true" />
+    {{ 'AUTH.WHATSAPP_OPTIN' | translate }}
+  </label>
+  <button type="submit" class="btn btn-lg primary-btn w-full">{{ 'AUTH.CREATE_ACCOUNT' | translate }}</button>
+  <p class="text-center text-muted">
+    {{ 'AUTH.HAVE_ACCOUNT' | translate }}
+    <a routerLink="/login" class="font-semibold text-primary underline">{{ 'AUTH.LOGIN' | translate }}</a>
+  </p>
+</form>

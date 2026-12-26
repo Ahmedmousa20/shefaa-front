@@ -92,7 +92,7 @@
     "PAID": "Paid",
     "UNPAID": "Unpaid",
     "MINUTES_SHORT": "min",
-    "COPIED": "✓ Copied",
+    "COPIED": "Copied",
     "CHANGED_BY_OTHERS": "Someone else changed this record. Reload and try again",
     "ALREADY_EXISTS": "This record already exists",
     "IN_USE": "This can't be deleted because other records use it",
@@ -533,13 +533,15 @@
     "DATA_FROM_SETTINGS": "Your name, specialty, bio and services are edited from Settings, and branches, hours and fees from Branches."
   },
   "LOGIN": {
-    "SUBTITLE": "Sign in to your dashboard",
+    "SUBTITLE": "Sign in to your clinic.",
     "EMAIL": "Email",
     "PASSWORD": "Password",
     "SUBMIT": "Sign In",
-    "NO_ACCOUNT": "Don't have an account?",
-    "REGISTER_LINK": "Register now",
-    "ERROR_GENERIC": "Invalid credentials"
+    "NO_ACCOUNT": "Don't have an account yet?",
+    "REGISTER_LINK": "Start your free trial",
+    "ERROR_GENERIC": "We couldn't sign you in. Try again.",
+    "TITLE": "Welcome back",
+    "ASSISTANT_HINT": "The doctor creates assistant accounts from the Team page."
   },
   "REGISTER": {
     "TITLE": "Create New Account",
@@ -703,7 +705,28 @@
     "SESSION_ENDED": "Your session has ended. Sign in again",
     "WEAK_PASSWORD": "Use at least 8 characters",
     "FORBIDDEN": "Only the doctor can do this",
-    "UNAUTHORIZED": "Sign in first"
+    "UNAUTHORIZED": "Sign in first",
+    "CONTINUE_CLINIC": "Continue",
+    "SLUG_UNCHECKED": "We couldn't check this link. Check your connection, then edit the link to try again.",
+    "PHOTO_TYPE": "Choose a JPG, PNG or WebP image.",
+    "PHOTO_SIZE": "The image is larger than 4 MB. Choose a smaller one.",
+    "CHANGE_PHOTO": "Change photo",
+    "REMOVE_PHOTO": "Remove photo",
+    "PHOTO_NOT_SAVED": "Your page is published, but the photo wasn't uploaded. You can add it from Settings.",
+    "SPECIALTIES_FAILED": "We couldn't load the specialties.",
+    "CITIES_FAILED": "We couldn't load the cities. You can continue and add yours later.",
+    "SEARCH_CITY": "Search for your city",
+    "FROM_DAY": "{{day}}: from",
+    "TO_DAY": "{{day}}: to",
+    "SHORT_LINK": "The short address",
+    "SHORT_LINK_SOON": "will work within minutes.",
+    "SHARE_TEXT": "Book your appointment online:",
+    "COPY_FAILED": "The browser blocked copying. Select the link and copy it yourself.",
+    "HAVE_ACCOUNT": "Already have an account?",
+    "STEPS": "Sign-up steps",
+    "AS_DOCTOR": "Doctor",
+    "AS_ASSISTANT": "Assistant",
+    "ACCOUNT_TYPE": "Account type"
   },
   "NAV": {
     "DAILY_WORK": "Daily Work",

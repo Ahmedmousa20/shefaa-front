@@ -39,6 +39,12 @@ export class AuthService {
       .pipe(map((response) => unwrapResponse<TokenModel>(response)));
   }
 
+  loginAssistant(credentials: { email: string; password: string }): Observable<TokenModel> {
+    return this.http
+      .post<ResponseData<TokenModel>>(`${this.baseUrl}${ENDPOINTS.AUTH.LOGIN_ASSISTANT}`, credentials)
+      .pipe(map((response) => unwrapResponse<TokenModel>(response)));
+  }
+
   loginAdmin(credentials: { email: string; password: string }): Observable<TokenModel> {
     return this.http
       .post<ResponseData<TokenModel>>(`${this.baseUrl}${ENDPOINTS.AUTH.LOGIN_ADMIN}`, credentials)
@@ -51,8 +57,11 @@ export class AuthService {
       .pipe(map((response) => unwrapResponse<TokenModel>(response)));
   }
 
-  checkSlug(slug: string): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${ENDPOINTS.AUTH.CHECK_SLUG}/${slug}`);
+  // True when nobody uses this link yet
+  checkSlug(slug: string): Observable<boolean> {
+    return this.http
+      .get<ResponseData<boolean>>(`${this.baseUrl}${ENDPOINTS.AUTH.CHECK_SLUG}/${encodeURIComponent(slug)}`)
+      .pipe(map((response) => unwrapResponse<boolean>(response)));
   }
 
   saveSession(session: TokenModel): void {

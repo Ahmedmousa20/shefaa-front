@@ -1,57 +1,77 @@
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, ElementRef, inject, input, OnInit, output } from '@angular/core';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
+import { RadioButton } from 'primeng/radiobutton';
+import { catchError, filter, map, Observable, of, startWith, switchMap, take, timer } from 'rxjs';
+import { ValidationErrorKeyEnum } from '@/enums/validation-error-key-enum';
+import { RegisterModel } from '@/models/auth/register-model';
 import { AuthService } from '@/services/auth/auth.service';
+import { PublicUrlService } from '@/services/shared/public-url.service';
+import { FormFieldComponent } from '@/shared/form-field/form-field.component';
+import { focusFirstInvalid } from '@/utils/focus-first-invalid';
+import { pageSlug } from '@/utils/validators';
 
 @Component({
   selector: 'app-step-publish',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslatePipe],
+  imports: [ReactiveFormsModule, TranslatePipe, RadioButton, FormFieldComponent],
   templateUrl: './step-publish.component.html',
   styleUrl: './step-publish.component.scss',
 })
-export class StepPublishComponent {
-  @Output() stepComplete = new EventEmitter<any>();
-  @Output() goBack = new EventEmitter<void>();
-  @Input() isSubmitting = false;
+export class StepPublishComponent implements OnInit {
+  // What was typed before, when coming back to this step
+  readonly data = input<Partial<RegisterModel>>({});
+  readonly isSubmitting = input(false);
+  readonly stepComplete = output<Partial<RegisterModel>>();
+  readonly goBack = output<Partial<RegisterModel>>();
 
-  private fb = inject(FormBuilder);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private authService = inject(AuthService);
-  private slugCheck$ = new Subject<string>();
+  protected readonly urls = inject(PublicUrlService);
 
-  slugAvailable: boolean | null = null;
-  checkingSlug = false;
-
-  form: FormGroup = this.fb.group({
-    slug: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
-    pageTemplate: [0],
+  readonly slug = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, pageSlug],
+    asyncValidators: [(control) => this.checkAvailability(control)],
+  });
+  readonly form = new FormGroup({
+    slug: this.slug,
+    pageTemplate: new FormControl(0, { nonNullable: true }),
   });
 
-  templates = [
+  readonly templates = [
     { value: 0, name: 'AUTH.TEMPLATE_BASIC', desc: 'AUTH.TEMPLATE_BASIC_DESC' },
     { value: 1, name: 'AUTH.TEMPLATE_CLINICAL', desc: 'AUTH.TEMPLATE_CLINICAL_DESC' },
     { value: 2, name: 'AUTH.TEMPLATE_STUDIO', desc: 'AUTH.TEMPLATE_STUDIO_DESC' },
   ];
 
-  constructor() {
-    this.slugCheck$.pipe(debounceTime(500), distinctUntilChanged()).subscribe(slug => {
-      if (slug.length < 3) { this.slugAvailable = null; return; }
-      this.checkingSlug = true;
-      this.authService.checkSlug(slug).subscribe({
-        next: (res: any) => { this.slugAvailable = res?.data ?? false; this.checkingSlug = false; },
-        error: () => { this.slugAvailable = null; this.checkingSlug = false; },
-      });
-    });
+  ngOnInit(): void {
+    const { slug, pageTemplate } = this.data();
+    this.form.patchValue({ slug: slug ?? '', pageTemplate: pageTemplate ?? 0 });
   }
 
-  onSlugChange(): void {
-    const slug = this.form.get('slug')?.value;
-    this.slugCheck$.next(slug);
+  // A link has small letters and no spaces. Its errors show while typing.
+  onInput(): void {
+    const value = this.slug.value.toLowerCase().replace(/\s+/g, '-');
+    if (value !== this.slug.value) this.slug.setValue(value);
+    this.slug.markAsTouched();
   }
 
   onSubmit(): void {
-    if (this.form.valid && this.slugAvailable !== false) this.stepComplete.emit(this.form.value);
+    this.form.markAllAsTouched();
+    // The link may still be on its way to the server and back
+    this.form.statusChanges
+      .pipe(startWith(this.form.status), filter((status) => status !== 'PENDING'), take(1))
+      .subscribe((status) => {
+        if (status === 'VALID') this.stepComplete.emit(this.form.getRawValue());
+        else focusFirstInvalid(this.host.nativeElement);
+      });
+  }
+
+  private checkAvailability(control: AbstractControl): Observable<ValidationErrors | null> {
+    return timer(400).pipe(
+      switchMap(() => this.authService.checkSlug(control.value)),
+      map((isAvailable) => (isAvailable ? null : { [ValidationErrorKeyEnum.SLUG_TAKEN]: true })),
+      catchError(() => of({ [ValidationErrorKeyEnum.SLUG_UNCHECKED]: true }))
+    );
   }
 }

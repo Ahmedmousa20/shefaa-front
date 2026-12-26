@@ -8,6 +8,12 @@ export interface AppConfig {
   VERSION: string;
   ENVIRONMENT: string;
   EXTERNAL_PROTOCOLS?: string[];
+  // Domain of the doctors' pages, without https://. Empty: the address the app is open on
+  PUBLIC_DOMAIN?: string;
+  // True once <slug>.<domain> really opens the doctor's page
+  SUBDOMAINS_ENABLED?: boolean;
+  // Support number with its country code, such as 2010xxxxxxxx. Empty: no help link
+  SUPPORT_WHATSAPP?: string;
 }
 
 @Injectable({
