@@ -1,0 +1,13 @@
+# Secrets
+appsettings.Local.json
+appsettings.Development.json
+appsettings.Production.json
+.env
+.env.*
+
+# Build output
+node_modules/
+.angular/
+dist/
+*.log
+*.zip

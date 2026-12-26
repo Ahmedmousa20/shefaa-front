@@ -1,0 +1,39 @@
+<div class="register-wrapper">
+  <div class="register-left">
+    <div class="brand"><img src="assets/brand/shefaa-mark.svg" alt="" class="brand-icon" width="40" height="40" style="filter: brightness(0) invert(1);" /></div>
+    <h1>{{ 'AUTH.LEFT_SIDE_TITLE' | translate }}</h1>
+    <ul>
+      <li>{{ 'AUTH.LEFT_SIDE_1' | translate }}</li>
+      <li>{{ 'AUTH.LEFT_SIDE_2' | translate }}</li>
+      <li>{{ 'AUTH.LEFT_SIDE_3' | translate }}</li>
+    </ul>
+  </div>
+  <div class="register-right">
+    <div class="register-header">
+      <div class="flex items-center gap-2"><img src="assets/brand/shefaa-mark.svg" alt="" width="28" height="28" class="text-primary" /><span class="logo">{{ 'APP_NAME' | translate }}</span></div>
+    </div>
+    @if (currentStep < 4) {
+      <div class="stepper">
+        @for (step of steps; track step; let i = $index) {
+          <div class="step" [class.active]="currentStep >= i + 1" [class.current]="currentStep === i + 1">
+            <div class="step-line"></div>
+            <span>{{ step | translate }}</span>
+          </div>
+        }
+      </div>
+    }
+    @if (errorKey) {
+      <p class="error-banner" role="alert">{{ errorKey | translate }}</p>
+    }
+
+    <div class="step-content">
+      @switch (currentStep) {
+        @case (1) { <app-step-account (stepComplete)="onStepAccountComplete($event)" /> }
+        @case (2) { <app-step-clinic (stepComplete)="onStepClinicComplete($event)" (goBack)="goBack()" /> }
+        @case (3) { <app-step-publish (stepComplete)="onStepPublishComplete($event)" (goBack)="goBack()" [isSubmitting]="isSubmitting" /> }
+        @case (4) { <app-publish-success [slug]="publishedSlug" (enterDashboard)="goToDashboard()" /> }
+      }
+    </div>
+    <p class="whatsapp-help">{{ 'COMMON.NEED_HELP' | translate }} <a href="https://wa.me/" target="_blank">{{ 'COMMON.WHATSAPP_US' | translate }}</a></p>
+  </div>
+</div>

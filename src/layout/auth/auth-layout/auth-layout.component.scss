@@ -1,0 +1,9 @@
+.auth-page {
+  min-height: 100vh;
+  background-color: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface-50));
+}
+
+// Pinned header blends with the tinted page background instead of the white navbar default.
+.auth-header {
+  background-color: inherit;
+}

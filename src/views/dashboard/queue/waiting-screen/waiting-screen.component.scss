@@ -1,0 +1,20 @@
+:host { display: block; }
+.waiting-screen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(135deg, #064e3b 0%, #0d9488 50%, #064e3b 100%);
+  color: white; display: flex; flex-direction: column;
+}
+.ws-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 2rem; }
+.ws-exit { display: flex; flex-direction: column; gap: 0.5rem; }
+.exit-btn { background: rgba(255,255,255,0.15); border: none; color: white; padding: 0.5rem 1rem; border-radius: 2rem; cursor: pointer; font-size: 0.875rem; }
+.ws-clock { font-size: 2rem; font-weight: 300; }
+.ws-doctor-name { font-size: 2.5rem; font-weight: 700; }
+.ws-subtitle { font-size: 1rem; opacity: 0.8; }
+.ws-panels { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; padding: 2rem; }
+.ws-panel {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 1rem; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 3rem;
+}
+.ws-panel-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; color: #5eead4; }
+.ws-patient-name { font-size: 2rem; font-weight: 500; text-align: center; }

@@ -1,0 +1,21 @@
+import { BaseCrudModel } from '@/abstracts/base-crud-model';
+import { InterceptModel } from 'cast-response';
+import { WhatsAppService } from '@/services/clinic/whatsapp.service';
+import { WhatsAppMessageInterceptor } from '@/model-interceptors/clinic/whatsapp-message.interceptor';
+
+const { send, receive } = new WhatsAppMessageInterceptor();
+
+@InterceptModel({ send, receive })
+export class WhatsAppMessage extends BaseCrudModel<WhatsAppMessage, WhatsAppService> {
+  override $$__service_name__$$: string = 'WhatsAppService';
+
+  declare fkDoctorId: number;
+  declare fkPatientId: number | null;
+  declare messageType: number;
+  declare content: string;
+  declare sentAt: string;
+  declare status: string;
+  declare creationDate: string;
+
+  buildForm() { return {}; }
+}

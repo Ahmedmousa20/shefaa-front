@@ -1,0 +1,71 @@
+<div class="workspace-page">
+  <app-breed-crumb title="ADMIN.SUBSCRIPTIONS" [breadcrumbs]="breadcrumbs" homeTitle="ADMIN.TITLE"></app-breed-crumb>
+  <div class="workspace-panel">
+    <div class="workspace-filters">
+      <h2 class="text-lg font-semibold text-surface-900">{{ 'COMMON.SEARCH_FILTERS' | translate }}</h2>
+      <form class="pt-4" (ngSubmit)="search()">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="label" for="filter-search">{{ 'ADMIN.SUBSCRIPTION_SEARCH' | translate }}</label>
+            <input id="filter-search" [(ngModel)]="filterModel.search" name="search" pInputText fluid="true" />
+          </div>
+          <div>
+            <label class="label" for="filter-status">{{ 'COMMON.STATUS' | translate }}</label>
+            <p-select inputId="filter-status" [(ngModel)]="filterModel.status" name="status" [options]="statusOptions" optionValue="value"
+                      optionLabel="label" [showClear]="true" appendTo="body" class="w-full"></p-select>
+          </div>
+        </div>
+        <div class="actions flex flex-wrap items-center gap-3 pt-4">
+          <button type="submit" class="btn black-btn">{{ 'COMMON.SEARCH' | translate }}</button>
+          <button type="button" (click)="resetSearch()" class="btn gray-btn">{{ 'COMMON.RESET_SEARCH' | translate }}</button>
+        </div>
+      </form>
+    </div>
+    <div class="min-w-0">
+      <div class="workspace-list-header">
+        <h2 class="text-lg font-semibold text-surface-900">{{ 'ADMIN.SUBSCRIPTIONS' | translate }}</h2>
+      </div>
+      @if (list.length > 0) {
+        <div class="workspace-table" tabindex="0" role="region" [attr.aria-label]="'ADMIN.SUBSCRIPTIONS' | translate">
+          <p-table [value]="list" size="small" [stripedRows]="true">
+            <ng-template #header>
+              <tr>
+                <th>{{ 'ADMIN.DOCTOR' | translate }}</th>
+                <th>{{ 'ADMIN.PLAN' | translate }}</th>
+                <th>{{ 'ADMIN.BILLING_CYCLE' | translate }}</th>
+                <th>{{ 'COMMON.STATUS' | translate }}</th>
+                <th>{{ 'ADMIN.EXPIRES_AT' | translate }}</th>
+                <th class="actions-col">{{ 'COMMON.ACTION' | translate }}</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-item>
+              <tr>
+                <td>
+                  {{ item.doctorName }}
+                  <div class="text-xs text-surface-500"><span dir="ltr">{{ item.doctorEmail }}</span></div>
+                </td>
+                <td>{{ 'ADMIN.PLAN_' + item.plan | translate }}</td>
+                <td>{{ (item.billingCycle === 1 ? 'COMMON.ANNUAL' : 'COMMON.MONTHLY') | translate }}</td>
+                <td>{{ 'ADMIN.STATUS_' + item.status | translate }}</td>
+                <td>{{ (item.expiresAt | date: 'mediumDate' : undefined : langService.getLocale()) ?? '-' }}</td>
+                <td class="actions-col">
+                  <button type="button" (click)="openDialog(item)" class="table-action-gray-btn"
+                          [attr.aria-label]="'ADMIN.REVIEW_SUBSCRIPTION' | translate" [title]="'ADMIN.REVIEW_SUBSCRIPTION' | translate">
+                    <i class="pi pi-pencil" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows" [locale]="langService.getLocale()"
+                     [totalRecords]="paginationInfo.totalItems" [rowsPerPageOptions]="[10, 20, 50]" />
+      } @else {
+        <div class="workspace-state" role="status">
+          <i class="pi pi-credit-card empty-icon" aria-hidden="true"></i>
+          <p>{{ (listLoadFailed ? 'COMMON.ERROR_OCCURRED' : 'COMMON.NO_DATA') | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

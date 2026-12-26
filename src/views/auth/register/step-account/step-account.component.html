@@ -1,0 +1,42 @@
+<div class="step-account">
+  <h2>{{ 'AUTH.START_FREE_TRIAL' | translate }}</h2>
+  <p class="subtitle">{{ 'AUTH.TRIAL_7_DAYS' | translate }}</p>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="field">
+      <label for="register-name">{{ 'AUTH.DOCTOR_NAME' | translate }}</label>
+      <input id="register-name" type="text" formControlName="displayName" [placeholder]="'AUTH.DOCTOR_NAME_PLACEHOLDER' | translate" />
+    </div>
+    <div class="field">
+      <label for="register-specialty">{{ 'AUTH.SPECIALTY' | translate }}</label>
+      <select id="register-specialty" formControlName="specialtyId">
+        <option [ngValue]="null" disabled>{{ 'AUTH.CHOOSE_SPECIALTY' | translate }}</option>
+        @for (s of specialties; track s.id) {
+          <option [ngValue]="s.id">{{ s.name | translate }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="register-mobile">{{ 'AUTH.MOBILE_WHATSAPP' | translate }}</label>
+      <input id="register-mobile" type="tel" formControlName="mobile" [placeholder]="'AUTH.MOBILE_PLACEHOLDER' | translate" dir="ltr" />
+    </div>
+    <div class="field">
+      <label for="register-email">{{ 'AUTH.EMAIL' | translate }}</label>
+      <input id="register-email" type="email" formControlName="email" dir="ltr" />
+    </div>
+    <div class="field">
+      <label for="register-password">{{ 'AUTH.PASSWORD' | translate }}</label>
+      <div class="password-wrapper">
+        <input id="register-password" [type]="showPassword ? 'text' : 'password'" formControlName="password" dir="ltr" />
+      </div>
+      <span class="hint">{{ 'AUTH.MIN_8_CHARS' | translate }}</span>
+      <button type="button" class="toggle-link" (click)="showPassword = !showPassword">
+        {{ (showPassword ? 'AUTH.HIDE_PASSWORD' : 'AUTH.SHOW_PASSWORD') | translate }}
+      </button>
+    </div>
+    <label class="checkbox-field">
+      <input type="checkbox" formControlName="whatsappOptIn" />
+      <span>{{ 'AUTH.WHATSAPP_OPTIN' | translate }}</span>
+    </label>
+    <button type="submit" class="btn-primary" [disabled]="form.invalid">{{ 'AUTH.CREATE_ACCOUNT' | translate }}</button>
+  </form>
+</div>

@@ -1,0 +1,77 @@
+<div class="workspace-page">
+  <app-breed-crumb title="ADMIN.SPECIALTIES" [breadcrumbs]="breadcrumbs" homeTitle="ADMIN.TITLE"></app-breed-crumb>
+  <div class="workspace-panel">
+    <div class="workspace-filters">
+      <h2 class="text-lg font-semibold text-surface-900">{{ 'COMMON.SEARCH_FILTERS' | translate }}</h2>
+      <form class="pt-4" (ngSubmit)="search()">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="label" for="filter-name">{{ 'COMMON.NAME' | translate }}</label>
+            <input id="filter-name" [(ngModel)]="filterModel.name" name="name" pInputText fluid="true" />
+          </div>
+          <div>
+            <label class="label" for="filter-isactive">{{ 'COMMON.STATUS' | translate }}</label>
+            <p-select inputId="filter-isactive" [(ngModel)]="filterModel.isActive" name="isActive" [options]="isActiveOptions" optionValue="value"
+                      optionLabel="label" [showClear]="true" appendTo="body" class="w-full"></p-select>
+          </div>
+        </div>
+        <div class="actions flex flex-wrap items-center gap-3 pt-4">
+          <button type="submit" class="btn black-btn">{{ 'COMMON.SEARCH' | translate }}</button>
+          <button type="button" (click)="resetSearch()" class="btn gray-btn">{{ 'COMMON.RESET_SEARCH' | translate }}</button>
+        </div>
+      </form>
+    </div>
+    <div class="min-w-0">
+      <div class="workspace-list-header">
+        <h2 class="text-lg font-semibold text-surface-900">{{ 'ADMIN.SPECIALTIES' | translate }}</h2>
+        <button type="button" (click)="add()" class="btn primary-btn flex items-center">
+          <i class="pi pi-plus" aria-hidden="true"></i>
+          <span>{{ 'ADMIN.NEW_SPECIALTY' | translate }}</span>
+        </button>
+      </div>
+      @if (list.length > 0) {
+        <div class="workspace-table" tabindex="0" role="region" [attr.aria-label]="'ADMIN.SPECIALTIES' | translate">
+          <p-table [value]="list" size="small" [stripedRows]="true">
+            <ng-template #header>
+              <tr>
+                <th>{{ 'ADMIN.NAME_AR' | translate }}</th>
+                <th>{{ 'ADMIN.NAME_EN' | translate }}</th>
+                <th>{{ 'COMMON.STATUS' | translate }}</th>
+                <th class="actions-col">{{ 'COMMON.ACTION' | translate }}</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-item>
+              <tr>
+                <td>{{ item.nameAr }}</td>
+                <td>{{ item.name }}</td>
+                <td>
+                  <span class="text-xs px-2 py-1 rounded-full" [class]="item.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
+                    {{ (item.isActive ? 'COMMON.ACTIVE' : 'COMMON.INACTIVE') | translate }}
+                  </span>
+                </td>
+                <td class="actions-col">
+                  <button type="button" (click)="openDialog(item.clone())" class="table-action-gray-btn"
+                          [attr.aria-label]="'COMMON.EDIT' | translate" [title]="'COMMON.EDIT' | translate">
+                    <i class="pi pi-pencil" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" (click)="toggleActive(item)" class="table-action-gray-btn"
+                          [attr.aria-label]="(item.isActive ? 'ADMIN.DEACTIVATE' : 'ADMIN.ACTIVATE') | translate"
+                          [title]="(item.isActive ? 'ADMIN.DEACTIVATE' : 'ADMIN.ACTIVATE') | translate">
+                    <i [class]="item.isActive ? 'pi pi-ban' : 'pi pi-check'" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows" [locale]="langService.getLocale()"
+                     [totalRecords]="paginationInfo.totalItems" [rowsPerPageOptions]="[10, 20, 50]" />
+      } @else {
+        <div class="workspace-state" role="status">
+          <i class="pi pi-tags empty-icon" aria-hidden="true"></i>
+          <p>{{ (listLoadFailed ? 'COMMON.ERROR_OCCURRED' : 'COMMON.NO_DATA') | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,33 @@
+<div class="step-publish">
+  <h2>{{ 'AUTH.PUBLISH_PAGE_TITLE' | translate }}</h2>
+  <p class="subtitle">{{ 'AUTH.PUBLISH_PAGE_SUBTITLE' | translate }}</p>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="field">
+      <label for="page-slug">{{ 'AUTH.PAGE_URL' | translate }}</label>
+      <div class="slug-input" dir="ltr">
+        <input id="page-slug" type="text" formControlName="slug" (input)="onSlugChange()" placeholder="yourname" />
+      </div>
+      @if (checkingSlug) { <span class="checking">{{ 'AUTH.CHECKING_SLUG' | translate }}</span> }
+      @if (slugAvailable === true) { <span class="available">{{ 'AUTH.URL_AVAILABLE' | translate }} ✓</span> }
+      @if (slugAvailable === false) { <span class="taken">{{ 'AUTH.URL_TAKEN' | translate }} ✗</span> }
+    </div>
+    <div class="templates">
+      <label>{{ 'AUTH.PAGE_TEMPLATE' | translate }}</label>
+      @for (t of templates; track t.value) {
+        <label class="template-card" [class.selected]="form.get('pageTemplate')?.value === t.value">
+          <input type="radio" formControlName="pageTemplate" [value]="t.value" />
+          <div>
+            <strong>{{ t.name | translate }}</strong>
+            <p>{{ t.desc | translate }}</p>
+          </div>
+        </label>
+      }
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn-primary" [disabled]="form.invalid || isSubmitting || slugAvailable === false">
+        {{ (isSubmitting ? 'AUTH.PUBLISHING' : 'AUTH.PUBLISH_MY_PAGE') | translate }}
+      </button>
+      <button type="button" class="btn-outline" (click)="goBack.emit()">{{ 'COMMON.BACK' | translate }}</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,43 @@
+:host {
+  display: block;
+}
+
+.header-bar, .header-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.header-bar {
+  justify-content: space-between;
+  min-height: var(--topbar-height);
+  padding-inline: 1rem;
+  background: var(--bg-surface);
+  border-block-end: 1px solid var(--border-default);
+}
+
+.header-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.header-logo-icon {
+  color: var(--color-primary);
+}
+
+.header-brand {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+@media (min-width: 1024px) {
+  .header-brand-group { display: none; }
+}

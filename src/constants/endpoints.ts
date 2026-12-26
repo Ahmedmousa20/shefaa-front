@@ -1,0 +1,48 @@
+export const ENDPOINTS = {
+  AUTH: {
+    LOGIN: 'auth/login',
+    LOGIN_ADMIN: 'auth/login-admin',
+    REGISTER: 'auth/register',
+    CHECK_SLUG: 'auth/check-slug',
+  },
+  DOCTOR: 'doctors',
+  BRANCH: 'branches',
+  PATIENT: 'patients',
+  APPOINTMENT: 'appointments',
+  VISIT: 'visits',
+  PRESCRIPTION: 'prescriptions',
+  ASSISTANT: 'assistants',
+  SUBSCRIPTION: 'subscriptions',
+  WHATSAPP: 'whatsapp-messages',
+  REFERRAL: 'referrals',
+  PORTFOLIO: 'portfolio-items',
+  PAGE_SECTION: 'page-sections',
+  PAGE_TEXT: 'page-texts',
+  DOCTOR_SETTING: 'doctor-settings',
+  DOCTOR_QUALIFICATION: 'doctors/qualifications',
+  DOCTOR_SERVICE: 'doctors/services',
+  WORKING_DAY: 'working-days',
+  LOOKUP: {
+    SPECIALTY: 'specialties',
+    CITY: 'cities',
+    GOVERNORATE: 'governorates',
+  },
+  ADMIN: {
+    DOCTOR: 'admin/doctors',
+    SUBSCRIPTION: 'admin/subscriptions',
+    CITY: 'admin/cities',
+    SPECIALTY: 'admin/specialties',
+  },
+  DASHBOARD: {
+    OVERVIEW: 'dashboard/overview',
+    BOOKING_TREND: 'dashboard/booking-trend',
+  },
+  PUBLIC: {
+    DOCTOR: 'public/doctors',
+    BOOKING: 'public/bookings',
+  },
+  QUEUE: {
+    ACTIVE: 'appointments/queue/today',
+    CALL_NEXT: 'appointments/queue/call-next',
+  },
+};

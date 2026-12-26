@@ -1,0 +1,19 @@
+<div class="workspace-page">
+  <div class="p-6">
+    <h1 class="text-2xl font-bold text-surface-900 text-end mb-6">{{ 'SUBSCRIPTION.TITLE' | translate }}</h1>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      @for (plan of plans; track plan.name) {
+        <div class="plan-card">
+          <h3 class="text-lg font-bold">{{ plan.name | translate }}</h3>
+          <p class="text-2xl font-bold text-primary my-2">{{ plan.price }} {{ 'COMMON.EGP' | translate }}</p>
+          <p class="text-sm text-surface-500">{{ 'SUBSCRIPTION.PER_MONTH' | translate }}</p>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li>{{ 'SUBSCRIPTION.BRANCHES' | translate }}: {{ plan.branches }}</li>
+            <li>{{ 'SUBSCRIPTION.ASSISTANTS' | translate }}: {{ plan.assistants }}</li>
+            <li>{{ 'SUBSCRIPTION.WHATSAPP_MONTHLY' | translate }}: {{ plan.whatsapp }}</li>
+          </ul>
+        </div>
+      }
+    </div>
+  </div>
+</div>

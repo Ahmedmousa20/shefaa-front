@@ -1,0 +1,21 @@
+import { BaseCrudService } from '@/abstracts/base-crud-service';
+import { WhatsAppMessage } from '@/models/clinic/whatsapp/whatsapp-message';
+import { PaginatedList } from '@/models/shared/response/paginated-list';
+import { Injectable } from '@angular/core';
+import { CastResponseContainer } from 'cast-response';
+import { map, Observable } from 'rxjs';
+
+@CastResponseContainer({
+  $default: { model: () => WhatsAppMessage },
+  $pagination: { model: () => PaginatedList<WhatsAppMessage>, shape: { 'list.*': () => WhatsAppMessage } },
+})
+@Injectable({ providedIn: 'root' })
+export class WhatsAppService extends BaseCrudService<WhatsAppMessage> {
+  override serviceName: string = 'WhatsAppService';
+  override getUrlSegment(): string { return this.urlService.URLS['WHATSAPP_MESSAGES']; }
+
+  getUsage(): Observable<{ sent: number; limit: number }> {
+    return this.http.get(this.getUrlSegment() + '/usage', { withCredentials: true })
+      .pipe(map((r: any) => r.data));
+  }
+}

@@ -1,0 +1,54 @@
+<div class="step-clinic">
+  <h2>{{ 'AUTH.SETUP_CLINIC_TITLE' | translate }}</h2>
+  <p class="subtitle">{{ 'AUTH.SETUP_CLINIC_SUBTITLE' | translate }}</p>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="upload-area">
+      <div class="upload-icon">📷</div>
+      <div>
+        <strong>{{ 'AUTH.UPLOAD_PHOTO' | translate }}</strong>
+        <p>{{ 'AUTH.UPLOAD_PHOTO_HINT' | translate }}</p>
+      </div>
+    </div>
+    <div class="field"><label for="clinic-name">{{ 'AUTH.CLINIC_NAME' | translate }}</label><input id="clinic-name" type="text" formControlName="clinicName" /></div>
+    <div class="field"><label for="clinic-address">{{ 'AUTH.ADDRESS' | translate }}</label><input id="clinic-address" type="text" formControlName="address" /></div>
+    <div class="row">
+      <div class="field"><label for="clinic-governorate">{{ 'AUTH.GOVERNORATE' | translate }}</label><select id="clinic-governorate" formControlName="governorate" (change)="form.patchValue({ cityId: null })">
+          <option [ngValue]="null">{{ 'AUTH.CHOOSE_GOVERNORATE' | translate }}</option>
+          @for (governorate of governorates; track governorate.id) {
+            <option [ngValue]="governorate">{{ language === 'ar' ? governorate.nameAr : governorate.name }}</option>
+          }
+        </select></div>
+      <div class="field"><label for="clinic-city">{{ 'AUTH.CITY' | translate }}</label><select id="clinic-city" formControlName="cityId">
+          <option [ngValue]="null">{{ (form.value.governorate ? 'AUTH.CHOOSE_CITY' : 'AUTH.CHOOSE_GOVERNORATE_FIRST') | translate }}</option>
+          @for (city of form.value.governorate?.cities; track city.id) {
+            <option [ngValue]="city.id">{{ city.getName(language) }}</option>
+          }
+        </select></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="clinic-experience">{{ 'AUTH.YEARS_EXPERIENCE' | translate }}</label><input id="clinic-experience" type="number" formControlName="yearsOfExperience" /></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="clinic-consultation-fee">{{ 'AUTH.CONSULTATION_FEE' | translate }}</label><input id="clinic-consultation-fee" type="number" formControlName="consultationFee" /></div>
+      <div class="field"><label for="clinic-followup-fee">{{ 'AUTH.FOLLOWUP_FEE' | translate }}</label><input id="clinic-followup-fee" type="number" formControlName="followupFee" /></div>
+    </div>
+    <h3>{{ 'AUTH.WORKING_DAYS' | translate }}</h3>
+    <div formArrayName="workingDays">
+      @for (day of days; track day.key; let i = $index) {
+        <div class="day-row" [formGroupName]="i">
+          <label class="day-check">
+            <input type="checkbox" formControlName="isActive" />
+            <span>{{ day.name | translate }}</span>
+          </label>
+          @if (workingDaysArray.at(i).get('isActive')?.value) {
+            <input type="text" formControlName="fromTime" class="time-input" [attr.aria-label]="'COMMON.FROM' | translate" />
+            <input type="text" formControlName="toTime" class="time-input" [attr.aria-label]="'COMMON.TO' | translate" />
+          } @else {
+            <span class="holiday">{{ 'COMMON.HOLIDAY' | translate }}</span>
+          }
+        </div>
+      }
+    </div>
+    <button type="submit" class="btn-primary" [disabled]="form.invalid">{{ 'COMMON.NEXT' | translate }}</button>
+  </form>
+</div>

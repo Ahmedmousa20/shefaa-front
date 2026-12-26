@@ -1,0 +1,79 @@
+<div class="workspace-page">
+  <app-breed-crumb title="SIDE_MENU.APPOINTMENTS" [breadcrumbs]="breadcrumbs" homeTitle="SIDE_MENU.DASHBOARD"></app-breed-crumb>
+
+  <div class="workspace-panel">
+    <div class="workspace-filters">
+      <h2 class="text-lg font-semibold text-surface-900">{{ 'COMMON.SEARCH_FILTERS' | translate }}</h2>
+      <form class="pt-4" (ngSubmit)="search()">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="label">{{ 'APPOINTMENTS.PATIENT_NAME' | translate }}</label>
+            <input [(ngModel)]="filterModel.patientName" name="patientName" pInputText fluid="true" placeholder="{{ 'APPOINTMENTS.PATIENT_NAME' | translate }}" />
+          </div>
+          <div>
+            <label class="label">{{ 'APPOINTMENTS.STATUS' | translate }}</label>
+            <p-select [(ngModel)]="filterModel.status" [options]="[]" optionValue="value" optionLabel="label" [showClear]="true"
+                      name="status" placeholder="{{ 'APPOINTMENTS.STATUS' | translate }}" class="w-full"></p-select>
+          </div>
+          <div>
+            <label class="label">{{ 'APPOINTMENTS.VISIT_TYPE' | translate }}</label>
+            <p-select [(ngModel)]="filterModel.visitType" [options]="[]" optionValue="value" optionLabel="label" [showClear]="true"
+                      name="visitType" placeholder="{{ 'APPOINTMENTS.VISIT_TYPE' | translate }}" class="w-full"></p-select>
+          </div>
+        </div>
+        <div class="actions flex flex-wrap items-center gap-3 pt-4">
+          <button type="submit" class="btn black-btn">{{ 'COMMON.SEARCH' | translate }}</button>
+          <button type="button" (click)="resetSearch()" class="btn gray-btn">{{ 'COMMON.RESET_SEARCH' | translate }}</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="min-w-0">
+      <div class="workspace-list-header">
+        <h2 class="text-lg font-semibold text-surface-900">{{ 'APPOINTMENTS.APPOINTMENTS_LIST' | translate }}</h2>
+        <button type="button" (click)="addOrEditModel()" class="btn primary-btn flex items-center">
+          <i class="pi pi-plus" aria-hidden="true"></i>
+          <span>{{ 'APPOINTMENTS.NEW_BOOKING' | translate }}</span>
+        </button>
+      </div>
+
+      @if (list.length > 0) {
+        <div class="workspace-table" tabindex="0" role="region">
+          <p-table [value]="list" size="small" [stripedRows]="true">
+            <ng-template #header>
+              <tr>
+                <th>{{ 'APPOINTMENTS.PATIENT' | translate }}</th>
+                <th>{{ 'APPOINTMENTS.TIME' | translate }}</th>
+                <th>{{ 'APPOINTMENTS.TYPE' | translate }}</th>
+                <th>{{ 'APPOINTMENTS.STATUS' | translate }}</th>
+                <th>{{ 'APPOINTMENTS.PAYMENT' | translate }}</th>
+                <th class="actions-col">{{ 'COMMON.ACTION' | translate }}</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-apt>
+              <tr>
+                <td>{{ apt.patientName }}</td>
+                <td>{{ apt.appointmentDate | date: 'mediumDate' : undefined : langService.getLocale() }} {{ apt.timeSlot?.slice(0, 5) }}</td>
+                <td>{{ apt.visitType === 0 ? ('BOOKING.CONSULTATION' | translate) : ('BOOKING.FOLLOWUP' | translate) }}</td>
+                <td><span [class]="'status-badge ' + getStatusClass(apt.status)">{{ getStatusLabel(apt.status) | translate }}</span></td>
+                <td>{{ apt.paymentStatus === 1 ? ('COMMON.PAID' | translate) : ('COMMON.UNPAID' | translate) }}</td>
+                <td class="actions-col">
+                  <button type="button" (click)="addOrEditModel(apt)" class="table-action-gray-btn" [title]="'COMMON.EDIT' | translate">
+                    <i class="pi pi-pencil" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows" [locale]="langService.getLocale()"
+                     [totalRecords]="paginationInfo.totalItems" [rowsPerPageOptions]="[10, 20, 50]" />
+      } @else {
+        <div class="workspace-state" role="status">
+          <i class="pi pi-calendar empty-icon" aria-hidden="true"></i>
+          <p>{{ 'APPOINTMENTS.NO_APPOINTMENTS' | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

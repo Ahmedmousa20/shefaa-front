@@ -1,0 +1,33 @@
+<div class="modal-container" [attr.dir]="direction">
+  <div class="p-4 sm:p-6">
+    <button type="button" class="dialog-close" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+    <h2 id="editor-dialog-title" class="text-lg font-semibold text-surface-900 mb-4">{{ titleKey | translate }}</h2>
+    <form [formGroup]="form" (ngSubmit)="save$.next()">
+      <div class="mb-4">
+        <label class="label" for="lookup-name-ar">{{ 'ADMIN.NAME_AR' | translate }} *</label>
+        <input id="lookup-name-ar" pInputText fluid="true" formControlName="nameAr" dir="rtl" />
+      </div>
+      <div class="mb-4">
+        <label class="label" for="lookup-name">{{ 'ADMIN.NAME_EN' | translate }} *</label>
+        <input id="lookup-name" pInputText fluid="true" formControlName="name" dir="ltr" />
+      </div>
+      @if (form.contains('fkGovernorateId')) {
+        <div class="mb-4">
+          <label class="label" for="lookup-governorate">{{ 'ADMIN.GOVERNORATE' | translate }} *</label>
+          <p-select inputId="lookup-governorate" formControlName="fkGovernorateId" [options]="governorates" optionValue="id"
+                    [optionLabel]="nameField" [filter]="true" filterBy="nameAr,name" appendTo="body" class="w-full"></p-select>
+        </div>
+      }
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" formControlName="isActive" />
+        <span>{{ 'ADMIN.SHOW_IN_LISTS' | translate }}</span>
+      </label>
+      <div class="flex flex-wrap gap-3 justify-end mt-6 pt-4 border-t border-surface-200">
+        <button type="button" class="btn gray-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+        <button type="submit" class="btn primary-btn">{{ 'COMMON.SAVE' | translate }}</button>
+      </div>
+    </form>
+  </div>
+</div>

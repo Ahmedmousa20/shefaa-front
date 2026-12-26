@@ -1,0 +1,42 @@
+.merchant-layout {
+  --sidebar-width: 16rem;
+  --sidebar-collapsed-width: 4.5rem;
+  --topbar-height: 3.5rem;
+  --control-height: 2.5rem;
+  --overlay-backdrop: rgb(15 23 42 / 35%);
+}
+
+// The sidebar is fixed; the page column leaves room for it from the lg breakpoint (1024px).
+// Below lg the sidebar is a slide-over above the page.
+.page-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-width: 0;
+  transition: margin-inline-start 200ms ease;
+
+  @media (min-width: 1024px) {
+    .merchant-layout:has(> app-side-menu.sidebar-open) & {
+      margin-inline-start: var(--sidebar-width);
+    }
+
+    .merchant-layout:has(> app-side-menu.sidebar-open.sidebar-collapsed) & {
+      margin-inline-start: var(--sidebar-collapsed-width);
+    }
+  }
+
+  .header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 50;
+  }
+
+  .content {
+    flex: 1;
+    min-width: 0;
+
+    &:focus {
+      outline: none;
+    }
+  }
+}

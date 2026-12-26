@@ -1,0 +1,57 @@
+<div class="workspace-page">
+  <app-breed-crumb title="SIDE_MENU.BRANCHES" [breadcrumbs]="breadcrumbs" homeTitle="SIDE_MENU.DASHBOARD"></app-breed-crumb>
+  <div class="workspace-panel">
+    <div class="min-w-0">
+      <div class="workspace-list-header">
+        <h2 class="text-lg font-semibold text-surface-900">{{ 'BRANCHES.TITLE' | translate }}</h2>
+        <button type="button" (click)="addOrEditModel()" class="btn primary-btn flex items-center">
+          <i class="pi pi-plus" aria-hidden="true"></i>
+          <span>{{ 'BRANCHES.NEW_BRANCH' | translate }}</span>
+        </button>
+      </div>
+      @if (list.length > 0) {
+        <div class="grid grid-cols-1 gap-4 p-4">
+          @for (branch of list; track branch.id) {
+            <div class="bg-surface-0 rounded-lg border border-surface-200 p-4">
+              <div class="flex items-start justify-between mb-3">
+                <span class="text-xs px-2 py-1 rounded-full" [class]="branch.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
+                  {{ branch.isActive ? ('COMMON.ACTIVE' | translate) : ('COMMON.INACTIVE' | translate) }}
+                </span>
+                <div class="text-end">
+                  <h3 class="text-lg font-semibold">{{ branch.name }}</h3>
+                  <p class="text-sm text-surface-500">{{ branch.address }}</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-4 text-center border-t border-surface-200 pt-3 mb-3">
+                <div>
+                  <span class="text-xs text-surface-500">{{ 'BRANCHES.CONSULTATION_FEE' | translate }}</span>
+                  <p class="font-bold text-primary">{{ branch.consultationFee }} {{ 'COMMON.EGP' | translate }}</p>
+                </div>
+                <div>
+                  <span class="text-xs text-surface-500">{{ 'BRANCHES.FOLLOWUP_FEE' | translate }}</span>
+                  <p class="font-bold">{{ branch.followupFee }} {{ 'COMMON.EGP' | translate }}</p>
+                </div>
+                <div>
+                  <span class="text-xs text-surface-500">{{ 'BRANCHES.DURATION' | translate }}</span>
+                  <p class="font-bold">{{ 'BRANCHES.CONSULTATION_SHORT' | translate }} {{ branch.consultationDuration }} {{ 'COMMON.MINUTES_SHORT' | translate }}</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="flex gap-2">
+                  <button type="button" (click)="addOrEditModel(branch)" class="btn gray-btn text-sm">
+                    <i class="pi pi-pencil" aria-hidden="true"></i> {{ 'COMMON.EDIT' | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="workspace-state" role="status">
+          <i class="pi pi-building empty-icon" aria-hidden="true"></i>
+          <p>{{ 'BRANCHES.NO_BRANCHES' | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

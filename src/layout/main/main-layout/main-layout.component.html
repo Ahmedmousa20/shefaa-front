@@ -1,0 +1,17 @@
+<button type="button" class="skip-link" (click)="main.focus()">
+  {{ 'COMMON.SKIP_TO_CONTENT' | translate }}
+</button>
+<section class="merchant-layout">
+  <app-side-menu></app-side-menu>
+  <div class="page-container">
+    <header class="header">
+      <app-header></app-header>
+    </header>
+    <main #main id="main-content" class="content" tabindex="-1">
+      <router-outlet></router-outlet>
+    </main>
+    <footer class="footer">
+      <app-footer></app-footer>
+    </footer>
+  </div>
+</section>
