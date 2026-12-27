@@ -32,6 +32,7 @@ export const ENDPOINTS = {
   ADMIN: {
     DOCTOR: 'admin/doctors',
     SUBSCRIPTION: 'admin/subscriptions',
+    DEMO_REQUEST: 'admin/demo-requests',
     CITY: 'admin/cities',
     SPECIALTY: 'admin/specialties',
   },

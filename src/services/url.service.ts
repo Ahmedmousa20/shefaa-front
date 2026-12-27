@@ -28,6 +28,7 @@ export interface UrlsMap {
   DASHBOARD_OVERVIEW: string;
   PUBLIC_DOCTORS: string;
   PUBLIC_BOOKINGS: string;
+  PUBLIC_DEMO_REQUESTS: string;
   QUEUE_ACTIVE: string;
   QUEUE_CALL_NEXT: string;
 }
@@ -63,6 +64,7 @@ export class UrlService {
     DASHBOARD_OVERVIEW: '',
     PUBLIC_DOCTORS: '',
     PUBLIC_BOOKINGS: '',
+    PUBLIC_DEMO_REQUESTS: '',
     QUEUE_ACTIVE: '',
     QUEUE_CALL_NEXT: '',
   };
@@ -99,6 +101,7 @@ export class UrlService {
     this.URLS.DASHBOARD_OVERVIEW = api + '/dashboard/overview';
     this.URLS.PUBLIC_DOCTORS = api + '/public/doctors';
     this.URLS.PUBLIC_BOOKINGS = api + '/public/bookings';
+    this.URLS.PUBLIC_DEMO_REQUESTS = api + '/public/demo-requests';
     this.URLS.QUEUE_ACTIVE = api + '/appointments/queue/today';
     this.URLS.QUEUE_CALL_NEXT = api + '/appointments/queue/call-next';
 

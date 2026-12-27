@@ -10,16 +10,51 @@ import {
   adminCityResolver,
   adminDoctorResolver,
   adminSpecialtyResolver,
-  adminSubscriptionResolver,
+  adminDemoRequestResolver, adminSubscriptionResolver,
 } from '@/resolvers/admin/admin.resolvers';
 
 export const routes: Routes = [
   // ── Public pages (no auth) ──
   {
     path: '',
-    pathMatch: 'full',
     loadComponent: () =>
-      import('../views/landing/landing.component').then((m) => m.LandingComponent),
+      import('../views/company/company-layout/company-layout.component').then((m) => m.CompanyLayoutComponent),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () => import('../views/company/landing/landing.component').then((m) => m.LandingComponent),
+      },
+      {
+        path: 'features',
+        data: { title: 'COMPANY.NAV_FEATURES' },
+        loadComponent: () => import('../views/company/features/features.component').then((m) => m.FeaturesComponent),
+      },
+      {
+        path: 'templates',
+        data: { title: 'COMPANY.NAV_TEMPLATES' },
+        loadComponent: () => import('../views/company/templates/templates.component').then((m) => m.TemplatesComponent),
+      },
+      {
+        path: 'solutions',
+        data: { title: 'COMPANY.NAV_SOLUTIONS' },
+        loadComponent: () => import('../views/company/solutions/solutions.component').then((m) => m.SolutionsComponent),
+      },
+      {
+        path: 'about',
+        data: { title: 'COMPANY.NAV_ABOUT' },
+        loadComponent: () => import('../views/company/about/about.component').then((m) => m.AboutComponent),
+      },
+      {
+        path: 'contact',
+        data: { title: 'COMPANY.NAV_CONTACT' },
+        loadComponent: () => import('../views/company/contact/contact.component').then((m) => m.ContactComponent),
+      },
+    ],
+  },
+  {
+    path: 'sample/:template',
+    loadComponent: () => import('../views/company/sample-page/sample-page.component').then((m) => m.SamplePageComponent),
   },
   {
     path: '',
@@ -241,6 +276,13 @@ export const routes: Routes = [
         resolve: { list: adminSubscriptionResolver },
         loadComponent: () =>
           import('../views/admin/admin-subscriptions/admin-subscriptions-list.component').then((m) => m.AdminSubscriptionsListComponent),
+      },
+      {
+        path: 'demo-requests',
+        data: { title: 'ADMIN.DEMO_REQUESTS' },
+        resolve: { list: adminDemoRequestResolver },
+        loadComponent: () =>
+          import('../views/admin/admin-demo-requests/admin-demo-requests-list.component').then((m) => m.AdminDemoRequestsListComponent),
       },
       {
         path: 'cities',

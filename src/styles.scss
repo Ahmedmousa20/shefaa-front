@@ -1,3 +1,5 @@
+@use 'styles/company';
+
 // Global elements and the shared classes. Tokens are in tailwind.css.
 // Everything sits in a cascade layer, so a Tailwind utility in a template always wins over it.
 

@@ -23,3 +23,9 @@ export class AdminSpecialtyFilter {
   name?: string;
   isActive?: boolean;
 }
+
+export class AdminDemoRequestFilter {
+  // The name or the mobile
+  search?: string;
+  isContacted?: boolean;
+}

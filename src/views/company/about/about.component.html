@@ -1,0 +1,11 @@
+<app-company-hero title="ABOUT.TITLE" text="ABOUT.TEXT" />
+<section class="soft">
+  <div class="company-wrap cards">
+    @for (promise of promises; track promise) {
+      <article>
+        <h2 class="!mb-0 !text-lg">{{ 'ABOUT.' + promise | translate }}</h2>
+        <p>{{ 'ABOUT.' + promise + '_TEXT' | translate }}</p>
+      </article>
+    }
+  </div>
+</section>

@@ -1,0 +1,9 @@
+<div class="note" role="note">
+  <p>{{ 'SAMPLE.NOTE' | translate }}</p>
+  <div class="flex items-center gap-2">
+    <app-language-switch />
+    <a routerLink="/templates" fragment="templates" class="btn btn-sm secondary-btn">{{ 'SAMPLE.BACK' | translate }}</a>
+    <a routerLink="/register" class="btn btn-sm primary-btn">{{ 'COMPANY.START_TRIAL' | translate }}</a>
+  </div>
+</div>
+<app-doctor-profile [doctor]="doctor()" slug="sample" preview />
