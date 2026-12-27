@@ -1,0 +1,10 @@
+<div class="days" role="radiogroup" [attr.aria-label]="label() | translate">
+  @for (day of days(); track day) {
+    <label class="day">
+      <input class="sr-only" type="radio" [name]="name" [checked]="day === value()" [disabled]="disabled()" (change)="select(day)" (blur)="onTouched()" />
+      <span class="text-xs">{{ day | localeDate: 'weekdayName' }}</span>
+      <strong class="text-xl leading-7">{{ day | localeDate: 'day' }}</strong>
+      <span class="sr-only">{{ day | localeDate: 'monthYear' }}</span>
+    </label>
+  }
+</div>

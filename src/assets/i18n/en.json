@@ -112,7 +112,8 @@
     "INFO_SUMMARY": "Note",
     "WARN_SUMMARY": "Attention",
     "ERROR_SUMMARY": "Something went wrong",
-    "ERROR_DETAIL": "We couldn't complete this. Try again."
+    "ERROR_DETAIL": "We couldn't complete this. Try again.",
+    "REFRESH": "Refresh"
   },
   "SIDE_MENU": {
     "DASHBOARD": "Dashboard",
@@ -259,7 +260,19 @@
     "DECLINE": "Decline",
     "DECLINE_CONFIRM": "This booking will be cancelled and its time opens for another patient. Are you sure?",
     "CONFIRMED_DONE": "Booking confirmed",
-    "DECLINED_DONE": "Booking declined"
+    "DECLINED_DONE": "Booking declined",
+    "CHECK_IN": "Check in",
+    "START_EXAM": "Start visit",
+    "COMPLETE": "Finish visit",
+    "MORE_ACTIONS": "More actions",
+    "COLLECT_FEE": "Collect fee",
+    "FEE_COLLECTED": "Fee collected",
+    "MAKE_URGENT": "Mark as urgent",
+    "NOT_URGENT": "Remove urgent",
+    "CANCEL_BOOKING": "Cancel booking",
+    "CANCEL_CONFIRM": "This booking will be cancelled and its time opens for another patient. Are you sure?",
+    "NO_SHOW_CONFIRM": "The patient will be marked as a no-show, and this can't be undone. Are you sure?",
+    "UPDATED": "Booking updated"
   },
   "APPOINTMENT": {
     "STATUS": {
@@ -345,7 +358,7 @@
     "TITLE": "Waiting Queue",
     "WAITING": "Waiting",
     "IN_PROGRESS": "In Progress",
-    "COMPLETED": "Completed",
+    "COMPLETED": "Done",
     "CALL_NEXT": "Call Next",
     "WAITING_SCREEN": "Waiting Screen",
     "NO_PATIENTS": "No patients waiting",
@@ -365,7 +378,8 @@
     "AUTO_REFRESH": "The queue refreshes automatically.",
     "WAITING_LIST": "Waiting list",
     "CURRENT": "Now serving",
-    "NEXT": "Up next"
+    "NEXT": "Up next",
+    "STALE": "The data couldn't be updated. This is the last version received, and we'll keep trying."
   },
   "SETTINGS": {
     "TITLE": "Settings",
@@ -808,7 +822,14 @@
     "WALKIN_TODAY_ONLY": "A walk-in without a time can only join today's queue on a working day",
     "CANNOT_RESCHEDULE": "Only a pending or confirmed appointment can be moved",
     "INVALID_TRANSITION": "This step isn't available for the appointment's current status",
-    "NOT_AVAILABLE": "This clinic isn't taking online bookings right now"
+    "NOT_AVAILABLE": "This clinic isn't taking online bookings right now",
+    "EDIT_TITLE": "Edit booking",
+    "NO_SLOTS": "No free times on this day",
+    "SLOTS_FAILED": "The times couldn't be loaded. Choose the day again",
+    "BRANCHES_FAILED": "The branches couldn't be loaded. Try again",
+    "SAVED": "Booking saved",
+    "NOT_TODAY": "This appointment's day hasn't come yet",
+    "NOTES_TOO_LONG": "Notes can't be longer than 1000 characters"
   },
   "PUBLIC_PAGE": {
     "NAVBAR_SERVICES": "Services",

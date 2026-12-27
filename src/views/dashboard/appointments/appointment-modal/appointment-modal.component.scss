@@ -1,19 +1,16 @@
-.toggle-group {
-  display: flex;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+:host {
+  display: block;
 }
-.toggle-btn {
-  flex: 1;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  background: var(--bg-surface);
-  border: none;
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   cursor: pointer;
-  transition: all 150ms ease;
-  &:not(:last-child) { border-inline-end: 1px solid var(--border-default); }
-  &.active { background: var(--color-primary); color: white; }
-  &:hover:not(.active) { background: var(--bg-hover); }
+
+  strong {
+    display: block;
+    color: var(--color-heading);
+  }
 }
