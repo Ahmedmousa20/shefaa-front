@@ -1,0 +1,30 @@
+@let page = doctor();
+@if (page.bio) {
+  <p class="bio">{{ page.bio }}</p>
+}
+
+<div class="cards">
+  <blockquote class="message">
+    <span class="quote" aria-hidden="true">”</span>
+    <p class="text-sm">{{ 'PUBLIC.MY_BELIEF' | translate }}</p>
+    <p class="words">{{ text().patientMessage || specialty() }}</p>
+  </blockquote>
+
+  <figure>
+    <app-page-portrait [photoUrl]="page.photoUrl" [name]="page.displayName" />
+    <figcaption aria-hidden="true"><bdi>{{ page.displayName }}</bdi></figcaption>
+  </figure>
+
+  <div class="promise">
+    <h3>{{ 'PUBLIC.MY_PROMISE' | translate }}</h3>
+    <p>{{ text().patientPromise || ('PUBLIC.DEFAULT_PROMISE' | translate) }}</p>
+  </div>
+</div>
+
+@if (page.qualifications.length) {
+  <ul class="qualifications" [attr.aria-label]="'PUBLIC.QUALIFICATIONS' | translate">
+    @for (item of page.qualifications; track item) {
+      <li><i class="pi pi-graduation-cap" aria-hidden="true"></i><bdi>{{ item }}</bdi></li>
+    }
+  </ul>
+}

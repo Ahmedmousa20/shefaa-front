@@ -1,0 +1,105 @@
+@let page = doctor();
+<section id="booking" aria-labelledby="booking-title" tabindex="-1">
+  <div class="frame">
+    <div class="intro">
+      <p class="eyebrow">{{ 'PROFILE_PAGE.SECTION_BOOKING' | translate }}</p>
+      <h2 id="booking-title">{{ 'BOOKING.BOOK_IN_MINUTE' | translate }}</h2>
+      <p class="lead">{{ 'PUBLIC.BOOKING_LEAD' | translate }}</p>
+      <ul>
+        <li class="first"><i class="pi pi-check" aria-hidden="true"></i>{{ (page.autoConfirmOnline ? 'PUBLIC.CONFIRMED_NOW' : 'PUBLIC.CLINIC_CONFIRMS') | translate }}</li>
+        <li><i class="pi pi-check" aria-hidden="true"></i>{{ (!page.acceptElectronic ? 'PUBLIC.PAY_CASH' : page.acceptCash ? 'PUBLIC.PAY_CASH_OR_CARD' : 'PUBLIC.PAY_CARD') | translate }}</li>
+        <li><i class="pi pi-check" aria-hidden="true"></i>{{ 'PUBLIC.NO_ACCOUNT' | translate }}</li>
+      </ul>
+    </div>
+
+    <div class="panel" tabindex="-1">
+      @if (result(); as booked) {
+        <div class="grid justify-items-center gap-2 text-center" role="status">
+          <span class="done" [class.waiting]="!isConfirmed(booked)"><i class="pi" [class.pi-check]="isConfirmed(booked)" [class.pi-clock]="!isConfirmed(booked)" aria-hidden="true"></i></span>
+          <h3 class="text-2xl">{{ (isConfirmed(booked) ? 'PUBLIC.BOOKED' : 'PUBLIC.REQUESTED') | translate }}</h3>
+          <p class="text-muted">{{ (isConfirmed(booked) ? 'PUBLIC.BOOKED_HINT' : 'PUBLIC.REQUESTED_HINT') | translate }}</p>
+        </div>
+        <dl class="summary">
+          <div><dt>{{ 'BOOKING.DAY' | translate }}</dt><dd>{{ booked.appointmentDate | localeDate: 'weekday' }}</dd></div>
+          <div><dt>{{ 'BOOKING.TIME_SLOT' | translate }}</dt><dd>{{ booked.timeSlot | localeTime }}</dd></div>
+          <div><dt>{{ 'BOOKING.BRANCH' | translate }}</dt><dd><bdi>{{ booked.branchName }}</bdi></dd></div>
+          <div><dt>{{ (booked.visitType === visitTypes.FollowUp ? 'BRANCHES.FOLLOWUP' : 'BRANCHES.CONSULTATION') | translate }}</dt><dd>{{ booked.feeAmount | localeNumber }} {{ 'COMMON.EGP' | translate }}</dd></div>
+        </dl>
+        <button type="button" class="btn btn-lg secondary-btn w-full" (click)="again()">{{ 'PUBLIC.BOOK_ANOTHER' | translate }}</button>
+      } @else if (!page.branches.length) {
+        <p class="py-16 text-center text-muted">{{ 'BOOKING.NOT_AVAILABLE' | translate }}</p>
+      } @else {
+        <ol class="steps">
+          <li [class.on]="true" [attr.aria-current]="step() === 1 ? 'step' : null">{{ 1 | localeNumber }}. {{ 'BOOKING.STEP_APPOINTMENT' | translate }}</li>
+          <li [class.on]="step() === 2" [attr.aria-current]="step() === 2 ? 'step' : null">{{ 2 | localeNumber }}. {{ 'BOOKING.STEP_DETAILS' | translate }}</li>
+        </ol>
+
+        @if (errorKey()) {
+          <p class="notice mb-5" role="alert"><i class="pi pi-exclamation-circle mt-1" aria-hidden="true"></i>{{ errorKey() | translate }}</p>
+        }
+
+        @if (step() === 1) {
+          <form [formGroup]="time" (ngSubmit)="next()" class="grid grid-cols-1 gap-6" novalidate>
+            @if (page.branches.length > 1) {
+              <fieldset>
+                <legend class="legend"><i class="pi pi-map-marker" aria-hidden="true"></i>{{ 'PUBLIC.CHOOSE_BRANCH' | translate }}</legend>
+                <div class="choices">
+                  @for (item of page.branches; track item.id) {
+                    <label class="choice"><input class="sr-only" type="radio" name="branch" [value]="item.id" [checked]="item.id === branch()?.id" (change)="setBranch(item.id)" /><bdi>{{ item.name }}</bdi></label>
+                  }
+                </div>
+              </fieldset>
+            }
+
+            <fieldset class="choices">
+              <legend class="sr-only">{{ 'BOOKING.VISIT_TYPE' | translate }}</legend>
+              <label class="choice"><input class="sr-only" type="radio" formControlName="visitType" [value]="visitTypes.Consultation" /><span>{{ 'BRANCHES.CONSULTATION' | translate }}</span><span>{{ branch()?.consultationFee | localeNumber }} {{ 'COMMON.EGP' | translate }}</span></label>
+              <label class="choice"><input class="sr-only" type="radio" formControlName="visitType" [value]="visitTypes.FollowUp" /><span>{{ 'BRANCHES.FOLLOWUP' | translate }}</span><span>{{ branch()?.followupFee | localeNumber }} {{ 'COMMON.EGP' | translate }}</span></label>
+            </fieldset>
+
+            <div>
+              <p class="legend"><i class="pi pi-calendar" aria-hidden="true"></i>{{ 'BOOKING.CHOOSE_DAY' | translate }}</p>
+              <app-day-picker class="day-strip" [days]="days()" label="BOOKING.CHOOSE_DAY" formControlName="appointmentDate" (change)="chooseDay()" />
+            </div>
+
+            <div aria-live="polite" [attr.aria-busy]="loading()">
+              <p class="legend"><i class="pi pi-clock" aria-hidden="true"></i>{{ 'BOOKING.CHOOSE_TIME' | translate }}</p>
+              <app-slot-picker class="three" [slots]="slots()" [loading]="loading()" label="BOOKING.CHOOSE_TIME" [emptyText]="failed() ? 'PUBLIC.SLOTS_FAILED' : 'BOOKING.NO_SLOTS'" formControlName="timeSlot" />
+              @if (failed()) {
+                <button type="button" class="btn btn-sm secondary-btn mt-3" (click)="retry()">{{ 'COMMON.RETRY' | translate }}</button>
+              }
+            </div>
+
+            <button type="submit" class="btn btn-lg go" [disabled]="time.invalid || loading()">{{ 'COMMON.CONTINUE' | translate }}<i class="pi pi-chevron-left ltr:rotate-180" aria-hidden="true"></i></button>
+          </form>
+        } @else {
+          <form [formGroup]="patient" (ngSubmit)="send()" class="grid grid-cols-1 gap-5" novalidate>
+            <p class="chosen">
+              <strong>{{ time.value.appointmentDate | localeDate: 'weekday' }} – {{ time.value.timeSlot | localeTime }}</strong>
+              <span><bdi>{{ branch()?.name }}</bdi></span>
+              <span>{{ (time.value.visitType === visitTypes.FollowUp ? 'BRANCHES.FOLLOWUP' : 'BRANCHES.CONSULTATION') | translate }}: {{ fee() | localeNumber }} {{ 'COMMON.EGP' | translate }}</span>
+            </p>
+            <app-form-field label="BOOKING.PATIENT_NAME" for="patient-name" [control]="patient.controls.patientName">
+              <input pInputText id="patient-name" class="w-full" formControlName="patientName" autocomplete="name" [placeholder]="'BOOKING.PATIENT_NAME_PLACEHOLDER' | translate" />
+            </app-form-field>
+            <app-form-field label="BOOKING.MOBILE" for="patient-mobile" hint="BOOKING.MOBILE_HINT" [control]="patient.controls.patientMobile">
+              <input pInputText id="patient-mobile" class="w-full" formControlName="patientMobile" type="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" />
+            </app-form-field>
+            @if (preview()) {
+              <p class="notice warning"><i class="pi pi-info-circle mt-1" aria-hidden="true"></i>{{ 'PUBLIC.PREVIEW_ONLY' | translate }}</p>
+            }
+            <div class="flex gap-2">
+              <button type="button" class="btn btn-lg secondary-btn" [disabled]="sending()" (click)="back()">{{ 'COMMON.BACK' | translate }}</button>
+              <button type="submit" class="btn btn-lg go flex-1" [disabled]="sending() || preview()">
+                @if (sending()) {
+                  <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+                }
+                {{ 'PUBLIC.CONFIRM_BOOKING' | translate }}
+              </button>
+            </div>
+          </form>
+        }
+      }
+    </div>
+  </div>
+</section>

@@ -2,6 +2,7 @@ import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard } from '@/guards/auth-guard';
 import { adminGuard } from '@/guards/admin-guard';
+import { unsavedChangesGuard } from '@/guards/unsaved-changes-guard';
 import { doctorGuard } from '@/guards/doctor-guard';
 import { appointmentResolver } from '@/resolvers/clinic/appointment.resolver';
 import { patientResolver } from '@/resolvers/clinic/patient.resolver';
@@ -50,6 +51,14 @@ export const routes: Routes = [
     path: 'd/:slug',
     loadComponent: () =>
       import('../views/public/public-page.component').then((m) => m.PublicPageComponent),
+  },
+
+  // The draft of a page, inside the page editor
+  {
+    path: 'page-preview',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('../views/public/page-preview/page-preview.component').then((m) => m.PagePreviewComponent),
   },
 
   // ── Dashboard (auth required) ──
@@ -173,6 +182,7 @@ export const routes: Routes = [
       {
         path: 'profile-page',
         canActivate: [doctorGuard],
+        canDeactivate: [unsavedChangesGuard],
         data: { title: 'NAV.PROFILE_PAGE' },
         loadComponent: () =>
           import('../views/dashboard/profile-page/profile-page.component').then(

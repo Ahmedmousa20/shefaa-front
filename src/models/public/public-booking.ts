@@ -10,3 +10,13 @@ export interface PublicBooking {
   // VisitType enum
   visitType: number;
 }
+
+// What the patient sees after booking (PublicBookingResultModel in the API)
+export interface PublicBookingResult {
+  appointmentDate: string;
+  timeSlot?: string;
+  visitType: number;
+  // AppointmentStatus enum
+  status: number;
+  feeAmount?: number;
+}

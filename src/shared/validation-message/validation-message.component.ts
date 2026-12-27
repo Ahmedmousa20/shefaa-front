@@ -69,6 +69,7 @@ export class ValidationMessagesComponent implements OnInit {
     [ValidationErrorKeyEnum.PHONE]: 'SETTINGS.INVALID_PHONE',
     [ValidationErrorKeyEnum.SOCIAL_URL]: 'SETTINGS.INVALID_SOCIAL_URL',
     [ValidationErrorKeyEnum.DOMAIN]: 'SETTINGS.INVALID_DOMAIN',
+    [ValidationErrorKeyEnum.VIDEO_URL]: 'PROFILE_PAGE.INVALID_VIDEO',
     [ValidationErrorKeyEnum.SAME_PASSWORD]: 'AUTH.SAME_PASSWORD',
   };
 }

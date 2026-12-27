@@ -1,20 +1,185 @@
-.public-wrapper { min-height: 100vh; background: var(--bg-page); }
-.hero-section {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #004d40 100%);
-  padding: 4rem 1rem 3rem; text-align: center;
+// The three templates share the structure. Each one has its own colours and hero.
+:host {
+  --page-primary: #0f766e;
+  --page-deep: #0b3b3a;
+  --page-accent: var(--color-accent);
+  // The coral itself is too light for text on a light background
+  --page-accent-text: #b93a30;
+  // And for text on the teal
+  --page-on-primary: #ffd9d5;
+  --page-background: #f7f5f0;
+  --page-line: #e5e2da;
+  --page-tint: #dff0ee;
+  --page-hero-ink: var(--page-deep);
+  --page-hero-last: var(--page-primary);
+  --page-hero-text: var(--color-body);
+
+  display: block;
+  min-height: 100vh;
+  background: var(--page-background);
+  color: var(--color-body);
 }
-.avatar-circle {
-  width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.2);
-  display: inline-flex; align-items: center; justify-content: center; color: white;
+
+:host([data-template='0']) {
+  background: radial-gradient(circle, rgb(11 59 58 / 9%) 1px, transparent 1.5px) 0 0 / 22px 22px var(--page-background);
 }
-.profile-body { max-width: 800px; margin: -1.5rem auto 0; padding: 0 1rem 3rem; position: relative; z-index: 1; }
-.card-section {
-  background: white; border-radius: var(--radius-lg); padding: 1.5rem;
-  margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+
+:host([data-template='1']) {
+  --page-deep: #16243a;
+  --page-background: #f3f8fa;
+  --page-line: #dce6ec;
 }
-.section-title { font-size: 1.125rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.75rem; }
-.service-chip {
-  background: rgba(0,150,136,0.08); color: var(--color-primary); padding: 0.375rem 0.75rem;
-  border-radius: var(--radius-full); font-size: 0.875rem;
+
+:host([data-template='2']) {
+  --page-deep: #101b2d;
+  --page-background: #fbf8f6;
+  --page-line: #ece5e1;
+  --page-hero-ink: #fff;
+  --page-hero-last: var(--color-accent);
+  --page-hero-text: #cbd5e1;
 }
-.branch-item { padding: 0.75rem 0; border-bottom: 1px solid var(--border-default); &:last-child { border: none; } }
+
+.inner {
+  width: min(71rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+.bar {
+  position: sticky;
+  z-index: var(--z-sticky);
+  inset-block-start: 0;
+  border-block-end: 1px solid var(--page-line);
+  background: color-mix(in srgb, var(--page-background) 92%, transparent);
+  backdrop-filter: blur(8px);
+
+  .inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+  }
+
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  nav {
+    display: none;
+    gap: 0.5rem;
+
+    @media (min-width: 56rem) {
+      display: flex;
+    }
+
+    button {
+      min-height: 2.5rem;
+      padding-inline: 0.75rem;
+      border-radius: var(--radius-full);
+      color: var(--color-body);
+      font-weight: 600;
+
+      &:hover {
+        background: var(--page-tint);
+        color: var(--page-deep);
+      }
+    }
+  }
+}
+
+.name {
+  color: var(--page-deep);
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.book {
+  background: var(--page-primary);
+  color: #fff;
+
+  &:hover {
+    background: var(--page-deep);
+  }
+}
+
+.services {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+
+  li {
+    display: flex;
+    flex: 0 1 17rem;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--page-line);
+    border-radius: var(--radius-xl);
+    background: #fff;
+    color: var(--page-deep);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .pi {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-full);
+    background: var(--page-tint);
+    color: var(--page-primary);
+    font-size: 0.8125rem;
+  }
+}
+
+footer {
+  // Room for the chat button over the last line
+  padding-block: 3rem 6rem;
+  background: color-mix(in srgb, var(--page-deep) 5%, var(--page-background));
+
+  @media (min-width: 90rem) {
+    padding-block-end: 3rem;
+  }
+}
+
+.social {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: var(--page-deep);
+
+  &:hover {
+    background: var(--page-tint);
+  }
+}
+
+.float {
+  position: fixed;
+  z-index: var(--z-sticky);
+  inset-block-end: 1.25rem;
+  // Physical in the reference: the chat button stays on the right in both languages
+  right: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-full);
+  background: #25d366;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 20%);
+  color: #06381b;
+
+  .pi {
+    font-size: 1.75rem;
+  }
+}

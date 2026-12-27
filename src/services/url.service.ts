@@ -18,6 +18,7 @@ export interface UrlsMap {
   PORTFOLIO_ITEMS: string;
   PAGE_SECTIONS: string;
   PAGE_TEXTS: string;
+  PAGE_EDITOR: string;
   DOCTOR_SETTINGS: string;
   DOCTOR_QUALIFICATIONS: string;
   DOCTOR_SERVICES: string;
@@ -52,6 +53,7 @@ export class UrlService {
     PORTFOLIO_ITEMS: '',
     PAGE_SECTIONS: '',
     PAGE_TEXTS: '',
+    PAGE_EDITOR: '',
     DOCTOR_SETTINGS: '',
     DOCTOR_QUALIFICATIONS: '',
     DOCTOR_SERVICES: '',
@@ -87,6 +89,7 @@ export class UrlService {
     this.URLS.PORTFOLIO_ITEMS = api + '/portfolio-items';
     this.URLS.PAGE_SECTIONS = api + '/page-sections';
     this.URLS.PAGE_TEXTS = api + '/page-texts';
+    this.URLS.PAGE_EDITOR = api + '/page-editor';
     this.URLS.DOCTOR_SETTINGS = api + '/doctor-settings';
     this.URLS.DOCTOR_QUALIFICATIONS = api + '/doctors/qualifications';
     this.URLS.DOCTOR_SERVICES = api + '/doctors/services';

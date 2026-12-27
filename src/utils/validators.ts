@@ -1,3 +1,4 @@
+import { videoPlayerUrl } from '@/utils/video-url';
 import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { ValidationErrorKeyEnum } from '@/enums/validation-error-key-enum';
 import { toMinutes } from '@/utils/time';
@@ -72,4 +73,9 @@ export function domainName(control: AbstractControl): ValidationErrors | null {
 
 export function toLatinDigits(text: string): string {
   return text.replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660));
+}
+
+// A YouTube or Vimeo link that the public page can play
+export function videoUrl(control: AbstractControl): ValidationErrors | null {
+  return !control.value || videoPlayerUrl(control.value) ? null : { videoUrl: true };
 }

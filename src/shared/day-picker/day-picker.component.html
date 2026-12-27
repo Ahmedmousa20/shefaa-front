@@ -4,6 +4,7 @@
       <input class="sr-only" type="radio" [name]="name" [checked]="day === value()" [disabled]="disabled()" (change)="select(day)" (blur)="onTouched()" />
       <span class="text-xs">{{ day | localeDate: 'weekdayName' }}</span>
       <strong class="text-xl leading-7">{{ day | localeDate: 'day' }}</strong>
+      <span class="month text-xs" aria-hidden="true">{{ day | localeDate: 'month' }}</span>
       <span class="sr-only">{{ day | localeDate: 'monthYear' }}</span>
     </label>
   }

@@ -35,6 +35,10 @@ export class LanguageService {
     this.translateService.addLangs(languages);
     this.translateService.setDefaultLang(LANGUAGE_ENUM.ARABIC);
 
+    // A link can ask for a language, and that doesn't change the choice kept in this browser
+    const linkLanguage = new URLSearchParams(this.document.location.search).get('lang') as LANGUAGE_ENUM;
+    if (languages.includes(linkLanguage)) return this.applyLanguage(linkLanguage, false);
+
     const storedLanguage = this.localStorageService.get(LOCALSTORAGE_ENUM.LANGUAGE);
     const langToUse = languages.includes(storedLanguage) ? storedLanguage : LANGUAGE_ENUM.ARABIC;
 
@@ -59,13 +63,13 @@ export class LanguageService {
     this.applyLanguage(lang).subscribe();
   }
 
-  private applyLanguage(lang: LANGUAGE_ENUM): Observable<unknown> {
+  private applyLanguage(lang: LANGUAGE_ENUM, keep = true): Observable<unknown> {
     return this.translateService.use(lang).pipe(
       tap(() => {
         if (this.translateService.currentLang !== lang) return;
 
         this._currentLanguage = lang;
-        this.localStorageService.set(LOCALSTORAGE_ENUM.LANGUAGE, lang);
+        if (keep) this.localStorageService.set(LOCALSTORAGE_ENUM.LANGUAGE, lang);
         this.document.documentElement.dir = this.getDirection();
         this.document.documentElement.lang = lang;
         this.title.setTitle(this.translateService.instant('SITE.TITLE'));
