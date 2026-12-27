@@ -1,0 +1,4 @@
+<a class="skip" href="#content" (click)="content.focus(); $event.preventDefault()">{{ 'COMMON.SKIP_TO_CONTENT' | translate }}</a>
+<app-company-navbar />
+<main #content id="content" tabindex="-1"><router-outlet /></main>
+<app-company-footer />

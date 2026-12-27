@@ -1,0 +1,15 @@
+<app-company-hero title="FEATURES.TITLE" text="FEATURES.TEXT" />
+<section class="soft">
+  <div class="company-wrap">
+    <div class="cards">
+      @for (feature of features; track feature) {
+        <article>
+          <span class="status-badge brand"><i class="pi" [class]="feature === 'WHATSAPP' ? 'pi-clock' : 'pi-check'" aria-hidden="true"></i>{{ 'FEATURES.' + feature + '_TAG' | translate }}</span>
+          <h2 class="mt-3 !mb-0 !text-xl">{{ 'FEATURES.' + feature | translate }}</h2>
+          <p>{{ 'FEATURES.' + feature + '_TEXT' | translate }}</p>
+        </article>
+      }
+    </div>
+    <app-company-cta class="mt-8" title="DEMO.TITLE" text="DEMO.LEAD" />
+  </div>
+</section>

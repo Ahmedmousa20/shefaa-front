@@ -63,6 +63,7 @@ export const ADMIN_MENU: MenuGroup[] = [
     items: [
       { label: 'ADMIN.DOCTORS', icon: 'pi-users', link: '/admin/doctors', roles: [UserRole.Admin] },
       { label: 'ADMIN.SUBSCRIPTIONS', icon: 'pi-credit-card', link: '/admin/subscriptions', roles: [UserRole.Admin] },
+      { label: 'ADMIN.DEMO_REQUESTS', icon: 'pi-inbox', link: '/admin/demo-requests', roles: [UserRole.Admin] },
       { label: 'ADMIN.CITIES', icon: 'pi-map-marker', link: '/admin/cities', roles: [UserRole.Admin] },
       { label: 'ADMIN.SPECIALTIES', icon: 'pi-tags', link: '/admin/specialties', roles: [UserRole.Admin] },
     ],

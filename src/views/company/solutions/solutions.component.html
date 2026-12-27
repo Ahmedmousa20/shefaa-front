@@ -1,0 +1,58 @@
+<app-company-hero title="SOLUTIONS.TITLE" text="SOLUTIONS.TEXT" />
+<section class="soft">
+  <div class="company-wrap">
+    <div class="solutions">
+      @for (solution of solutions; track solution.key) {
+        @let key = 'SOLUTIONS.' + solution.key;
+        <article>
+          <p class="eyebrow">{{ 0 | localeNumber }}{{ $index + 1 | localeNumber }}</p>
+          <h2 class="!mb-2 !text-2xl">{{ key | translate }}</h2>
+          <p class="text-muted">{{ key + '_TEXT' | translate }}</p>
+          <div class="part">
+            <h3>{{ 'SOLUTIONS.SOLVES' | translate }}</h3>
+            <ul class="grid gap-2">
+              @for (item of [1, 2]; track item) {
+                <li>{{ key + '_SOLVES_' + item | translate }}</li>
+              }
+            </ul>
+          </div>
+          <div class="part">
+            <h3>{{ 'SOLUTIONS.HAS' | translate }}</h3>
+            <ul class="ticks column">
+              @for (item of [1, 2, 3]; track item) {
+                <li><i class="pi pi-check" aria-hidden="true"></i>{{ key + '_HAS_' + item | translate }}</li>
+              }
+            </ul>
+          </div>
+          @if (planOf(solution.plan); as plan) {
+            <div class="part">
+              <h3>{{ 'SOLUTIONS.SIZE' | translate: { plan: plan.name } }}</h3>
+              <p>{{ 'SUBSCRIPTION.BRANCHES_LABEL' | translate }} {{ plan.branchesLimit | localeNumber }}<br />{{ 'SUBSCRIPTION.ASSISTANTS_LABEL' | translate }} {{ plan.assistantsLimit | localeNumber }}</p>
+            </div>
+          }
+          <a routerLink="/contact" fragment="demo" class="btn btn-lg dark-btn mt-auto w-full">{{ 'COMPANY.REQUEST_DEMO' | translate }}<i class="pi pi-arrow-left ltr:rotate-180" aria-hidden="true"></i></a>
+        </article>
+      }
+    </div>
+    <p class="mt-8 max-w-2xl text-muted">{{ 'SOLUTIONS.NOTE' | translate }}</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="how-title">
+  <div class="company-wrap">
+    <h2 id="how-title">{{ 'SOLUTIONS.HOW' | translate }}</h2>
+    <ol class="how">
+      @for (step of demoSteps; track step) {
+        <li>
+          <span>{{ $index + 1 | localeNumber }}</span>
+          <h3>{{ 'SOLUTIONS.' + step | translate }}</h3>
+          <p class="text-muted">{{ 'SOLUTIONS.' + step + '_TEXT' | translate }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section>
+  <app-company-cta class="company-wrap" look="stack" title="SOLUTIONS.READY" />
+</section>

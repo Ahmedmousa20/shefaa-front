@@ -5,6 +5,7 @@ import { BaseCrudService } from '@/abstracts/base-crud-service';
 import { PaginationParams } from '@/models/shared/pagination-params';
 import { PaginatedList } from '@/models/shared/response/paginated-list';
 import { AdminCityService } from '@/services/admin/admin-city.service';
+import { AdminDemoRequestService } from '@/services/admin/admin-demo-request.service';
 import { AdminDoctorService } from '@/services/admin/admin-doctor.service';
 import { AdminSpecialtyService } from '@/services/admin/admin-specialty.service';
 import { AdminSubscriptionService } from '@/services/admin/admin-subscription.service';
@@ -19,5 +20,6 @@ function firstPageOf<Model>(service: Type<BaseCrudService<Model>>): ResolveFn<Pa
 
 export const adminDoctorResolver = firstPageOf(AdminDoctorService);
 export const adminSubscriptionResolver = firstPageOf(AdminSubscriptionService);
+export const adminDemoRequestResolver = firstPageOf(AdminDemoRequestService);
 export const adminCityResolver = firstPageOf(AdminCityService);
 export const adminSpecialtyResolver = firstPageOf(AdminSpecialtyService);

@@ -1,0 +1,17 @@
+.band {
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+  // The soft light of the reference, in the brand colour
+  background: radial-gradient(circle at top left, var(--color-primary-light), transparent 26rem) var(--color-sunken);
+}
+
+:host-context([dir='ltr']) .band {
+  background: radial-gradient(circle at top right, var(--color-primary-light), transparent 26rem) var(--color-sunken);
+}
+
+h1 {
+  max-width: 54rem;
+  margin-block: 1rem;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.3;
+}

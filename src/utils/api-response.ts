@@ -22,7 +22,7 @@ export function unwrapResponse<T>(response: ResponseData<T> | T): T {
 }
 
 // The messageKey groups of the API. Every key in them has a text in assets/i18n.
-const TRANSLATED_ERROR_GROUPS = /^(AUTH|BOOKING|PLAN|BRANCH|PATIENT|VISIT|TEAM|FILE|SETTINGS|REFERRAL|PROFILE_PAGE|COMMON)\./;
+const TRANSLATED_ERROR_GROUPS = /^(AUTH|BOOKING|PLAN|BRANCH|PATIENT|VISIT|TEAM|FILE|SETTINGS|REFERRAL|PROFILE_PAGE|DEMO|COMMON)\./;
 
 export function getApiErrorKey(error: unknown, fallbackKey: string): string {
   const info: ErrorInfo | undefined =
@@ -32,5 +32,8 @@ export function getApiErrorKey(error: unknown, fallbackKey: string): string {
         ? error.error?.error
         : undefined;
 
-  return info?.messageKey && TRANSLATED_ERROR_GROUPS.test(info.messageKey) ? info.messageKey : fallbackKey;
+  if (info?.messageKey && TRANSLATED_ERROR_GROUPS.test(info.messageKey)) return info.messageKey;
+  // No answer at all: the connection dropped or the server is down
+  if (error instanceof HttpErrorResponse && error.status === 0) return 'COMMON.NO_CONNECTION';
+  return fallbackKey;
 }
