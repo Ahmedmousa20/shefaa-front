@@ -4,8 +4,8 @@ import { PaginatedList } from '@/models/shared/response/paginated-list';
 import { Injectable } from '@angular/core';
 import { CastResponseContainer } from 'cast-response';
 import { map, Observable } from 'rxjs';
-import { SingleResponseData } from '@/models/shared/response/single-response-data';
-import { ListResponseData } from '@/models/shared/response/list-response-data';
+import { ResponseData } from '@/models/shared/response/response-data';
+import { unwrapResponse } from '@/utils/api-response';
 
 @CastResponseContainer({
   $default: { model: () => Doctor },
@@ -19,29 +19,23 @@ export class DoctorService extends BaseCrudService<Doctor> {
     return this.urlService.URLS['DOCTORS'];
   }
 
-  getQualifications(): Observable<string[]> {
-    return this.http
-      .get<ListResponseData<string>>(this.getUrlSegment() + '/qualifications', { withCredentials: true })
-      .pipe(map((r) => r.data as string[]));
+  // The signed-in doctor with the qualifications and services
+  loadProfile(): Observable<Doctor> {
+    return this.http.get<ResponseData<Doctor>>(`${this.getUrlSegment()}/me`).pipe(map((response) => unwrapResponse<Doctor>(response)));
   }
 
-  updateQualifications(qualifications: string[]): Observable<any> {
-    return this.http.put(this.getUrlSegment() + '/qualifications', qualifications, { withCredentials: true });
+  saveProfile(profile: Partial<Doctor>): Observable<Doctor> {
+    return this.http.put<ResponseData<Doctor>>(this.getUrlSegment(), profile).pipe(map((response) => unwrapResponse<Doctor>(response)));
   }
 
-  getServices(): Observable<string[]> {
-    return this.http
-      .get<ListResponseData<string>>(this.getUrlSegment() + '/services', { withCredentials: true })
-      .pipe(map((r) => r.data as string[]));
+  saveSlug(slug: string): Observable<string> {
+    return this.http.put<ResponseData<string>>(`${this.getUrlSegment()}/slug`, { slug }).pipe(map((response) => unwrapResponse<string>(response)));
   }
 
-  updateServices(services: string[]): Observable<any> {
-    return this.http.put(this.getUrlSegment() + '/services', services, { withCredentials: true });
-  }
-
-  uploadPhoto(file: File): Observable<any> {
+  // The address of the stored photo
+  uploadPhoto(file: File): Observable<string> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.put(this.getUrlSegment() + '/photo', formData, { withCredentials: true });
+    return this.http.put<ResponseData<string>>(`${this.getUrlSegment()}/photo`, formData).pipe(map((response) => unwrapResponse<string>(response)));
   }
 }

@@ -35,7 +35,10 @@ export class PrescriptionPrintComponent {
     forkJoin({
       visit: inject(VisitService).getById(visitId),
       // The sheet is still usable without them
-      qualifications: inject(DoctorService).getQualifications().pipe(catchError(() => of<string[]>([]))),
+      qualifications: inject(DoctorService).loadProfile().pipe(
+        map((doctor) => doctor.qualifications),
+        catchError(() => of<string[]>([]))
+      ),
     })
       .pipe(
         map((loaded) => (loaded.visit.prescription ? loaded : null)),

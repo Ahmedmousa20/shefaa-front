@@ -11,9 +11,8 @@ import { LanguageService } from '@/services/shared/language.service';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
 import { WorkingHoursComponent, workingDaysForm } from '@/shared/working-hours/working-hours.component';
 import { focusFirstInvalid } from '@/utils/focus-first-invalid';
+import { doctorPhotoError } from '@/utils/image-file';
 
-const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const PHOTO_MAX_BYTES = 4 * 1024 * 1024;
 
 @Component({
   selector: 'app-step-clinic',
@@ -82,7 +81,7 @@ export class StepClinicComponent implements OnInit, OnDestroy {
     photoInput.value = '';
     if (!file) return;
 
-    this.photoError = !PHOTO_TYPES.includes(file.type) ? 'AUTH.PHOTO_TYPE' : file.size > PHOTO_MAX_BYTES ? 'AUTH.PHOTO_SIZE' : '';
+    this.photoError = doctorPhotoError(file);
     if (!this.photoError) this.setPhoto(file);
   }
 

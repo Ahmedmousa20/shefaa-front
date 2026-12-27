@@ -120,7 +120,8 @@
     "PREVIOUS_DAY": "Previous day",
     "NEXT_DAY": "Next day",
     "CHOOSE_DAY": "Choose a day",
-    "LOAD_MORE": "Show more"
+    "LOAD_MORE": "Show more",
+    "COPY_FAILED": "Couldn’t copy"
   },
   "SIDE_MENU": {
     "DASHBOARD": "Dashboard",
@@ -413,11 +414,11 @@
     "STALE": "The data couldn't be updated. This is the last version received, and we'll keep trying."
   },
   "SETTINGS": {
-    "TITLE": "Settings",
-    "SUBTITLE": "Manage your clinic settings",
+    "TITLE": "Settings & platform",
+    "SUBTITLE": "Your public page, booking and payment, and your own domain",
     "TAB_PROFILE": "Profile",
     "TAB_BOOKING": "Booking & Payment",
-    "TAB_DOMAIN": "Link & Domain",
+    "TAB_DOMAIN": "Link & domain",
     "TAB_PLAN": "Plan",
     "DOCTOR_DATA": "Doctor Data",
     "DOCTOR_DATA_HINT": "Shown on your public page and prescription",
@@ -441,15 +442,15 @@
     "AUTO_CONFIRM": "Auto-confirm Bookings",
     "AUTO_CONFIRM_HINT": "Bookings are confirmed instantly without reception review. If off, bookings wait for your confirmation.",
     "MAX_ADVANCE_DAYS": "Maximum Advance Booking Days",
-    "MAX_ADVANCE_HINT": "Number of days patients can book in advance",
+    "MAX_ADVANCE_HINT": "How many days ahead a patient can book, from 1 to 90",
     "WA_NOTIFICATION": "WhatsApp Notification for Each New Booking",
-    "WA_NOTIFICATION_HINT": "Your personal number. The notification is sent from your clinic's linked WhatsApp number. Leave empty if not needed.",
+    "WA_NOTIFICATION_HINT": "Your personal number. Leave it empty if you don’t need it.",
     "PAYMENT_METHODS": "Payment Methods",
     "CASH_AT_CLINIC": "Pay at Clinic (Cash)",
     "ELECTRONIC_PAYMENT": "Electronic Payment",
-    "ELECTRONIC_HINT": "Bank cards and e-wallets. (Experimental mode — payment gateway integration at launch)",
+    "ELECTRONIC_HINT": "Card or e-wallet at the clinic. Paying online while booking isn’t available yet.",
     "VOICE_TO_TEXT": "Voice Notes to Text (Optional)",
-    "VOICE_TO_TEXT_HINT": "Uses the browser's speech recognition service (Google / Microsoft), meaning audio is sent to an external service. Off by default. Enable only after privacy policy approval, and each recording requires patient consent. The audio recording itself is always stored on Shefaa's server.",
+    "VOICE_TO_TEXT_HINT": "Dictating visit notes. It needs an outside service and the patient’s consent, so it stays off until the privacy policy is approved.",
     "PRESCRIPTION_BRANDING": "Prescription Branding",
     "PRESCRIPTION_HINT": "Default choice when writing a new prescription.",
     "BRANDING_SHEFAA": "Shefaa Branding",
@@ -459,25 +460,45 @@
     "YOUR_LINK": "Your Link on Shefaa",
     "YOUR_LINK_HINT": "Share it on social media and in your bio.",
     "SLUG_LABEL": "Identifier (slug)",
-    "SLUG_HINT": "English letters, numbers, and hyphens only",
+    "SLUG_HINT": "3 to 50 lowercase letters, digits or hyphens",
     "SUBDOMAIN_AVAILABLE": "Also available as subdomain:",
     "CUSTOM_DOMAIN": "Your Own Domain",
-    "CUSTOM_DOMAIN_HINT": "Connect your domain (e.g., dr-ashour.com) to your page on Shefaa.",
+    "CUSTOM_DOMAIN_HINT": "Connect your domain (e.g., dr-example.com) to your page on Shefaa.",
     "DOMAIN_FIELD": "Domain",
     "CURRENT_PLAN": "Your Current Plan",
     "BRANCHES_USED": "Branches:",
     "ASSISTANTS_USED": "Assistants:",
-    "VIEW_PLANS": "View Plans & Request Change",
+    "VIEW_PLANS": "View plans and request a change",
     "REFERRAL_TITLE": "Refer a Colleague — Get a Free Month",
     "REFERRAL_HINT": "When your colleague subscribes, you both get a free month.",
     "COLLEAGUE_NAME": "Colleague Name",
     "COLLEAGUE_MOBILE": "Their Mobile",
     "COLLEAGUE_SPECIALTY": "Specialty",
-    "REFERRAL_NOTE": "Note (optional)",
+    "REFERRAL_NOTE": "Note",
     "REFERRAL_NOTE_PLACEHOLDER": "Example: has two clinics",
     "SEND_REFERRAL": "Send Referral",
-    "REFERRAL_CONSENT": "Only refer a colleague who knows you're giving us their number.",
-    "OPEN_MY_PAGE": "Open My Page"
+    "REFERRAL_CONSENT": "Only refer a colleague who knows you’re giving us their number.",
+    "OPEN_MY_PAGE": "Open My Page",
+    "PHOTO_SAVED": "Photo saved.",
+    "WA_NOT_CONNECTED": "WhatsApp isn’t connected yet. The number is saved, but no alerts are sent for now.",
+    "PAYMENT_METHOD_REQUIRED": "At least one payment method has to stay on.",
+    "NOT_AVAILABLE": "Not available yet",
+    "SLUG_CONFIRM": "The old link stops working at once, and anyone who has it won’t reach your page. Change the link?",
+    "CHANGE_LINK": "Change the link",
+    "SLUG_SAVED": "Your new link works now.",
+    "DOMAIN_NOT_LINKED": "Linking domains isn’t available yet. Save yours here and we’ll use it once it is.",
+    "DOMAIN_SAVED_NOT_LINKED": "The domain is saved but not linked to your page yet. Use your Shefaa link for now.",
+    "CHANGE_PLAN_HINT": "You can ask for another plan. It starts after the platform reviews your request.",
+    "PER_MONTH": "a month",
+    "PLAN_EXPIRED": "Ended",
+    "INVALID_PHONE": "Enter a valid number: a mobile, a landline with its code or a hotline",
+    "INVALID_SOCIAL_URL": "Enter the full link of your page, such as facebook.com/yourpage or instagram.com/yourpage",
+    "INVALID_DOMAIN": "Enter a valid domain such as www.dr-example.com",
+    "NAME_REQUIRED": "Enter the name patients see.",
+    "INVALID_SPECIALTY": "Choose a specialty from the list.",
+    "TEXT_TOO_LONG": "The text is too long.",
+    "INVALID_EXPERIENCE": "Years of experience go from 0 to 80.",
+    "LIST_TOO_LONG": "A list has up to 30 entries of 200 characters."
   },
   "SUBSCRIPTION": {
     "TITLE": "Upgrade Plan",
@@ -501,7 +522,11 @@
     "UPLOAD_RECEIPT": "Upload Transfer Receipt",
     "RECEIPT_HINT": "JPG / PNG · 5 MB",
     "SEND_FOR_REVIEW": "Send for Review",
-    "NEED_HELP_WA": "Need help?"
+    "NEED_HELP_WA": "Need help?",
+    "NAME_0": "Free trial",
+    "NAME_1": "Starter",
+    "NAME_2": "Pro",
+    "NAME_3": "Clinic"
   },
   "TEAM": {
     "TITLE": "Team",
@@ -538,7 +563,8 @@
     "ROLE_BADGE": "Doctor",
     "CHANGE_PASSWORD_HINT": "You'll need your current password to confirm",
     "PASSWORD_RULES": "Minimum 8 characters, must differ from current",
-    "SHOW_PASSWORDS": "Show Passwords"
+    "SHOW_PASSWORDS": "Show Passwords",
+    "PASSWORD_SAVED": "Password changed. Every other device has to sign in again."
   },
   "PROFILE_PAGE": {
     "TITLE": "Public Page",
@@ -792,7 +818,9 @@
     "STEPS": "Sign-up steps",
     "AS_DOCTOR": "Doctor",
     "AS_ASSISTANT": "Assistant",
-    "ACCOUNT_TYPE": "Account type"
+    "ACCOUNT_TYPE": "Account type",
+    "WRONG_PASSWORD": "The current password is wrong.",
+    "SAME_PASSWORD": "Choose a password different from the current one."
   },
   "NAV": {
     "DAILY_WORK": "Daily Work",
@@ -875,7 +903,8 @@
     "BRANCHES_FAILED": "The branches couldn't be loaded. Try again",
     "SAVED": "Booking saved",
     "NOT_TODAY": "This appointment's day hasn't come yet",
-    "NOTES_TOO_LONG": "Notes can't be longer than 1000 characters"
+    "NOTES_TOO_LONG": "Notes can't be longer than 1000 characters",
+    "PAYMENT_NOT_ACCEPTED": "The clinic doesn’t take this payment method. Change it in the settings."
   },
   "PUBLIC_PAGE": {
     "NAVBAR_SERVICES": "Services",
@@ -1132,5 +1161,10 @@
     "PRINT": "Print prescription",
     "BOOKING_NOTE": "Booking note:",
     "PRESCRIPTION_NOT_FOUND": "This prescription doesn't exist"
+  },
+  "REFERRAL": {
+    "SENT": "Referral saved. Thank you!",
+    "NAME_REQUIRED": "Enter your colleague’s name.",
+    "ALREADY_SENT": "You already referred this colleague."
   }
 }

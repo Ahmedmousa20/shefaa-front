@@ -1,0 +1,29 @@
+<div class="flex items-center gap-2">
+  <input
+    #field
+    pInputText
+    class="min-w-0 flex-1"
+    [id]="inputId()"
+    [attr.maxlength]="maxLength()"
+    [disabled]="disabled() || tags().length >= maxItems()"
+    [placeholder]="placeholder() ? (placeholder() | translate) : ''"
+    enterkeyhint="done"
+    (keydown.enter)="onEnter($event, field)"
+    (blur)="add(field); onTouched()"
+  />
+  <button type="button" class="add" [disabled]="disabled()" [attr.aria-label]="'COMMON.ADD' | translate" (click)="add(field)">
+    <i class="pi pi-plus" aria-hidden="true"></i>
+  </button>
+</div>
+@if (tags().length) {
+  <ul class="mt-2 flex flex-wrap gap-2">
+    @for (tag of tags(); track tag) {
+      <li class="tag">
+        <bdi class="min-w-0 break-words">{{ tag }}</bdi>
+        <button type="button" [disabled]="disabled()" [attr.aria-label]="('COMMON.DELETE' | translate) + ': ' + tag" (click)="remove(tag)">
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+      </li>
+    }
+  </ul>
+}

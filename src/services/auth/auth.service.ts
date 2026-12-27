@@ -80,6 +80,22 @@ export class AuthService {
     this.userSubject.next(user);
   }
 
+  // Every other device has to sign in again
+  changePassword(payload: { currentPassword: string; newPassword: string }): Observable<TokenModel> {
+    return this.http
+      .put<ResponseData<TokenModel>>(`${this.baseUrl}${ENDPOINTS.AUTH.PASSWORD}`, payload)
+      .pipe(map((response) => unwrapResponse<TokenModel>(response)), tap((session) => this.saveSession(session)));
+  }
+
+  // Keeps the name, specialty and link on screen the same as the saved ones
+  updateUser(changes: Partial<AuthUser>): void {
+    const user = this.userSubject.value;
+    if (!user) return;
+    const updated = { ...user, ...changes };
+    localStorage.setItem('auth_user', JSON.stringify(updated));
+    this.userSubject.next(updated);
+  }
+
   getToken(): string | null {
     return localStorage.getItem('auth_token');
   }

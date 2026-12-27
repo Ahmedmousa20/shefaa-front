@@ -2,6 +2,7 @@ import { BaseCrudModel } from '@/abstracts/base-crud-model';
 import { Validators } from '@angular/forms';
 import { InterceptModel } from 'cast-response';
 import { DoctorService } from '@/services/clinic/doctor.service';
+import { clinicPhone, mobileNumber, notBlank, socialUrl, wholeNumber } from '@/utils/validators';
 import { DoctorInterceptor } from '@/model-interceptors/clinic/doctor.interceptor';
 
 const { send, receive } = new DoctorInterceptor();
@@ -13,6 +14,7 @@ export class Doctor extends BaseCrudModel<Doctor, DoctorService> {
   declare displayName: string;
   declare fkSpecialtyId: number;
   declare specialtyName: string;
+  declare specialtyNameAr: string;
   declare academicTitle: string;
   declare bio: string;
   declare photoUrl: string;
@@ -32,23 +34,18 @@ export class Doctor extends BaseCrudModel<Doctor, DoctorService> {
   declare creationDate: string;
 
   buildForm() {
-    const {
-      displayName, fkSpecialtyId, academicTitle, bio,
-      yearsOfExperience, phone, whatsapp, email,
-      facebookUrl, instagramUrl,
-    } = this;
-
     return {
-      displayName: [displayName, [Validators.required, Validators.maxLength(200)]],
-      fkSpecialtyId: [fkSpecialtyId, [Validators.required]],
-      academicTitle: [academicTitle],
-      bio: [bio],
-      yearsOfExperience: [yearsOfExperience ?? 0],
-      phone: [phone],
-      whatsapp: [whatsapp, [Validators.required]],
-      email: [email, [Validators.required, Validators.email]],
-      facebookUrl: [facebookUrl],
-      instagramUrl: [instagramUrl],
+      displayName: [this.displayName, [Validators.required, notBlank, Validators.maxLength(200)]],
+      fkSpecialtyId: [this.fkSpecialtyId, Validators.required],
+      academicTitle: [this.academicTitle ?? '', Validators.maxLength(200)],
+      bio: [this.bio ?? '', Validators.maxLength(2000)],
+      yearsOfExperience: [this.yearsOfExperience ?? 0, [Validators.min(0), Validators.max(80), wholeNumber]],
+      phone: [this.phone ?? '', clinicPhone],
+      whatsapp: [this.whatsapp, [Validators.required, mobileNumber]],
+      qualifications: [this.qualifications ?? []],
+      services: [this.services ?? []],
+      facebookUrl: [this.facebookUrl ?? '', socialUrl('facebook.com', 'fb.com')],
+      instagramUrl: [this.instagramUrl ?? '', socialUrl('instagram.com')],
     };
   }
 }
