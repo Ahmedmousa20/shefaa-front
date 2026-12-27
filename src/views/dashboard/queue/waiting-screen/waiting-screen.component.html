@@ -26,7 +26,7 @@
       <h2 class="tint text-2xl font-medium lg:text-4xl">{{ 'QUEUE.NEXT' | translate }}</h2>
       <div class="m-auto text-center">
         @if (screen()?.nextPatientName) {
-          <p class="next-number">{{ screen()!.nextQueueNumber | localeNumber }}</p>
+          @if (screen()!.nextQueueNumber; as number) { <p class="next-number">{{ number | localeNumber }}</p> }
           <p class="text-2xl font-bold text-white lg:text-4xl">{{ screen()!.nextPatientName }}</p>
         } @else {
           <p class="soft text-2xl lg:text-3xl">{{ 'QUEUE.NO_WAITING' | translate }}</p>
