@@ -22,7 +22,6 @@ import { BreedCrumbComponent } from '../../../shared/breed-crumb/breed-crumb.com
   styleUrl: './admin-specialties-list.component.scss',
 })
 export class AdminSpecialtiesListComponent extends BaseListComponent<AdminSpecialty, LookupModalComponent, AdminSpecialtyService, AdminSpecialtyFilter> {
-  dialogSize = { width: '100%', maxWidth: '560px' };
   service = inject(AdminSpecialtyService);
   filterModel = new AdminSpecialtyFilter();
 

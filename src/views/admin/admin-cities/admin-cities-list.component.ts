@@ -25,7 +25,6 @@ import { BreedCrumbComponent } from '../../../shared/breed-crumb/breed-crumb.com
   styleUrl: './admin-cities-list.component.scss',
 })
 export class AdminCitiesListComponent extends BaseListComponent<AdminCity, LookupModalComponent, AdminCityService, AdminCityFilter> {
-  dialogSize = { width: '100%', maxWidth: '560px' };
   service = inject(AdminCityService);
   filterModel = new AdminCityFilter();
   private cityService = inject(CityService);

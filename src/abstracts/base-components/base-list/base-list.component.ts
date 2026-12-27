@@ -13,7 +13,7 @@ import { LanguageService } from '@/services/shared/language.service';
 import { ConfirmationService } from '@/services/shared/confirmation.service';
 import { AlertService } from '@/services/shared/alert.service';
 import { TranslateService } from '@ngx-translate/core';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 import { isActiveOptionKeys } from '@/constants/options-status';
 
 @Directive()
@@ -25,7 +25,7 @@ export abstract class BaseListComponent<
   >
   implements OnInit, OnDestroy
 {
-  abstract dialogSize: any;
+  dialogSize: { width: string; maxWidth: string } = { width: '100%', maxWidth: '560px' };
   first: number = 0;
   rows: number = 10;
   destroy$: Subject<void> = new Subject<void>();
@@ -34,6 +34,8 @@ export abstract class BaseListComponent<
   breadcrumbs: MenuItem[] = [];
   list: Model[] = [];
   listLoadFailed = false;
+  loading = false;
+  private request?: Subscription;
   paginationParams: PaginationParams = new PaginationParams();
   matDialog = inject(MatDialog);
   activatedRoute = inject(ActivatedRoute);
@@ -111,10 +113,26 @@ export abstract class BaseListComponent<
 
   // Loads the current page again with the current filters (after add / edit / status change)
   reloadList() {
-    this.loadList().subscribe({
-      next: (response) => this.handleLoadListSuccess(response),
-      error: () => this.handleLoadListError(),
-    });
+    this.fetchList();
+  }
+
+  // A newer request replaces the one on its way, so a slow old answer can't overwrite it
+  private fetchList(afterLoad?: () => void) {
+    this.request?.unsubscribe();
+    this.loading = true;
+    this.request = this.loadList()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          this.loading = false;
+          this.handleLoadListSuccess(response);
+          afterLoad?.();
+        },
+        error: () => {
+          this.loading = false;
+          this.handleLoadListError();
+        },
+      });
   }
 
   search() {
@@ -138,13 +156,7 @@ export abstract class BaseListComponent<
     this.rows = event.rows!;
     this.paginationParams.pageNumber = Math.floor(this.first / this.rows) + 1;
     this.paginationParams.pageSize = this.rows;
-    this.loadList().subscribe({
-      next: (response) => {
-        this.handleLoadListSuccess(response);
-        this.scrollToTopPage();
-      },
-      error: () => this.handleLoadListError(),
-    });
+    this.fetchList(() => this.scrollToTopPage());
   }
 
   handleLoadListSuccess(response: PaginatedList<Model>) {
@@ -179,11 +191,10 @@ export abstract class BaseListComponent<
     this.first = (this.paginationParams.pageNumber - 1) * this.paginationParams.pageSize;
   }
 
-  protected abstract getBreadcrumbKeys(): {
-    labelKey: string;
-    icon?: string;
-    routerLink?: string;
-  }[];
+  // The dashboard shell already shows the breadcrumbs of its pages
+  protected getBreadcrumbKeys(): { labelKey: string; icon?: string; routerLink?: string }[] {
+    return [];
+  }
 
   private initBreadcrumbs(): void {
     this.breadcrumbs = this.getBreadcrumbKeys().map((item) => ({

@@ -15,6 +15,12 @@
   :host(.fill) & {
     display: flex;
   }
+
+  // A second line, so no option is hidden past the edge of a phone
+  @media (max-width: 639px) {
+    flex-wrap: wrap;
+    border-radius: var(--radius-xl);
+  }
 }
 
 .option {

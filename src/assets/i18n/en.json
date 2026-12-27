@@ -113,7 +113,13 @@
     "WARN_SUMMARY": "Attention",
     "ERROR_SUMMARY": "Something went wrong",
     "ERROR_DETAIL": "We couldn't complete this. Try again.",
-    "REFRESH": "Refresh"
+    "REFRESH": "Refresh",
+    "CLEAR_SEARCH": "Clear search",
+    "YESTERDAY": "Yesterday",
+    "TOMORROW": "Tomorrow",
+    "PREVIOUS_DAY": "Previous day",
+    "NEXT_DAY": "Next day",
+    "CHOOSE_DAY": "Choose a day"
   },
   "SIDE_MENU": {
     "DASHBOARD": "Dashboard",
@@ -272,7 +278,9 @@
     "CANCEL_BOOKING": "Cancel booking",
     "CANCEL_CONFIRM": "This booking will be cancelled and its time opens for another patient. Are you sure?",
     "NO_SHOW_CONFIRM": "The patient will be marked as a no-show, and this can't be undone. Are you sure?",
-    "UPDATED": "Booking updated"
+    "UPDATED": "Booking updated",
+    "PAGE_TITLE": "Bookings",
+    "PERIOD": "Period"
   },
   "APPOINTMENT": {
     "STATUS": {

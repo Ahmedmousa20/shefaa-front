@@ -113,7 +113,13 @@
     "WARN_SUMMARY": "خد بالك",
     "ERROR_SUMMARY": "حصلت مشكلة",
     "ERROR_DETAIL": "معرفناش نكمّل العملية. جرّب تاني.",
-    "REFRESH": "تحديث"
+    "REFRESH": "تحديث",
+    "CLEAR_SEARCH": "مسح البحث",
+    "YESTERDAY": "امبارح",
+    "TOMORROW": "بكرة",
+    "PREVIOUS_DAY": "اليوم السابق",
+    "NEXT_DAY": "اليوم التالي",
+    "CHOOSE_DAY": "اختيار يوم"
   },
   "SIDE_MENU": {
     "DASHBOARD": "لوحة التحكم",
@@ -272,7 +278,9 @@
     "CANCEL_BOOKING": "إلغاء الحجز",
     "CANCEL_CONFIRM": "هيتلغي الحجز ده والميعاد هيتفتح لمريض تاني. متأكد؟",
     "NO_SHOW_CONFIRM": "هيتسجل إن المريض محضرش، ومش هتقدر ترجّع الحجز. متأكد؟",
-    "UPDATED": "تم تحديث الحجز"
+    "UPDATED": "تم تحديث الحجز",
+    "PAGE_TITLE": "الحجوزات",
+    "PERIOD": "الفترة"
   },
   "APPOINTMENT": {
     "STATUS": {

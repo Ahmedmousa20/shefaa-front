@@ -1,0 +1,16 @@
+<i class="pi pi-search pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true"></i>
+<input
+  #box
+  type="search"
+  class="h-10 w-full rounded-full border border-line-strong bg-hover px-11 text-heading"
+  autocomplete="off"
+  maxlength="100"
+  [attr.aria-label]="label() | translate"
+  [placeholder]="label() | translate"
+  [formControl]="text"
+/>
+@if (text.value) {
+  <button type="button" class="clear" (click)="clear(box)" [attr.aria-label]="'COMMON.CLEAR_SEARCH' | translate">
+    <i class="pi pi-times text-xs" aria-hidden="true"></i>
+  </button>
+}
