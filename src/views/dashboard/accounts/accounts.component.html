@@ -1,7 +1,7 @@
-<div class="workspace-page">
-  <div class="p-6 text-center">
-    <i class="pi pi-wallet text-4xl text-surface-300 mb-4" aria-hidden="true"></i>
-    <h1 class="text-xl font-bold text-surface-900 mb-2">{{ 'SIDE_MENU.ACCOUNTS' | translate }}</h1>
-    <p class="text-surface-500">{{ 'COMMON.COMING_SOON' | translate }}</p>
-  </div>
-</div>
+<app-page-header title="NAV.ACCOUNTS" />
+
+<section class="card">
+  <app-empty-state icon="pi-wallet" title="NOT_READY.ACCOUNTS" hint="NOT_READY.ACCOUNTS_HINT">
+    <a class="btn secondary-btn" routerLink="/dashboard/overview">{{ 'NAV.DASHBOARD' | translate }}</a>
+  </app-empty-state>
+</section>

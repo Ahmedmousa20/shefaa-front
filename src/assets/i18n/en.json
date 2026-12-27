@@ -719,7 +719,7 @@
     "SUBMIT": "Create Account",
     "HAVE_ACCOUNT": "Already have an account?",
     "LOGIN_LINK": "Sign In",
-    "PLAN_TRIAL": "Free Trial (14 days)",
+    "PLAN_TRIAL": "Free trial (7 days)",
     "PLAN_STARTER": "Starter Plan",
     "PLAN_PRO": "Pro Plan",
     "FREE": "Free",
@@ -963,6 +963,17 @@
     "ACCOUNT_TYPE": "Account type",
     "WRONG_PASSWORD": "The current password is wrong.",
     "SAME_PASSWORD": "Choose a password different from the current one."
+  },
+  "NOT_READY": {
+    "WHATSAPP": "WhatsApp isn't connected yet",
+    "WHATSAPP_HINT": "No message is being sent to patients. Confirm appointments with them yourself until the service is connected.",
+    "WHATSAPP_SENT": "Messages sent this month: {{count}}",
+    "REMINDERS": "Reminders aren't working yet",
+    "REMINDERS_HINT": "No reminder is sent before an appointment. Reminders need WhatsApp to be connected first.",
+    "AUTOMATION": "Automation isn't working yet",
+    "AUTOMATION_HINT": "No message is sent by itself after a booking or a visit. Automation needs WhatsApp to be connected first.",
+    "ACCOUNTS": "The accounts page isn't ready yet",
+    "ACCOUNTS_HINT": "Today's revenue, collected and not collected, is on the dashboard."
   },
   "NAV": {
     "DAILY_WORK": "Daily Work",
@@ -1265,7 +1276,8 @@
     "INVALID_DURATION": "A visit takes 5 to 240 minutes",
     "INVALID_HOURS": "The end of a day must come after its start",
     "LAST_ONE": "The clinic needs at least one branch.",
-    "HAS_BOOKINGS": "This branch has bookings, so it can't be deleted. You can stop it from Edit."
+    "HAS_BOOKINGS": "This branch has bookings, so it can't be deleted. You can stop it from Edit.",
+    "INVALID_CITY": "Choose a city from the list."
   },
   "PATIENT": {
     "MOBILE_EXISTS": "A patient with this mobile number already exists",

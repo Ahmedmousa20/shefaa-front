@@ -1,10 +1,12 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { EmptyStateComponent } from '@/shared/empty-state/empty-state.component';
+import { PageHeaderComponent } from '@/shared/page-header/page-header.component';
 
 @Component({
   selector: 'app-accounts',
-  imports: [CommonModule, TranslateModule],
+  imports: [RouterLink, TranslatePipe, EmptyStateComponent, PageHeaderComponent],
   templateUrl: './accounts.component.html',
   styleUrl: './accounts.component.scss',
 })
