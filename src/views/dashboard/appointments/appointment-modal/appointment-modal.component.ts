@@ -82,8 +82,6 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
 
     const today = clinicToday();
     this.days = Array.from({ length: DAYS_SHOWN }, (_, index) => addDays(today, index));
-    const own = this.model.appointmentDate?.slice(0, 10);
-    if (own && !this.days.includes(own)) this.days = [...this.days, own].sort();
   }
 
   override buildForm(): void {
