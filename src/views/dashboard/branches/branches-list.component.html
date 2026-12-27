@@ -1,57 +1,64 @@
-<div class="workspace-page">
-  <app-breed-crumb title="SIDE_MENU.BRANCHES" [breadcrumbs]="breadcrumbs" homeTitle="SIDE_MENU.DASHBOARD"></app-breed-crumb>
-  <div class="workspace-panel">
-    <div class="min-w-0">
-      <div class="workspace-list-header">
-        <h2 class="text-lg font-semibold text-surface-900">{{ 'BRANCHES.TITLE' | translate }}</h2>
-        <button type="button" (click)="addOrEditModel()" class="btn primary-btn flex items-center">
-          <i class="pi pi-plus" aria-hidden="true"></i>
-          <span>{{ 'BRANCHES.NEW_BRANCH' | translate }}</span>
-        </button>
-      </div>
-      @if (list.length > 0) {
-        <div class="grid grid-cols-1 gap-4 p-4">
-          @for (branch of list; track branch.id) {
-            <div class="bg-surface-0 rounded-lg border border-surface-200 p-4">
-              <div class="flex items-start justify-between mb-3">
-                <span class="status-badge" [class]="branch.isActive ? 'success' : 'danger'">
-                  {{ branch.isActive ? ('COMMON.ACTIVE' | translate) : ('COMMON.INACTIVE' | translate) }}
-                </span>
-                <div class="text-start">
-                  <h3 class="text-lg font-semibold">{{ branch.name }}</h3>
-                  <p class="text-sm text-surface-500">{{ branch.address }}</p>
-                </div>
-              </div>
-              <div class="grid grid-cols-3 gap-4 text-center border-t border-surface-200 pt-3 mb-3">
-                <div>
-                  <span class="text-xs text-surface-500">{{ 'BRANCHES.CONSULTATION_FEE' | translate }}</span>
-                  <p class="font-bold text-primary">{{ branch.consultationFee }} {{ 'COMMON.EGP' | translate }}</p>
-                </div>
-                <div>
-                  <span class="text-xs text-surface-500">{{ 'BRANCHES.FOLLOWUP_FEE' | translate }}</span>
-                  <p class="font-bold">{{ branch.followupFee }} {{ 'COMMON.EGP' | translate }}</p>
-                </div>
-                <div>
-                  <span class="text-xs text-surface-500">{{ 'BRANCHES.DURATION' | translate }}</span>
-                  <p class="font-bold">{{ 'BRANCHES.CONSULTATION_SHORT' | translate }} {{ branch.consultationDuration }} {{ 'COMMON.MINUTES_SHORT' | translate }}</p>
-                </div>
-              </div>
-              <div class="flex items-center justify-between">
-                <div class="flex gap-2">
-                  <button type="button" (click)="addOrEditModel(branch)" class="btn gray-btn text-sm">
-                    <i class="pi pi-pencil" aria-hidden="true"></i> {{ 'COMMON.EDIT' | translate }}
-                  </button>
-                </div>
-              </div>
-            </div>
+<app-page-header title="BRANCHES.TITLE" subtitle="BRANCHES.SUBTITLE">
+  <button type="button" class="btn primary-btn" (click)="dialogs.editBranch()">
+    <i class="pi pi-plus" aria-hidden="true"></i>{{ 'BRANCHES.NEW_BRANCH' | translate }}
+  </button>
+</app-page-header>
+
+@if (branches(); as list) {
+  <div class="grid items-start gap-5 xl:grid-cols-2">
+    @for (branch of list; track branch.id) {
+      @let where = place(branch);
+      <article class="workspace-panel" [attr.aria-labelledby]="'branch-' + branch.id">
+        <header class="flex items-start gap-4 p-6">
+          <span class="branch-icon" aria-hidden="true"><i class="pi pi-building"></i></span>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-lg" [id]="'branch-' + branch.id"><bdi>{{ branch.name }}</bdi></h2>
+            @if (where) {
+              <p class="mt-1 text-muted"><i class="pi pi-map-marker me-1" aria-hidden="true"></i><bdi>{{ where }}</bdi></p>
+            }
+          </div>
+          <span class="status-badge" [class.success]="branch.isActive"><i class="dot" aria-hidden="true"></i>{{ (branch.isActive ? 'BRANCHES.IS_ACTIVE' : 'BRANCHES.STOPPED') | translate }}</span>
+        </header>
+
+        <dl class="figures">
+          <div><dt>{{ 'BRANCHES.CONSULTATION' | translate }}</dt><dd>{{ branch.consultationFee | localeNumber }} {{ 'COMMON.EGP' | translate }}</dd></div>
+          <div><dt>{{ 'BRANCHES.FOLLOWUP' | translate }}</dt><dd>{{ branch.followupFee | localeNumber }} {{ 'COMMON.EGP' | translate }}</dd></div>
+          <div><dt>{{ 'BRANCHES.TODAY_BOOKINGS' | translate }}</dt><dd>{{ branch.todayBookingsCount ?? 0 | localeNumber }}</dd></div>
+        </dl>
+
+        <ul class="flex flex-wrap gap-2 p-6" [attr.aria-label]="'AUTH.WORKING_DAYS' | translate">
+          @for (day of days(branch); track day.dayOfWeek) {
+            <li class="day" [class.closed]="!day.isActive">
+              {{ dayNames[day.dayOfWeek] | translate }}
+              @if (day.isActive) { {{ day.fromTime | localeTime }}–{{ day.toTime | localeTime }} } @else { <span class="sr-only">({{ 'COMMON.HOLIDAY' | translate }})</span> }
+            </li>
           }
-        </div>
-      } @else {
-        <div class="workspace-state" role="status">
-          <i class="pi pi-building empty-icon" aria-hidden="true"></i>
-          <p>{{ 'BRANCHES.NO_BRANCHES' | translate }}</p>
-        </div>
-      }
-    </div>
+        </ul>
+
+        <footer class="flex flex-wrap items-center gap-2 border-t border-line bg-hover px-6 py-3">
+          <p class="me-auto flex flex-wrap items-center gap-x-3 text-muted">
+            <i class="pi pi-clock" aria-hidden="true"></i>
+            <span>{{ 'BRANCHES.CONSULTATION' | translate }} {{ branch.consultationDuration | localeNumber }} {{ 'COMMON.MINUTES_SHORT' | translate }}</span>
+            <span>{{ 'BRANCHES.FOLLOWUP' | translate }} {{ branch.followupDuration | localeNumber }} {{ 'COMMON.MINUTES_SHORT' | translate }}</span>
+          </p>
+          <button type="button" class="btn btn-sm secondary-btn" (click)="dialogs.editBranch(branch)" [attr.aria-describedby]="'branch-' + branch.id">
+            <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'COMMON.EDIT' | translate }}
+          </button>
+          <button type="button" class="btn btn-sm ghost-btn" (click)="remove(branch)" [attr.aria-label]="('COMMON.DELETE' | translate) + ': ' + branch.name" [title]="'COMMON.DELETE' | translate">
+            <i class="pi pi-trash" aria-hidden="true"></i>
+          </button>
+        </footer>
+      </article>
+    } @empty {
+      <div class="workspace-panel xl:col-span-2"><app-empty-state icon="pi-building" title="BRANCHES.NO_BRANCHES" /></div>
+    }
   </div>
-</div>
+} @else if (failed()) {
+  <div class="workspace-panel">
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn secondary-btn" (click)="reload$.next()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  </div>
+} @else {
+  <div class="workspace-panel p-6"><app-list-skeleton [rows]="4" /></div>
+}

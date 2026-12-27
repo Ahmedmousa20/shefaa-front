@@ -5,7 +5,6 @@ import { adminGuard } from '@/guards/admin-guard';
 import { doctorGuard } from '@/guards/doctor-guard';
 import { appointmentResolver } from '@/resolvers/clinic/appointment.resolver';
 import { patientResolver } from '@/resolvers/clinic/patient.resolver';
-import { branchResolver } from '@/resolvers/clinic/branch.resolver';
 import { subscriptionResolver } from '@/resolvers/clinic/subscription.resolver';
 import {
   adminCityResolver,
@@ -166,7 +165,6 @@ export const routes: Routes = [
         path: 'branches',
         canActivate: [doctorGuard],
         data: { title: 'NAV.BRANCHES' },
-        resolve: { list: branchResolver },
         loadComponent: () =>
           import('../views/dashboard/branches/branches-list.component').then(
             (m) => m.BranchesListComponent

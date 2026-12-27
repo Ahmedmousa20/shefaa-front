@@ -1,9 +1,12 @@
-.locked-card {
-  max-width: 500px;
+.locked {
+  max-width: 32rem;
   margin: 2rem auto;
-  padding: 3rem;
+  padding: 3rem 2rem;
   text-align: center;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
+
+  .icon-circle {
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-inline: auto;
+  }
 }

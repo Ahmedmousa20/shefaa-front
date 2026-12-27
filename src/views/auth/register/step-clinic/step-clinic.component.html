@@ -61,32 +61,7 @@
     </app-form-field>
   </div>
 
-  <fieldset>
-    <legend class="label">{{ 'AUTH.WORKING_DAYS' | translate }}</legend>
-    <div class="divide-y divide-line rounded-xl border border-control bg-surface" formArrayName="workingDays">
-      @for (day of days; track day.key; let i = $index) {
-        <div class="px-3 py-2" [formGroupName]="i">
-          <div class="flex min-h-10 flex-wrap items-center gap-2">
-            <label class="flex w-28 cursor-pointer items-center gap-2 text-sm text-heading">
-              <p-checkbox formControlName="isActive" [binary]="true" />
-              {{ day.name | translate }}
-            </label>
-            @if (workingDays.at(i).value.isActive) {
-              <div class="grid min-w-52 flex-1 grid-cols-2 gap-2">
-                <app-time-select formControlName="fromTime" [label]="'AUTH.FROM_DAY' | translate: { day: day.name | translate }" />
-                <app-time-select formControlName="toTime" [label]="'AUTH.TO_DAY' | translate: { day: day.name | translate }" />
-              </div>
-            } @else {
-              <span class="text-sm text-muted">{{ 'COMMON.HOLIDAY' | translate }}</span>
-            }
-          </div>
-          @if (workingDays.at(i).errors) {
-            <p class="field-error" role="alert">{{ 'BRANCH.INVALID_HOURS' | translate }}</p>
-          }
-        </div>
-      }
-    </div>
-  </fieldset>
+  <app-working-hours [days]="workingDays" />
 
   <div class="flex gap-2">
     <button type="button" class="btn btn-lg secondary-btn" (click)="goBack.emit(value)">{{ 'COMMON.BACK' | translate }}</button>

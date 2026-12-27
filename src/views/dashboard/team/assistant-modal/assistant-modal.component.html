@@ -1,0 +1,34 @@
+<app-dialog-layout [title]="isCreateMode ? 'TEAM.ADD_ASSISTANT' : 'TEAM.EDIT_ASSISTANT'" subtitle="TEAM.PERMISSIONS" (closed)="close()">
+  <form id="assistant-form" class="grid gap-5" [formGroup]="form" (ngSubmit)="save$.next()" novalidate>
+    <app-form-field label="TEAM.NAME" for="assistant-name" [control]="form.get('name')">
+      <input pInputText id="assistant-name" formControlName="name" autocomplete="off" />
+    </app-form-field>
+    <app-form-field label="AUTH.EMAIL" for="assistant-email" [control]="form.get('email')">
+      <input pInputText id="assistant-email" type="email" dir="ltr" formControlName="email" autocomplete="off" />
+    </app-form-field>
+    <div>
+      <app-form-field label="AUTH.PASSWORD" for="assistant-password" [hint]="isCreateMode ? 'AUTH.MIN_8_CHARS' : 'TEAM.PASSWORD_KEEP'" [control]="form.get('password')">
+        <input pInputText id="assistant-password" [type]="showPassword() ? 'text' : 'password'" dir="ltr" formControlName="password" autocomplete="new-password" />
+      </app-form-field>
+      <button type="button" class="mt-1 min-h-6 text-sm text-muted hover:text-heading" (click)="showPassword.set(!showPassword())">
+        {{ (showPassword() ? 'AUTH.HIDE_PASSWORD' : 'AUTH.SHOW_PASSWORD') | translate }}
+      </button>
+    </div>
+    @if (!isCreateMode) {
+      <label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-line p-4" for="assistant-active">
+        <span>
+          <strong class="block text-heading">{{ 'TEAM.CAN_SIGN_IN' | translate }}</strong>
+          <span class="text-[0.8125rem] text-muted">{{ 'TEAM.CAN_SIGN_IN_HINT' | translate }}</span>
+        </span>
+        <p-toggleswitch inputId="assistant-active" formControlName="isActive" />
+      </label>
+    }
+  </form>
+
+  <ng-container dialogActions>
+    <button type="button" class="btn btn-lg ghost-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" form="assistant-form" class="btn btn-lg primary-btn" [disabled]="saving()">
+      <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>{{ 'COMMON.SAVE' | translate }}
+    </button>
+  </ng-container>
+</app-dialog-layout>

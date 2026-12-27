@@ -1,1 +1,62 @@
-@use '../dashboard-workspace';
+.branch-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-lg);
+  background: #16243a;
+  color: #2dd4bf;
+
+  .pi {
+    font-size: 1.25rem;
+  }
+}
+
+.dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid var(--color-line);
+  text-align: center;
+
+  div {
+    padding: 0.75rem 0.5rem;
+
+    & + div {
+      border-inline-start: 1px solid var(--color-line);
+    }
+  }
+
+  dt {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+  }
+
+  dd {
+    color: var(--color-heading);
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+}
+
+.day {
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+
+  &.closed {
+    background: var(--color-sunken);
+    color: var(--color-muted);
+    text-decoration: line-through;
+  }
+}
