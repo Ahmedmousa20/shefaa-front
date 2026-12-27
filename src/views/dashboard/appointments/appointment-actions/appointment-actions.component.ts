@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
@@ -39,6 +40,7 @@ export class AppointmentActionsComponent {
   private appointmentService = inject(AppointmentService);
   private confirmation = inject(ConfirmationService);
   private dialogs = inject(ClinicDialogsService);
+  private router = inject(Router);
   private toast = inject(ToastService);
   private translate = inject(TranslateService);
   private readonly language = toSignal(this.translate.onLangChange);
@@ -54,13 +56,14 @@ export class AppointmentActionsComponent {
 
   protected readonly menu = computed<MenuItem[]>(() => {
     this.language();
-    const { id, status, paymentStatus, isUrgent } = this.appointment();
+    const { id, fkPatientId, status, paymentStatus, isUrgent } = this.appointment();
     const item = (when: boolean, label: string, icon: string, command: () => void): MenuItem[] =>
       when ? [{ label: this.translate.instant(label), icon: `pi ${icon}`, command }] : [];
     const isBefore = [Pending, Confirmed].includes(status);
     const isOpen = isBefore || status === CheckedIn;
 
     return [
+      ...item(true, 'PATIENTS.OPEN_FILE', 'pi-folder-open', () => this.router.navigate(['/dashboard/patients', fkPatientId])),
       ...item(paymentStatus === PaymentStatus.Unpaid && status !== Cancelled && status !== NoShow, 'APPOINTMENTS.COLLECT_FEE', 'pi-wallet',
         () => this.send(this.appointmentService.collectFee(id), 'APPOINTMENTS.FEE_COLLECTED')),
       ...item(isOpen, isUrgent ? 'APPOINTMENTS.NOT_URGENT' : 'APPOINTMENTS.MAKE_URGENT', 'pi-bolt',

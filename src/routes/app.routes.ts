@@ -63,6 +63,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'dashboard/prescription/:visitId',
+    canActivate: [authGuard, doctorGuard],
+    loadComponent: () =>
+      import('../views/dashboard/patients/prescription-print/prescription-print.component').then(
+        (m) => m.PrescriptionPrintComponent
+      ),
+  },
+  {
     path: 'dashboard',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -101,6 +109,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('../views/dashboard/patients/patients-list.component').then(
             (m) => m.PatientsListComponent
+          ),
+      },
+      {
+        path: 'patients/:id',
+        data: { title: 'PATIENTS.FILE' },
+        loadComponent: () =>
+          import('../views/dashboard/patients/patient-file/patient-file.component').then(
+            (m) => m.PatientFileComponent
           ),
       },
       {

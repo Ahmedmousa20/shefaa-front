@@ -1,5 +1,7 @@
 import { BaseCrudModel } from '@/abstracts/base-crud-model';
-import { Validators } from '@angular/forms';
+import { Gender } from '@/enums/gender.enum';
+import { AbstractControl, Validators } from '@angular/forms';
+import { mobileNumber, notBlank } from '@/utils/validators';
 import { InterceptModel } from 'cast-response';
 import { PatientInterceptor } from '@/model-interceptors/clinic/patient.interceptor';
 
@@ -11,8 +13,7 @@ export class Patient extends BaseCrudModel<Patient, any, number> {
   fkDoctorId!: number;
   name!: string;
   mobile!: string;
-  // 0 = male, 1 = female
-  gender?: number | null;
+  gender?: Gender | null;
   patientCode?: string;
   creationDate!: string;
   chronicDiseases?: string[];
@@ -22,9 +23,16 @@ export class Patient extends BaseCrudModel<Patient, any, number> {
 
   buildForm(): any {
     return {
-      name: [this.name, [Validators.required, Validators.maxLength(200)]],
-      mobile: [this.mobile, [Validators.required, Validators.maxLength(20)]],
+      name: [this.name, [Validators.required, notBlank, Validators.minLength(2), Validators.maxLength(200)]],
+      mobile: [this.mobile, [Validators.required, mobileNumber]],
       gender: [this.gender ?? null],
+      chronicDiseases: [this.chronicDiseases ?? [], [diseaseList]],
     };
   }
+}
+
+// The same limits as the API
+function diseaseList(control: AbstractControl<string[]>) {
+  const isValid = control.value.length <= 20 && control.value.every((disease) => disease.length <= 100);
+  return isValid ? null : { diseaseList: true };
 }

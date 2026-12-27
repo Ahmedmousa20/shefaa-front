@@ -1,29 +1,33 @@
-import { BaseCrudModel } from '@/abstracts/base-crud-model';
 import { Validators } from '@angular/forms';
 import { InterceptModel } from 'cast-response';
+import { BaseCrudModel } from '@/abstracts/base-crud-model';
+import { PrescriptionBranding } from '@/enums/prescription-branding.enum';
 import { VisitInterceptor } from '@/model-interceptors/clinic/visit.interceptor';
+import { Prescription } from '@/models/clinic/prescription';
 
 const { send, receive } = new VisitInterceptor();
 
+// What the doctor wrote for one appointment
 @InterceptModel({ send, receive })
 export class Visit extends BaseCrudModel<Visit, any, number> {
   override $$__service_name__$$ = 'VisitService';
-  fkAppointmentId?: number | null;
+  fkAppointmentId!: number;
   fkPatientId!: number;
-  fkDoctorId!: number;
   visitDate!: string;
-  notes?: string;
-  creationDate!: string;
-  // joined
+  notes?: string | null;
+  prescription?: Prescription | null;
+  // joined, only when one visit is loaded
   patientName?: string;
-  attachmentUrls?: string[];
+  patientCode?: string;
+  doctorName?: string;
+  branchName?: string;
+  branchAddress?: string;
 
   buildForm(): any {
     return {
-      fkAppointmentId: [this.fkAppointmentId ?? null],
-      fkPatientId: [this.fkPatientId, [Validators.required]],
-      visitDate: [this.visitDate, [Validators.required]],
-      notes: [this.notes],
+      notes: [this.notes ?? '', [Validators.maxLength(5000)]],
+      prescription: [this.prescription?.content ?? '', [Validators.maxLength(5000)]],
+      brandingType: [this.prescription?.brandingType ?? PrescriptionBranding.Doctor],
     };
   }
 }
