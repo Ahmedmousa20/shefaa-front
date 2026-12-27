@@ -11,7 +11,7 @@ import { SpecialtyService } from '@/services/clinic/lookup/specialty.service';
 import { LanguageService } from '@/services/shared/language.service';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
 import { focusFirstInvalid } from '@/utils/focus-first-invalid';
-import { egyptianMobile } from '@/utils/validators';
+import { egyptianMobile, notBlank } from '@/utils/validators';
 
 @Component({
   selector: 'app-step-account',
@@ -34,7 +34,7 @@ export class StepAccountComponent implements OnInit {
   specialtiesFailed = false;
 
   readonly form = new FormGroup({
-    displayName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }),
+    displayName: new FormControl('', { nonNullable: true, validators: [Validators.required, notBlank, Validators.maxLength(200)] }),
     specialtyId: new FormControl<number | null>(null, Validators.required),
     mobile: new FormControl('', { nonNullable: true, validators: [Validators.required, egyptianMobile] }),
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email, Validators.maxLength(200)] }),

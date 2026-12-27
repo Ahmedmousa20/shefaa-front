@@ -5,20 +5,17 @@
     </button>
     <h2 id="editor-dialog-title" class="text-lg font-semibold text-surface-900 mb-4">{{ titleKey | translate }}</h2>
     <form [formGroup]="form" (ngSubmit)="save$.next()">
-      <div class="mb-4">
-        <label class="label" for="lookup-name-ar">{{ 'ADMIN.NAME_AR' | translate }} *</label>
+      <app-form-field class="mb-4 block" label="ADMIN.NAME_AR" for="lookup-name-ar" [control]="form.get('nameAr')!">
         <input id="lookup-name-ar" pInputText fluid="true" formControlName="nameAr" dir="rtl" />
-      </div>
-      <div class="mb-4">
-        <label class="label" for="lookup-name">{{ 'ADMIN.NAME_EN' | translate }} *</label>
+      </app-form-field>
+      <app-form-field class="mb-4 block" label="ADMIN.NAME_EN" for="lookup-name" [control]="form.get('name')!">
         <input id="lookup-name" pInputText fluid="true" formControlName="name" dir="ltr" />
-      </div>
+      </app-form-field>
       @if (form.contains('fkGovernorateId')) {
-        <div class="mb-4">
-          <label class="label" for="lookup-governorate">{{ 'ADMIN.GOVERNORATE' | translate }} *</label>
+        <app-form-field class="mb-4 block" label="ADMIN.GOVERNORATE" for="lookup-governorate" [control]="form.get('fkGovernorateId')!">
           <p-select inputId="lookup-governorate" formControlName="fkGovernorateId" [options]="governorates" optionValue="id"
                     [optionLabel]="nameField" [filter]="true" filterBy="nameAr,name" appendTo="body" class="w-full"></p-select>
-        </div>
+      </app-form-field>
       }
       <label class="flex items-center gap-2 text-sm">
         <input type="checkbox" formControlName="isActive" />

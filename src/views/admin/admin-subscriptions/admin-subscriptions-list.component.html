@@ -47,7 +47,7 @@
                 <td>{{ 'ADMIN.PLAN_' + item.plan | translate }}</td>
                 <td>{{ (item.billingCycle === 1 ? 'COMMON.ANNUAL' : 'COMMON.MONTHLY') | translate }}</td>
                 <td>{{ 'ADMIN.STATUS_' + item.status | translate }}</td>
-                <td>{{ (item.expiresAt | date: 'mediumDate' : undefined : langService.getLocale()) ?? '-' }}</td>
+                <td>{{ (item.expiresAt | localeDate) || '-' }}</td>
                 <td class="actions-col">
                   <button type="button" (click)="openDialog(item)" class="table-action-gray-btn"
                           [attr.aria-label]="'ADMIN.REVIEW_SUBSCRIPTION' | translate" [title]="'ADMIN.REVIEW_SUBSCRIPTION' | translate">

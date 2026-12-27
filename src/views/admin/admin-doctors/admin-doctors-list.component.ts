@@ -18,11 +18,12 @@ import { getApiErrorKey } from '@/utils/api-response';
 import { AdminDoctor } from '@/models/admin/admin-doctor';
 import { AdminDoctorFilter } from '@/models/admin/admin-filters';
 import { AdminDoctorService } from '@/services/admin/admin-doctor.service';
+import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
 import { BreedCrumbComponent } from '../../../shared/breed-crumb/breed-crumb.component';
 
 @Component({
   selector: 'app-admin-doctors-list',
-  imports: [CommonModule, FormsModule, TableModule, PaginatorModule, InputTextModule, Select, TranslateModule, BreedCrumbComponent],
+  imports: [CommonModule, FormsModule, TableModule, PaginatorModule, InputTextModule, Select, TranslateModule, LocaleDatePipe, BreedCrumbComponent],
   templateUrl: './admin-doctors-list.component.html',
   styleUrl: './admin-doctors-list.component.scss',
 })

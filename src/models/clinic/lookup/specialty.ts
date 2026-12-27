@@ -3,6 +3,7 @@ import { Validators } from '@angular/forms';
 import { InterceptModel } from 'cast-response';
 import { SpecialtyService } from '@/services/clinic/lookup/specialty.service';
 import { SpecialtyInterceptor } from '@/model-interceptors/clinic/specialty.interceptor';
+import { notBlank } from '@/utils/validators';
 
 const { send, receive } = new SpecialtyInterceptor();
 
@@ -21,8 +22,8 @@ export class Specialty extends BaseCrudModel<Specialty, SpecialtyService> {
   buildForm() {
     const { name, nameAr, isActive } = this;
     return {
-      name: [name, [Validators.required, Validators.maxLength(200)]],
-      nameAr: [nameAr, [Validators.required, Validators.maxLength(200)]],
+      name: [name, [Validators.required, notBlank, Validators.maxLength(200)]],
+      nameAr: [nameAr, [Validators.required, notBlank, Validators.maxLength(200)]],
       isActive: [isActive !== undefined ? isActive : true],
     };
   }

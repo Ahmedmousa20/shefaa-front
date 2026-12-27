@@ -11,6 +11,7 @@ import { LanguageService } from '@/services/shared/language.service';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
 import { WorkingHoursComponent, workingDaysForm } from '@/shared/working-hours/working-hours.component';
 import { focusFirstInvalid } from '@/utils/focus-first-invalid';
+import { notBlank, wholeNumber } from '@/utils/validators';
 import { doctorPhotoError } from '@/utils/image-file';
 
 
@@ -40,10 +41,10 @@ export class StepClinicComponent implements OnInit, OnDestroy {
   readonly workingDays = workingDaysForm();
 
   readonly form = new FormGroup({
-    clinicName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }),
-    address: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(500)] }),
+    clinicName: new FormControl('', { nonNullable: true, validators: [Validators.required, notBlank, Validators.maxLength(200)] }),
+    address: new FormControl('', { nonNullable: true, validators: [Validators.required, notBlank, Validators.maxLength(500)] }),
     cityId: new FormControl<number | null>(null),
-    yearsOfExperience: new FormControl<number | null>(0, [Validators.min(0), Validators.max(80)]),
+    yearsOfExperience: new FormControl<number | null>(0, [Validators.min(0), Validators.max(80), wholeNumber]),
     consultationFee: new FormControl<number | null>(null, [Validators.required, Validators.min(0), Validators.max(1000000)]),
     followupFee: new FormControl<number | null>(null, [Validators.required, Validators.min(0), Validators.max(1000000)]),
     workingDays: this.workingDays,
