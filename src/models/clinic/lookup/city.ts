@@ -3,6 +3,7 @@ import { Validators } from '@angular/forms';
 import { InterceptModel } from 'cast-response';
 import { CityService } from '@/services/clinic/lookup/city.service';
 import { CityInterceptor } from '@/model-interceptors/clinic/city.interceptor';
+import { notBlank } from '@/utils/validators';
 
 const { send, receive } = new CityInterceptor();
 
@@ -22,8 +23,8 @@ export class City extends BaseCrudModel<City, CityService> {
   buildForm() {
     const { name, nameAr, fkGovernorateId, isActive } = this;
     return {
-      name: [name, [Validators.required, Validators.maxLength(200)]],
-      nameAr: [nameAr, [Validators.required, Validators.maxLength(200)]],
+      name: [name, [Validators.required, notBlank, Validators.maxLength(200)]],
+      nameAr: [nameAr, [Validators.required, notBlank, Validators.maxLength(200)]],
       fkGovernorateId: [fkGovernorateId ?? null, [Validators.required]],
       isActive: [isActive !== undefined ? isActive : true],
     };

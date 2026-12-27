@@ -1,49 +1,22 @@
-import { AlertDialogComponent } from '@/abstracts/base-components/alert-dialog/alert-dialog.component';
-import { AlertDialogData } from '@/models/shared/alert-dialog-data';
 import { inject, Injectable } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { ToastService } from './toast-service.service';
 
+// The messages of the admin lists and dialogs, shown the same way as everywhere else in the app
 @Injectable({
   providedIn: 'root',
 })
 export class AlertService {
-  matDialog = inject(MatDialog);
+  private toast = inject(ToastService);
 
-  showSuccessMessage(
-    params: { icon?: string; messages?: string[]; buttonLabel?: string },
-    dialogSize?: {
-      width: string;
-      maxWidth: string;
-    }
-  ) {
-    return this.matDialog.open(AlertDialogComponent, {
-      width: dialogSize?.width || '100%',
-      maxWidth: dialogSize?.maxWidth || '400px',
-      hasBackdrop: true,
-      data: <AlertDialogData>{
-        icon: params.icon || 'success',
-        messages: params.messages || ['COMMON.SAVED_SUCCESSFULLY'],
-        okText: params.buttonLabel || 'COMMON.OK',
-      },
-    });
+  showSuccessMessage(params: { messages?: string[] }): void {
+    this.show('success', params.messages ?? ['COMMON.SAVED_SUCCESSFULLY']);
   }
 
-  showErrorMessage(
-    params: { icon?: string; messages?: string[]; buttonLabel?: string },
-    dialogSize?: {
-      width: string;
-      maxWidth: string;
-    }
-  ) {
-    return this.matDialog.open(AlertDialogComponent, {
-      width: dialogSize?.width || '100%',
-      maxWidth: dialogSize?.maxWidth || '400px',
-      hasBackdrop: true,
-      data: <AlertDialogData>{
-        icon: params.icon || 'error',
-        messages: params.messages || ['COMMON.ERROR_OCCURRED'],
-        okText: params.buttonLabel || 'COMMON.OK',
-      },
-    });
+  showErrorMessage(params: { messages?: string[] }): void {
+    this.show('error', params.messages ?? ['COMMON.ERROR_OCCURRED']);
+  }
+
+  private show(severity: 'success' | 'error', messages: string[]): void {
+    messages.forEach((message) => this.toast.show(severity, message));
   }
 }

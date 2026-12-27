@@ -10,12 +10,13 @@ import { AbstractControl } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, map, merge, Observable, of, startWith, switchMap } from 'rxjs';
 import { AsyncPipe } from '@angular/common';
+import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
 import { ValidationErrorKeyEnum } from '@/enums/validation-error-key-enum';
 import { toObservable } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-validation-messages',
-  imports: [TranslatePipe, AsyncPipe],
+  imports: [TranslatePipe, AsyncPipe, LocaleNumberPipe],
   standalone: true,
   templateUrl: './validation-message.component.html',
   styleUrl: './validation-message.component.scss',

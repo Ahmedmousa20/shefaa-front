@@ -461,6 +461,10 @@
     width: 100%;
   }
 
+  .p-paginator .p-select {
+    width: auto;
+  }
+
   .p-inputtext:not(.p-textarea, textarea),
   .p-select,
   .p-multiselect {

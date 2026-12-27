@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
@@ -13,7 +13,10 @@ import { AdminDoctorService } from '@/services/admin/admin-doctor.service';
 import { CityService } from '@/services/clinic/lookup/city.service';
 import { AlertService } from '@/services/shared/alert.service';
 import { LanguageService } from '@/services/shared/language.service';
+import { FormFieldComponent } from '@/shared/form-field/form-field.component';
 import { getApiErrorKey } from '@/utils/api-response';
+import { focusFirstInvalid } from '@/utils/focus-first-invalid';
+import { egyptianMobile, notBlank, pageSlug, wholeNumber } from '@/utils/validators';
 
 // The hours that the registration page suggests: every day but Friday
 const DEFAULT_WORKING_DAYS = [0, 1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({
@@ -25,11 +28,12 @@ const DEFAULT_WORKING_DAYS = [0, 1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({
 
 @Component({
   selector: 'app-admin-doctor-modal',
-  imports: [InputTextModule, Select, ReactiveFormsModule, TranslateModule],
+  imports: [FormFieldComponent, InputTextModule, Select, ReactiveFormsModule, TranslateModule],
   templateUrl: './admin-doctor-modal.component.html',
   styleUrl: './admin-doctor-modal.component.scss',
 })
 export class AdminDoctorModalComponent {
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private dialogRef = inject(MatDialogRef);
   private doctorService = inject(AdminDoctorService);
   private alertService = inject(AlertService);
@@ -44,18 +48,18 @@ export class AdminDoctorModalComponent {
 
   // The same rules as the registration page
   form: FormGroup = inject(FormBuilder).group({
-    displayName: ['', [Validators.required, Validators.maxLength(200)]],
+    displayName: ['', [Validators.required, notBlank, Validators.maxLength(200)]],
     specialtyId: [null, Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    mobile: ['', [Validators.required, Validators.pattern(/^01\d{9}$/)]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
-    slug: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/), Validators.maxLength(100)]],
-    clinicName: ['', [Validators.required, Validators.maxLength(200)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(200)]],
+    mobile: ['', [Validators.required, egyptianMobile]],
+    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
+    slug: ['', [Validators.required, pageSlug]],
+    clinicName: ['', [Validators.required, notBlank, Validators.maxLength(200)]],
     cityId: [null],
-    address: ['', [Validators.required, Validators.maxLength(500)]],
-    yearsOfExperience: [0],
-    consultationFee: [200, [Validators.required, Validators.min(0)]],
-    followupFee: [36, [Validators.required, Validators.min(0)]],
+    address: ['', [Validators.required, notBlank, Validators.maxLength(500)]],
+    yearsOfExperience: [0, [Validators.min(0), Validators.max(80), wholeNumber]],
+    consultationFee: [null, [Validators.required, Validators.min(0), Validators.max(1_000_000)]],
+    followupFee: [null, [Validators.required, Validators.min(0), Validators.max(1_000_000)]],
   });
 
   constructor() {
@@ -68,7 +72,8 @@ export class AdminDoctorModalComponent {
   save(): void {
     this.submitted = true;
     this.form.markAllAsTouched();
-    if (this.form.invalid || this.saving) return;
+    if (this.form.invalid) return focusFirstInvalid(this.host.nativeElement);
+    if (this.saving) return;
 
     this.saving = true;
     const value = this.form.value;

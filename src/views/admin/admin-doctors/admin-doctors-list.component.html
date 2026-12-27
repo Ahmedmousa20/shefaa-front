@@ -56,7 +56,7 @@
                 <td><span dir="ltr">{{ item.mobile }}</span></td>
                 <td>{{ nameField === 'nameAr' ? item.specialtyNameAr : item.specialtyName }}</td>
                 <td>{{ item.branchesCount }}</td>
-                <td>{{ item.creationDate | date: 'mediumDate' : undefined : langService.getLocale() }}</td>
+                <td>{{ item.creationDate | localeDate }}</td>
                 <td>
                   <span class="status-badge" [class]="item.isActive ? 'success' : 'danger'">
                     {{ (item.isActive ? 'COMMON.ACTIVE' : 'COMMON.INACTIVE') | translate }}

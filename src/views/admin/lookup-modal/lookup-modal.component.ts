@@ -11,13 +11,14 @@ import { AdminSpecialty } from '@/models/admin/admin-specialty';
 import { Governorate } from '@/models/clinic/lookup/governorate';
 import { AlertService } from '@/services/shared/alert.service';
 import { getApiErrorKey } from '@/utils/api-response';
+import { FormFieldComponent } from '@/shared/form-field/form-field.component';
 
 type Lookup = AdminCity | AdminSpecialty;
 
 // Adds or edits a city or a specialty; the governorate shows only for a city
 @Component({
   selector: 'app-lookup-modal',
-  imports: [InputTextModule, Select, ReactiveFormsModule, TranslateModule],
+  imports: [FormFieldComponent, InputTextModule, Select, ReactiveFormsModule, TranslateModule],
   templateUrl: './lookup-modal.component.html',
   styleUrl: './lookup-modal.component.scss',
 })

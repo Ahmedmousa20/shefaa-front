@@ -14,7 +14,7 @@ export class ToastService {
     severity: 'success' | 'info' | 'warn' | 'error',
     detail?: string,
     summary?: string,
-    life = 3000
+    life = severity === 'error' ? 8000 : 4000 // an error needs time to be read
   ) {
     const defaultSummary = 'COMMON.' + `${severity.toUpperCase()}_SUMMARY`;
     const defaultDetail = 'COMMON.' + `${severity.toUpperCase()}_DETAIL`;

@@ -12,11 +12,12 @@ import { ViewModeEnum } from '@/enums/view-mode-enum';
 import { AdminSubscription } from '@/models/admin/admin-subscription';
 import { AdminSubscriptionFilter } from '@/models/admin/admin-filters';
 import { AdminSubscriptionService } from '@/services/admin/admin-subscription.service';
+import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
 import { BreedCrumbComponent } from '../../../shared/breed-crumb/breed-crumb.component';
 
 @Component({
   selector: 'app-admin-subscriptions-list',
-  imports: [CommonModule, FormsModule, TableModule, PaginatorModule, InputTextModule, Select, TranslateModule, BreedCrumbComponent],
+  imports: [CommonModule, FormsModule, TableModule, PaginatorModule, InputTextModule, Select, TranslateModule, LocaleDatePipe, BreedCrumbComponent],
   templateUrl: './admin-subscriptions-list.component.html',
   styleUrl: './admin-subscriptions-list.component.scss',
 })
