@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, effect, ElementRef, inject, input, OnI
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Checkbox } from 'primeng/checkbox';
 import { InputText } from 'primeng/inputtext';
 import { catchError, combineLatest, filter, finalize, map, of, startWith, Subject, switchMap, tap } from 'rxjs';
 import { AppointmentStatus } from '@/enums/appointment-status.enum';
@@ -26,7 +27,7 @@ const TIME_ERRORS = /^BOOKING\.(SLOT_TAKEN|DAY_CLOSED|OUTSIDE_HOURS|DATE_NOT_ALL
 // A patient books in two steps, without an account
 @Component({
   selector: 'app-page-booking',
-  imports: [ReactiveFormsModule, TranslatePipe, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe, InputText, DayPickerComponent, FormFieldComponent, SlotPickerComponent],
+  imports: [Checkbox, ReactiveFormsModule, TranslatePipe, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe, InputText, DayPickerComponent, FormFieldComponent, SlotPickerComponent],
   templateUrl: './page-booking.component.html',
   styleUrl: './page-booking.component.scss',
 })
@@ -51,6 +52,7 @@ export class PageBookingComponent implements OnInit {
   readonly patient = new FormGroup({
     patientName: new FormControl('', { nonNullable: true, validators: [Validators.required, notBlank, Validators.minLength(2), Validators.maxLength(200)] }),
     patientMobile: new FormControl('', { nonNullable: true, validators: [Validators.required, mobileNumber] }),
+    whatsappOptIn: new FormControl(false, { nonNullable: true }),
   });
 
   protected readonly visitTypes = VisitType;

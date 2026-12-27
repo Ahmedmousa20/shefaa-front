@@ -17,6 +17,7 @@ export class Patient extends BaseCrudModel<Patient, any, number> {
   patientCode?: string;
   creationDate!: string;
   chronicDiseases?: string[];
+  whatsappOptIn?: boolean;
   // computed
   visitsCount?: number;
   lastBookingDate?: string;
@@ -27,6 +28,7 @@ export class Patient extends BaseCrudModel<Patient, any, number> {
       mobile: [this.mobile, [Validators.required, mobileNumber]],
       gender: [this.gender ?? null],
       chronicDiseases: [this.chronicDiseases ?? [], [diseaseList]],
+      whatsappOptIn: [this.whatsappOptIn ?? false],
     };
   }
 }

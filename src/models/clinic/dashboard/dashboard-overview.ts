@@ -28,7 +28,7 @@ export interface DashboardOverview {
   pendingOnline: Appointment[];
   pendingOnlineCount: number;
   activity: DashboardActivity[];
-  pendingReminders: number;
+  remindersLast24Hours: number;
   whatsAppMessagesThisMonth: number;
 }
 

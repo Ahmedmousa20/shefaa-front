@@ -59,6 +59,15 @@
         </span>
         <p-toggleswitch formControlName="isUrgent" />
       </label>
+      @if (isCreateMode) {
+        <label class="toggle sm:col-span-2">
+          <span>
+            <strong>{{ 'BOOKING.WHATSAPP_OPT_IN' | translate }}</strong>
+            <span class="text-[0.8125rem] text-muted">{{ 'BOOKING.WHATSAPP_OPT_IN_HINT' | translate }}</span>
+          </span>
+          <p-toggleswitch formControlName="whatsappOptIn" />
+        </label>
+      }
     </div>
 
     <app-form-field label="BOOKING.NOTES" for="booking-notes" [control]="form.get('notes')">

@@ -9,6 +9,7 @@ export interface PublicBooking {
   timeSlot: string;
   // VisitType enum
   visitType: number;
+  whatsappOptIn: boolean;
 }
 
 // What the patient sees after booking (PublicBookingResultModel in the API)

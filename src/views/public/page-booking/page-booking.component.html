@@ -85,6 +85,12 @@
             <app-form-field label="BOOKING.MOBILE" for="patient-mobile" hint="BOOKING.MOBILE_HINT" [control]="patient.controls.patientMobile">
               <input pInputText id="patient-mobile" class="w-full" formControlName="patientMobile" type="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" />
             </app-form-field>
+            @if (doctor().isWhatsAppConnected) {
+              <label class="flex cursor-pointer items-start gap-3">
+                <p-checkbox inputId="patient-whatsapp" formControlName="whatsappOptIn" [binary]="true" />
+                <span>{{ 'BOOKING.WHATSAPP_CONSENT' | translate: { doctor: doctor().displayName } }}</span>
+              </label>
+            }
             @if (preview()) {
               <p class="notice warning"><i class="pi pi-info-circle mt-1" aria-hidden="true"></i>{{ 'PUBLIC.PREVIEW_ONLY' | translate }}</p>
             }

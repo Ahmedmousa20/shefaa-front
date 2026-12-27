@@ -1,7 +1,2 @@
 <app-page-header title="NAV.REMINDERS" />
-
-<section class="card">
-  <app-empty-state icon="pi-bell" title="NOT_READY.REMINDERS" hint="NOT_READY.REMINDERS_HINT">
-    <a class="btn secondary-btn" routerLink="/dashboard/appointments">{{ 'NAV.APPOINTMENTS' | translate }}</a>
-  </app-empty-state>
-</section>
+<app-message-log name="REMINDERS" [types]="types" />

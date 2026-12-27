@@ -15,6 +15,13 @@
         <p class="field-error" role="alert">{{ 'PATIENT.DISEASES_TOO_LONG' | translate }}</p>
       }
     </app-form-field>
+    <label class="flex cursor-pointer items-center justify-between gap-4 rounded-lg bg-hover p-5">
+      <span>
+        <strong class="block text-heading">{{ 'BOOKING.WHATSAPP_OPT_IN' | translate }}</strong>
+        <span class="text-[0.8125rem] text-muted">{{ 'PATIENTS.WHATSAPP_OPT_IN_HINT' | translate }}</span>
+      </span>
+      <p-toggleswitch inputId="patient-whatsapp" formControlName="whatsappOptIn" />
+    </label>
   </form>
 
   <ng-container dialogActions>

@@ -11,9 +11,12 @@ export class WhatsAppMessage extends BaseCrudModel<WhatsAppMessage, WhatsAppServ
 
   declare fkDoctorId: number;
   declare fkPatientId: number | null;
+  declare patientName?: string;
+  // WhatsAppMessageType enum
   declare messageType: number;
   declare content: string;
-  declare sentAt: string;
+  // Empty when WhatsApp refused the message
+  declare sentAt?: string;
   declare status: string;
   declare creationDate: string;
 
