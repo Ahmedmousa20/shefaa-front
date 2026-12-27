@@ -6,6 +6,7 @@ export const ENDPOINTS = {
     REGISTER: 'auth/register',
     REFRESH: 'auth/refresh',
     LOGOUT: 'auth/logout',
+    PASSWORD: 'auth/password',
     CHECK_SLUG: 'auth/check-slug',
   },
   DOCTOR: 'doctors',
@@ -22,8 +23,6 @@ export const ENDPOINTS = {
   PAGE_SECTION: 'page-sections',
   PAGE_TEXT: 'page-texts',
   DOCTOR_SETTING: 'doctor-settings',
-  DOCTOR_QUALIFICATION: 'doctors/qualifications',
-  DOCTOR_SERVICE: 'doctors/services',
   WORKING_DAY: 'working-days',
   LOOKUP: {
     SPECIALTY: 'specialties',

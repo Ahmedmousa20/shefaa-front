@@ -1,0 +1,4 @@
+<button type="button" class="btn btn-sm secondary-btn" (click)="copy()">
+  <i class="pi" [class]="state() === 'COPIED' ? 'pi-check' : 'pi-copy'" aria-hidden="true"></i>
+  <span role="status">{{ 'COMMON.' + state() | translate }}</span>
+</button>

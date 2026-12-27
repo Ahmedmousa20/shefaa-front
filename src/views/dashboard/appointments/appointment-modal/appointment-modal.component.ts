@@ -17,6 +17,7 @@ import { VisitType } from '@/enums/visit-type.enum';
 import { Appointment } from '@/models/clinic/appointment';
 import { Branch } from '@/models/clinic/branch';
 import { AppointmentService } from '@/services/clinic/appointment.service';
+import { DoctorSettingService } from '@/services/clinic/doctor-setting.service';
 import { BranchService } from '@/services/clinic/branch.service';
 import { DayPickerComponent } from '@/shared/day-picker/day-picker.component';
 import { DialogLayoutComponent } from '@/shared/dialog-layout/dialog-layout.component';
@@ -46,6 +47,7 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
   private fb = inject(FormBuilder);
   private appointmentService = inject(AppointmentService);
   private branchService = inject(BranchService);
+  private settingService = inject(DoctorSettingService);
   private destroyRef = inject(DestroyRef);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private reloadSlots$ = new Subject<void>();
@@ -69,10 +71,10 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
     { label: 'BOOKING.WALKIN', value: BookingSource.WalkIn },
     { label: 'BOOKING.PHONE', value: BookingSource.Phone },
   ];
-  protected readonly paymentMethods = [
+  protected readonly paymentMethods = signal([
     { label: 'BOOKING.CASH', value: PaymentMethod.Cash },
     { label: 'BOOKING.ELECTRONIC', value: PaymentMethod.Electronic },
-  ];
+  ]);
 
   override initPopup(): void {
     this.model = this.data.model;
@@ -94,6 +96,22 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
     this.watchTimeRule();
     this.watchSlots();
     this.loadBranches();
+    this.loadPaymentMethods();
+  }
+
+  // Both stay on offer when this fails, and the API has the last word
+  private loadPaymentMethods(): void {
+    this.settingService.getPaymentMethods().subscribe({
+      next: ({ acceptCash, acceptElectronic }) => {
+        const control = this.form.get('paymentMethod')!;
+        const accepted = { [PaymentMethod.Cash]: acceptCash, [PaymentMethod.Electronic]: acceptElectronic };
+        // A saved appointment keeps a method that was turned off later
+        const own = this.isCreateMode ? null : control.value;
+        this.paymentMethods.update((methods) => methods.filter(({ value }) => accepted[value] || value === own));
+        if (!this.paymentMethods().some(({ value }) => value === control.value)) control.setValue(this.paymentMethods()[0].value);
+      },
+      error: () => {},
+    });
   }
 
   protected loadBranches(): void {

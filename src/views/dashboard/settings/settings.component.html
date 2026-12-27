@@ -1,20 +1,15 @@
-<div class="workspace-page">
-  <div>
-    <h1 class="text-2xl font-bold text-surface-900 text-start mb-2">{{ 'SETTINGS.TITLE' | translate }}</h1>
-    <p class="text-surface-500 text-start mb-6">{{ 'SETTINGS.SUBTITLE' | translate }}</p>
-    <div class="flex flex-wrap gap-2 mb-6 justify-end">
-      @for (tab of tabs; track tab.key; let i = $index) {
-        <button type="button" [class.active]="activeTab === i" (click)="activeTab = i" class="tab-btn">
-          <i [class]="tab.icon" aria-hidden="true"></i>
-          {{ tab.key | translate }}
-        </button>
-      }
-    </div>
-    @switch (activeTab) {
-      @case (0) { <app-tab-profile /> }
-      @case (1) { <app-tab-booking-payment /> }
-      @case (2) { <app-tab-link-domain /> }
-      @case (3) { <app-tab-plan /> }
-    }
-  </div>
-</div>
+<app-page-header title="SETTINGS.TITLE" subtitle="SETTINGS.SUBTITLE" />
+<app-segmented class="mb-6" label="SETTINGS.TITLE" [options]="options" [value]="active()" (selected)="open($event)" />
+
+@if (opened().has(tabs.Profile)) {
+  <app-tab-profile [hidden]="active() !== tabs.Profile" />
+}
+@if (opened().has(tabs.Booking)) {
+  <app-tab-booking-payment [hidden]="active() !== tabs.Booking" />
+}
+@if (opened().has(tabs.Link)) {
+  <app-tab-link-domain [hidden]="active() !== tabs.Link" />
+}
+@if (opened().has(tabs.Plan)) {
+  <app-tab-plan [hidden]="active() !== tabs.Plan" />
+}

@@ -1,4 +1,4 @@
-import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
+import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { ValidationErrorKeyEnum } from '@/enums/validation-error-key-enum';
 import { toMinutes } from '@/utils/time';
 
@@ -35,6 +35,39 @@ export function workingHours(control: AbstractControl): ValidationErrors | null 
   const to = toMinutes(toTime);
   const isValid = from !== null && to !== null && from < (to || 24 * 60);
   return isValid ? null : { [ValidationErrorKeyEnum.INVALID_HOURS]: true };
+}
+
+export function wholeNumber(control: AbstractControl): ValidationErrors | null {
+  const { value } = control;
+  return value === null || value === '' || Number.isInteger(Number(value)) ? null : { [ValidationErrorKeyEnum.INTEGER]: true };
+}
+
+// A mobile, a landline with its area code, or a hotline of five digits
+export function clinicPhone(control: AbstractControl): ValidationErrors | null {
+  if (!control.value?.trim()) return null;
+  return /^(\+?\d{7,15}|\d{5})$/.test(toLatinDigits(control.value).replace(/[\s-]/g, '')) ? null : { [ValidationErrorKeyEnum.PHONE]: true };
+}
+
+// The link of a page on that network, with or without https://
+export function socialUrl(...hosts: string[]): ValidatorFn {
+  return (control) => {
+    const text = control.value?.trim();
+    if (!text) return null;
+    try {
+      const { protocol, hostname } = new URL(text.includes('://') ? text : `https://${text}`);
+      if (/^https?:$/.test(protocol) && text.length <= 490 && hosts.some((host) => hostname === host || hostname.endsWith(`.${host}`))) return null;
+    } catch {
+      // Not a link at all
+    }
+    return { [ValidationErrorKeyEnum.SOCIAL_URL]: true };
+  };
+}
+
+export function domainName(control: AbstractControl): ValidationErrors | null {
+  const text = control.value?.trim().toLowerCase();
+  if (!text) return null;
+  const isValid = text.length <= 253 && /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(text);
+  return isValid ? null : { [ValidationErrorKeyEnum.DOMAIN]: true };
 }
 
 export function toLatinDigits(text: string): string {

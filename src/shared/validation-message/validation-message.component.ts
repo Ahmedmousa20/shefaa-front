@@ -66,5 +66,9 @@ export class ValidationMessagesComponent implements OnInit {
     [ValidationErrorKeyEnum.SLUG_TAKEN]: 'AUTH.SLUG_TAKEN',
     [ValidationErrorKeyEnum.SLUG_UNCHECKED]: 'AUTH.SLUG_UNCHECKED',
     [ValidationErrorKeyEnum.INVALID_HOURS]: 'BRANCH.INVALID_HOURS',
+    [ValidationErrorKeyEnum.PHONE]: 'SETTINGS.INVALID_PHONE',
+    [ValidationErrorKeyEnum.SOCIAL_URL]: 'SETTINGS.INVALID_SOCIAL_URL',
+    [ValidationErrorKeyEnum.DOMAIN]: 'SETTINGS.INVALID_DOMAIN',
+    [ValidationErrorKeyEnum.SAME_PASSWORD]: 'AUTH.SAME_PASSWORD',
   };
 }

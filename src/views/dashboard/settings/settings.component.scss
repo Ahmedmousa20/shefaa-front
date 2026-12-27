@@ -1,9 +1,7 @@
-.tab-btn {
-  display: flex; align-items: center; gap: 0.5rem;
-  padding: 0.5rem 1rem; border-radius: var(--radius-sm);
-  font-size: 0.875rem; font-weight: 500; color: var(--text-secondary);
-  background: var(--bg-surface); border: 1px solid var(--border-default);
-  cursor: pointer; transition: all 150ms ease;
-  &.active { background: var(--color-primary); color: white; border-color: var(--color-primary); }
-  &:hover:not(.active) { background: var(--bg-hover); }
+:host {
+  display: block;
+}
+
+[hidden] {
+  display: none;
 }

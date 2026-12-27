@@ -1,4 +1,86 @@
-<div class="settings-tab">
-  <h2 class="text-lg font-semibold text-surface-900 text-start mb-4">{{ 'SETTINGS.TAB_BOOKING' | translate }}</h2>
-  <p class="text-surface-500 text-start">{{ 'COMMON.COMING_SOON' | translate }}</p>
-</div>
+@if (loaded()) {
+  <form [formGroup]="form" (ngSubmit)="$event.preventDefault()" novalidate class="grid gap-4">
+    <div class="grid items-start gap-4 lg:grid-cols-2">
+      <section class="card !p-0" aria-labelledby="online-booking">
+        <h2 id="online-booking" class="px-6 py-4 text-base">{{ 'SETTINGS.ONLINE_BOOKING' | translate }}</h2>
+        <label class="setting" for="auto-confirm">
+            <span>
+              <strong class="block text-heading">{{ 'SETTINGS.AUTO_CONFIRM' | translate }}</strong>
+              <span class="block text-[0.8125rem] text-muted">{{ 'SETTINGS.AUTO_CONFIRM_HINT' | translate }}</span>
+            </span>
+            <p-toggleswitch inputId="auto-confirm" formControlName="autoConfirmOnline" />
+          </label>
+        <div class="border-t border-line px-6 py-4">
+          <app-form-field label="SETTINGS.MAX_ADVANCE_DAYS" for="booking-window" hint="SETTINGS.MAX_ADVANCE_HINT" [control]="form.controls.bookingWindowDays">
+            <input pInputText id="booking-window" type="number" inputmode="numeric" min="1" max="90" formControlName="bookingWindowDays" />
+          </app-form-field>
+        </div>
+        <div class="border-t border-line px-6 py-4">
+          <app-form-field label="SETTINGS.WA_NOTIFICATION" for="notify-mobile" hint="SETTINGS.WA_NOTIFICATION_HINT" [control]="form.controls.notifyMobile">
+            <input pInputText id="notify-mobile" type="tel" dir="ltr" placeholder="01xxxxxxxxx" formControlName="notifyMobile" />
+          </app-form-field>
+          <p class="notice warning mt-3 text-[0.8125rem]">
+            <i class="pi pi-info-circle mt-1" aria-hidden="true"></i>{{ 'SETTINGS.WA_NOT_CONNECTED' | translate }}
+          </p>
+        </div>
+      </section>
+
+      <section class="card !p-0" aria-labelledby="payment-methods">
+        <h2 id="payment-methods" class="px-6 py-4 text-base">{{ 'SETTINGS.PAYMENT_METHODS' | translate }}</h2>
+          <label class="setting" for="accept-cash">
+            <span>
+              <strong class="block text-heading">{{ 'SETTINGS.CASH_AT_CLINIC' | translate }}</strong>
+            </span>
+            <p-toggleswitch inputId="accept-cash" formControlName="acceptCash" [readonly]="cashLocked()" />
+          </label>
+          <label class="setting" for="accept-electronic">
+            <span>
+              <strong class="block text-heading">{{ 'SETTINGS.ELECTRONIC_PAYMENT' | translate }}</strong>
+              <span class="block text-[0.8125rem] text-muted">{{ 'SETTINGS.ELECTRONIC_HINT' | translate }}</span>
+            </span>
+            <p-toggleswitch inputId="accept-electronic" formControlName="acceptElectronic" [readonly]="electronicLocked()" />
+          </label>
+        @if (cashLocked() || electronicLocked()) {
+          <p class="field-hint border-t border-line px-6 py-3">{{ 'SETTINGS.PAYMENT_METHOD_REQUIRED' | translate }}</p>
+        }
+      </section>
+    </div>
+
+    <section class="card setting">
+      <div>
+        <h2 class="text-base">
+          {{ 'SETTINGS.VOICE_TO_TEXT' | translate }}
+          <span class="status-badge ms-1">{{ 'SETTINGS.NOT_AVAILABLE' | translate }}</span>
+        </h2>
+        <p id="voice-hint" class="text-[0.8125rem] text-muted">{{ 'SETTINGS.VOICE_TO_TEXT_HINT' | translate }}</p>
+      </div>
+      <p-toggleswitch inputId="voice-to-text" [disabled]="true" [ariaLabel]="'SETTINGS.VOICE_TO_TEXT' | translate" />
+    </section>
+
+    <fieldset class="card">
+      <legend class="sr-only">{{ 'SETTINGS.PRESCRIPTION_BRANDING' | translate }}</legend>
+      <h2 class="flex items-center gap-2 text-base" aria-hidden="true">
+        <i class="pi pi-palette text-primary"></i>{{ 'SETTINGS.PRESCRIPTION_BRANDING' | translate }}
+      </h2>
+      <p class="mb-4 text-[0.8125rem] text-muted">{{ 'SETTINGS.PRESCRIPTION_HINT' | translate }}</p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        @for (option of brandings; track option.value) {
+          <label class="branding" [class.selected]="branding() === option.value">
+            <input type="radio" name="branding" class="sr-only" [checked]="branding() === option.value" (change)="chooseBranding(option.value)" />
+            <span class="letterhead" [class.platform]="option.value === platform" aria-hidden="true"></span>
+            <strong class="mt-3 block text-heading">{{ option.title | translate }}</strong>
+            <span class="text-[0.8125rem] text-muted">{{ option.description | translate }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+  </form>
+} @else if (failed()) {
+  <div class="card">
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn secondary-btn" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  </div>
+} @else {
+  <div class="card"><app-list-skeleton [rows]="4" /></div>
+}

@@ -1,0 +1,8 @@
+const DOCTOR_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const DOCTOR_PHOTO_MAX_BYTES = 4 * 1024 * 1024;
+
+// The translation key of what is wrong with a doctor's photo, or an empty text. The API checks the same rules.
+export function doctorPhotoError(file: File): string {
+  if (!DOCTOR_PHOTO_TYPES.includes(file.type)) return 'AUTH.PHOTO_TYPE';
+  return file.size > DOCTOR_PHOTO_MAX_BYTES ? 'AUTH.PHOTO_SIZE' : '';
+}
