@@ -1,7 +1,20 @@
-<div class="workspace-page">
-  <div class="p-6 text-center">
-    <i class="pi pi-comments text-4xl text-surface-300 mb-4" aria-hidden="true"></i>
-    <h1 class="text-xl font-bold text-surface-900 mb-2">{{ 'SIDE_MENU.WHATSAPP' | translate }}</h1>
-    <p class="text-surface-500">{{ 'COMMON.COMING_SOON' | translate }}</p>
-  </div>
-</div>
+<app-page-header title="NAV.WHATSAPP" />
+
+<section class="card">
+  @if (usage(); as current) {
+    @if (!current.isConnected) {
+      <app-empty-state icon="pi-comments" title="NOT_READY.WHATSAPP" hint="NOT_READY.WHATSAPP_HINT">
+        <a class="btn secondary-btn" routerLink="/dashboard/appointments">{{ 'NAV.APPOINTMENTS' | translate }}</a>
+      </app-empty-state>
+    }
+    <p class="border-t border-line pt-5 text-center text-muted">
+      {{ 'NOT_READY.WHATSAPP_SENT' | translate: { count: current.sent | localeNumber } }}
+    </p>
+  } @else if (failed()) {
+    <app-empty-state error title="COMMON.ERROR_OCCURRED">
+      <button type="button" class="btn secondary-btn" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  } @else {
+    <app-list-skeleton />
+  }
+</section>

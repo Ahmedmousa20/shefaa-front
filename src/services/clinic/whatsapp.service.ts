@@ -14,7 +14,7 @@ export class WhatsAppService extends BaseCrudService<WhatsAppMessage> {
   override serviceName: string = 'WhatsAppService';
   override getUrlSegment(): string { return this.urlService.URLS['WHATSAPP_MESSAGES']; }
 
-  getUsage(): Observable<{ sent: number; limit: number }> {
+  getUsage(): Observable<{ sent: number; limit: number | null; isConnected: boolean }> {
     return this.http.get(this.getUrlSegment() + '/usage', { withCredentials: true })
       .pipe(map((r: any) => r.data));
   }
