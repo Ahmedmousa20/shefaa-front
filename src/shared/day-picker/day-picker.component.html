@@ -1,11 +1,19 @@
 <div class="days" role="radiogroup" [attr.aria-label]="label() | translate">
-  @for (day of days(); track day) {
+  @for (day of shownDays(); track day) {
     <label class="day">
       <input class="sr-only" type="radio" [name]="name" [checked]="day === value()" [disabled]="disabled()" (change)="select(day)" (blur)="onTouched()" />
       <span class="text-xs">{{ day | localeDate: 'weekdayName' }}</span>
       <strong class="text-xl leading-7">{{ day | localeDate: 'day' }}</strong>
-      <span class="month text-xs" aria-hidden="true">{{ day | localeDate: 'month' }}</span>
+      <span class="month text-xs" [class.shown]="!days().includes(day)" aria-hidden="true">{{ day | localeDate: 'month' }}</span>
       <span class="sr-only">{{ day | localeDate: 'monthYear' }}</span>
     </label>
   }
 </div>
+@if (otherDays()) {
+  <div class="other">
+    <button type="button" class="btn btn-sm secondary-btn" [disabled]="disabled()" (click)="calendar.showPicker()">
+      <i class="pi pi-calendar" aria-hidden="true"></i>{{ 'BOOKING.OTHER_DAY' | translate }}
+    </button>
+    <input #calendar type="date" class="calendar" tabindex="-1" aria-hidden="true" [min]="days()[0]" [max]="lastDay()" (change)="pick(calendar)" />
+  </div>
+}

@@ -56,7 +56,23 @@
   }
 }
 
-// A row of a single week doesn't need it
-:host(:not(.day-strip)) .month {
+// The days of a single week don't need it, a day picked from the calendar does
+:host(:not(.day-strip)) .month:not(.shown) {
   display: none;
+}
+
+.other {
+  position: relative;
+  margin-top: 0.75rem;
+}
+
+// Only the place where the calendar opens
+.calendar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
 }
