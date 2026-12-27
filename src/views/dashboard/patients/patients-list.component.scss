@@ -1,1 +1,59 @@
-@use '../dashboard-workspace';
+.chronic .status-badge {
+  margin-block: 0.125rem;
+  margin-inline-end: 0.25rem;
+}
+
+// The names of the columns, once the header row is hidden
+.cell-label {
+  display: none;
+  color: var(--color-muted);
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  :is(th, td) {
+    padding-inline: 0.5rem;
+  }
+}
+
+// Each row becomes a short block on a phone
+@media (max-width: 767px) {
+  .cell-label {
+    display: inline;
+  }
+
+  tbody tr {
+    grid-template: 'patient actions' 'mobile visits' 'last last' 'chronic chronic' / 1fr auto;
+  }
+
+  .patient {
+    grid-area: patient;
+  }
+
+  .mobile {
+    grid-area: mobile;
+  }
+
+  .chronic {
+    grid-area: chronic;
+
+    &:not(:has(.status-badge)) {
+      display: none;
+    }
+  }
+
+  .visits {
+    grid-area: visits;
+  }
+
+  .last {
+    grid-area: last;
+  }
+
+  .since {
+    display: none;
+  }
+
+  .actions {
+    grid-area: actions;
+  }
+}

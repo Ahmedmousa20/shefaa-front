@@ -493,3 +493,14 @@
   background: var(--backdrop);
   backdrop-filter: blur(6px);
 }
+
+// Paper is white, and a message on the screen isn't part of the page
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .p-toast {
+    display: none !important;
+  }
+}

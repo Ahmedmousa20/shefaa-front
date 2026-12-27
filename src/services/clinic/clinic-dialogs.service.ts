@@ -6,6 +6,7 @@ import { DIALOG_ENUM } from '@/enums/dialog-enum';
 import { ViewModeEnum } from '@/enums/view-mode-enum';
 import { Appointment } from '@/models/clinic/appointment';
 import { Patient } from '@/models/clinic/patient';
+import { Visit } from '@/models/clinic/visit';
 import { PlanUsageService } from '@/services/clinic/plan-usage.service';
 import { SharedService } from '@/services/shared.service';
 import { LanguageService } from '@/services/shared/language.service';
@@ -18,8 +19,10 @@ export class ClinicDialogsService {
   private planUsage = inject(PlanUsageService);
   private sharedService = inject(SharedService);
 
-  newBooking(): Promise<void> {
-    return this.openBooking(new Appointment(), ViewModeEnum.CREATE);
+  // For a known patient the form starts with their name and mobile
+  newBooking(patient?: Patient): Promise<void> {
+    const model = Object.assign(new Appointment(), patient && { patientName: patient.name, patientMobile: patient.mobile });
+    return this.openBooking(model, ViewModeEnum.CREATE);
   }
 
   editBooking(appointment: Appointment): Promise<void> {
@@ -33,14 +36,28 @@ export class ClinicDialogsService {
     await this.open(AppointmentModalComponent, model, viewMode, '768px');
   }
 
-  async newPatient(): Promise<void> {
+  newPatient(): Promise<void> {
+    return this.openPatient(new Patient(), ViewModeEnum.CREATE);
+  }
+
+  editPatient(patient: Patient): Promise<void> {
+    return this.openPatient(patient.clone<Patient>(), ViewModeEnum.EDIT);
+  }
+
+  private async openPatient(model: Patient, viewMode: ViewModeEnum): Promise<void> {
     const { PatientModalComponent } = await import('@/views/dashboard/patients/patient-modal/patient-modal.component');
-    await this.open(PatientModalComponent, new Patient(), ViewModeEnum.CREATE, '560px');
+    await this.open(PatientModalComponent, model, viewMode, '560px');
+  }
+
+  // The notes and the prescription of an appointment, for the doctor only
+  async writeVisit(visit: Visit): Promise<void> {
+    const { VisitModalComponent } = await import('@/views/dashboard/patients/visit-modal/visit-modal.component');
+    await this.open(VisitModalComponent, visit, visit.id ? ViewModeEnum.EDIT : ViewModeEnum.CREATE, '768px');
   }
 
   private async open(
     component: ComponentType<unknown>,
-    model: Appointment | Patient,
+    model: Appointment | Patient | Visit,
     viewMode: ViewModeEnum,
     maxWidth: string
   ): Promise<void> {

@@ -119,7 +119,8 @@
     "TOMORROW": "Tomorrow",
     "PREVIOUS_DAY": "Previous day",
     "NEXT_DAY": "Next day",
-    "CHOOSE_DAY": "Choose a day"
+    "CHOOSE_DAY": "Choose a day",
+    "LOAD_MORE": "Show more"
   },
   "SIDE_MENU": {
     "DASHBOARD": "Dashboard",
@@ -335,7 +336,22 @@
     "VISITS_COUNT": "Visit count",
     "REGISTERED_SINCE": "Registration date",
     "AUTO_CREATED_HINT": "Patient records are created automatically on the first booking.",
-    "EDIT_PATIENT": "Edit patient"
+    "EDIT_PATIENT": "Edit patient",
+    "GROUP": "Filter patients",
+    "NO_MATCH": "No matching patient",
+    "NO_MATCH_HINT": "Try another name or number, or change the filter.",
+    "GENDER_UNKNOWN": "Not set",
+    "CHRONIC_HINT": "Type a disease and press Enter.",
+    "ADDED": "Patient added",
+    "OPEN_FILE": "Patient file",
+    "FILE": "Patient file",
+    "NOT_FOUND": "This patient doesn't exist",
+    "ALL_PATIENTS": "All patients",
+    "DETAILS": "Patient details",
+    "HISTORY": "Bookings and visits",
+    "BOOKINGS": "Bookings",
+    "NO_BOOKINGS": "This patient has no bookings",
+    "NO_CHRONIC": "None"
   },
   "BRANCHES": {
     "TITLE": "Branches",
@@ -1044,7 +1060,8 @@
     "INVALID_HOURS": "The end of a day must come after its start"
   },
   "PATIENT": {
-    "MOBILE_EXISTS": "A patient with this mobile number already exists"
+    "MOBILE_EXISTS": "A patient with this mobile number already exists",
+    "DISEASES_TOO_LONG": "Up to 20 diseases of 100 characters each."
   },
   "FILE": {
     "REQUIRED": "Choose a file",
@@ -1073,5 +1090,23 @@
     "NO_PATIENT": "No patient with this name or number",
     "SEARCH_FAILED": "Search isn't working right now. Try again",
     "BREADCRUMB": "Breadcrumb"
+  },
+  "VISIT": {
+    "EMPTY": "Write the visit notes or a prescription.",
+    "NOT_STARTED": "The examination hasn't started yet.",
+    "TEXT_TOO_LONG": "The text is too long. Use up to 5000 characters."
+  },
+  "VISITS": {
+    "EDITOR_TITLE": "Visit notes and prescription",
+    "EDITOR_SUBTITLE": "Only the doctor can see what is written here.",
+    "NOTES": "Visit notes",
+    "NOTES_PLACEHOLDER": "Complaint, diagnosis and plan",
+    "PRESCRIPTION": "Prescription",
+    "PRESCRIPTION_HINT": "One medicine on each line. Leave it empty for no prescription.",
+    "WRITE": "Write visit",
+    "EDIT": "Edit visit",
+    "PRINT": "Print prescription",
+    "BOOKING_NOTE": "Booking note:",
+    "PRESCRIPTION_NOT_FOUND": "This prescription doesn't exist"
   }
 }

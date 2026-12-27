@@ -1,75 +1,71 @@
-<div class="workspace-page">
-  <app-breed-crumb title="SIDE_MENU.PATIENTS" [breadcrumbs]="breadcrumbs" homeTitle="SIDE_MENU.DASHBOARD"></app-breed-crumb>
-  <div class="workspace-panel">
-    <div class="workspace-filters">
-      <h2 class="text-lg font-semibold text-surface-900">{{ 'COMMON.SEARCH_FILTERS' | translate }}</h2>
-      <form class="pt-4" (ngSubmit)="search()">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div>
-            <label class="label">{{ 'PATIENTS.NAME' | translate }}</label>
-            <input [(ngModel)]="filterModel.name" name="name" pInputText fluid="true" />
-          </div>
-          <div>
-            <label class="label">{{ 'PATIENTS.MOBILE' | translate }}</label>
-            <input [(ngModel)]="filterModel.mobile" name="mobile" pInputText fluid="true" />
-          </div>
-          <div>
-            <label class="label">{{ 'PATIENTS.PATIENT_CODE' | translate }}</label>
-            <input [(ngModel)]="filterModel.patientCode" name="patientCode" pInputText fluid="true" />
-          </div>
-        </div>
-        <div class="actions flex flex-wrap items-center gap-3 pt-4">
-          <button type="submit" class="btn black-btn">{{ 'COMMON.SEARCH' | translate }}</button>
-          <button type="button" (click)="resetSearch()" class="btn gray-btn">{{ 'COMMON.RESET_SEARCH' | translate }}</button>
-        </div>
-      </form>
-    </div>
-    <div class="min-w-0">
-      <div class="workspace-list-header">
-        <h2 class="text-lg font-semibold text-surface-900">{{ 'PATIENTS.PATIENTS_LIST' | translate }}</h2>
-        <button type="button" (click)="addOrEditModel()" class="btn primary-btn flex items-center">
-          <i class="pi pi-plus" aria-hidden="true"></i>
-          <span>{{ 'PATIENTS.NEW_PATIENT' | translate }}</span>
-        </button>
-      </div>
-      @if (list.length > 0) {
-        <div class="workspace-table" tabindex="0" role="region">
-          <p-table [value]="list" size="small" [stripedRows]="true">
-            <ng-template #header>
-              <tr>
-                <th>{{ 'PATIENTS.NAME' | translate }}</th>
-                <th>{{ 'PATIENTS.MOBILE' | translate }}</th>
-                <th>{{ 'PATIENTS.CHRONIC_DISEASES' | translate }}</th>
-                <th>{{ 'PATIENTS.VISITS_COUNT' | translate }}</th>
-                <th>{{ 'PATIENTS.REGISTERED_SINCE' | translate }}</th>
-                <th class="actions-col">{{ 'COMMON.ACTION' | translate }}</th>
-              </tr>
-            </ng-template>
-            <ng-template #body let-patient>
-              <tr>
-                <td>{{ patient.name }}</td>
-                <td dir="ltr">{{ patient.mobile }}</td>
-                <td>{{ patient.chronicDiseases?.join(', ') || '-' }}</td>
-                <td>{{ patient.visitsCount || 0 }}</td>
-                <td>{{ patient.creationDate | date: 'mediumDate' : undefined : langService.getLocale() }}</td>
-                <td class="actions-col">
-                  <button type="button" (click)="addOrEditModel(patient)" class="table-action-gray-btn">
-                    <i class="pi pi-pencil" aria-hidden="true"></i>
-                  </button>
-                </td>
-              </tr>
-            </ng-template>
-          </p-table>
-        </div>
-        <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows" [locale]="langService.getLocale()"
-                     [totalRecords]="paginationInfo.totalItems" [rowsPerPageOptions]="[10, 20, 50]" />
-      } @else {
-        <div class="workspace-state" role="status">
-          <i class="pi pi-users empty-icon" aria-hidden="true"></i>
-          <p>{{ 'PATIENTS.NO_PATIENTS' | translate }}</p>
-          <p class="text-sm text-surface-400">{{ 'PATIENTS.AUTO_CREATED_HINT' | translate }}</p>
-        </div>
-      }
-    </div>
+<header class="mb-5 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl">{{ 'PATIENTS.TITLE' | translate }}</h1>
+    <p class="mt-1 min-h-6 text-muted">
+      @if (total() !== null) { {{ total() | localeNumber }} {{ 'PATIENTS.SUBTITLE' | translate }} }
+    </p>
   </div>
-</div>
+  <button type="button" class="btn primary-btn" (click)="dialogs.newPatient()">
+    <i class="pi pi-user-plus" aria-hidden="true"></i>{{ 'PATIENTS.NEW_PATIENT' | translate }}
+  </button>
+</header>
+
+<section class="workspace-panel" [attr.aria-label]="'PATIENTS.PATIENTS_LIST' | translate" [attr.aria-busy]="loading">
+  <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <app-search-box class="w-full lg:w-96" label="PATIENTS.SEARCH_PLACEHOLDER" [(value)]="text" (valueChange)="applyFilters()" />
+    <app-segmented label="PATIENTS.GROUP" [options]="groups" [(value)]="group" (selected)="applyFilters()" />
+  </div>
+
+  @if (listLoadFailed) {
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn secondary-btn" (click)="reloadList()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  } @else {
+    <table class="data-table" [class.opacity-60]="loading">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'PATIENTS.PATIENT_COL' | translate }}</th>
+          <th scope="col">{{ 'PATIENTS.MOBILE_COL' | translate }}</th>
+          <th scope="col">{{ 'PATIENTS.CHRONIC_COL' | translate }}</th>
+          <th scope="col">{{ 'PATIENTS.VISITS_COL' | translate }}</th>
+          <th scope="col">{{ 'PATIENTS.LAST_BOOKING_COL' | translate }}</th>
+          <th scope="col">{{ 'PATIENTS.REGISTERED_COL' | translate }}</th>
+          <th scope="col"><span class="sr-only">{{ 'COMMON.ACTION' | translate }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (patient of list; track patient.id) {
+          <tr>
+            <td class="patient">
+              <a class="font-semibold text-heading hover:text-primary hover:underline" [routerLink]="['/dashboard/patients', patient.id]"><bdi>{{ patient.name }}</bdi></a>
+              <span class="secondary"><span class="ltr-text">{{ patient.patientCode }}</span></span>
+            </td>
+            <td class="mobile"><span class="ltr-text">{{ patient.mobile }}</span></td>
+            <td class="chronic">
+              @for (disease of patient.chronicDiseases; track disease) {
+                <span class="status-badge warning"><bdi>{{ disease }}</bdi></span>
+              } @empty {
+                <span class="text-muted" aria-hidden="true">—</span>
+              }
+            </td>
+            <td class="visits"><span class="cell-label">{{ 'PATIENTS.VISITS_COL' | translate }}</span> {{ patient.visitsCount ?? 0 | localeNumber }}</td>
+            <td class="last"><span class="cell-label">{{ 'PATIENTS.LAST_BOOKING_COL' | translate }}</span> {{ patient.lastBookingDate ? (patient.lastBookingDate | localeDate) : '—' }}</td>
+            <td class="since">{{ patient.creationDate | localeDate }}</td>
+            <td class="actions">
+              <button type="button" class="table-action-gray-btn" (click)="openDialog(patient)" [attr.aria-label]="('COMMON.EDIT' | translate) + ': ' + patient.name" [title]="'COMMON.EDIT' | translate">
+                <i class="pi pi-pencil" aria-hidden="true"></i>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!list.length) {
+      <app-empty-state icon="pi-users" [title]="isFiltered ? 'PATIENTS.NO_MATCH' : 'PATIENTS.NO_PATIENTS'" [hint]="isFiltered ? 'PATIENTS.NO_MATCH_HINT' : 'PATIENTS.NO_PATIENTS_HINT'" />
+    }
+    @if (paginationInfo.totalItems > 10) {
+      <p-paginator class="block border-t border-line" [first]="first" [rows]="rows" [totalRecords]="paginationInfo.totalItems"
+                   [rowsPerPageOptions]="[10, 20, 50]" [locale]="langService.getLocale()" (onPageChange)="onPageChange($event)" />
+    }
+  }
+</section>

@@ -1,0 +1,43 @@
+<div class="toolbar">
+  <button type="button" class="btn ghost-btn" (click)="location.back()">
+    <i class="pi pi-arrow-left flip-rtl" aria-hidden="true"></i>{{ 'COMMON.BACK' | translate }}
+  </button>
+  @if (visit()) {
+    <button type="button" class="btn primary-btn" (click)="print()">
+      <i class="pi pi-print" aria-hidden="true"></i>{{ 'VISITS.PRINT' | translate }}
+    </button>
+  }
+</div>
+
+@if (failed()) {
+  <app-empty-state error title="VISITS.PRESCRIPTION_NOT_FOUND" />
+}
+@if (visit(); as visit) {
+  @let isPlatform = visit.prescription!.brandingType === branding.Platform;
+  <main class="sheet">
+    <header [class.platform]="isPlatform">
+      <div>
+        <h1><bdi>{{ visit.doctorName }}</bdi></h1>
+        <p>{{ language.getCurrentLanguage() === 'ar' ? (user()?.specialtyNameAr ?? user()?.specialtyName) : user()?.specialtyName }}</p>
+        @if (!isPlatform) {
+          @for (qualification of qualifications(); track $index) {
+            <p class="small"><bdi>{{ qualification }}</bdi></p>
+          }
+        }
+      </div>
+      @if (isPlatform) { <app-brand-logo /> }
+    </header>
+
+    <dl>
+      <div><dt>{{ 'PATIENTS.PATIENT_COL' | translate }}</dt><dd><bdi>{{ visit.patientName }}</bdi></dd></div>
+      <div><dt>{{ 'COMMON.DATE' | translate }}</dt><dd>{{ visit.visitDate | localeDate }}</dd></div>
+    </dl>
+
+    <h2><span aria-hidden="true">℞</span><span class="sr-only">{{ 'VISITS.PRESCRIPTION' | translate }}</span></h2>
+    <p class="content" dir="auto">{{ visit.prescription!.content }}</p>
+
+    <footer>
+      <bdi>{{ visit.branchName }}</bdi>@if (visit.branchAddress) { · <bdi>{{ visit.branchAddress }}</bdi> }
+    </footer>
+  </main>
+}

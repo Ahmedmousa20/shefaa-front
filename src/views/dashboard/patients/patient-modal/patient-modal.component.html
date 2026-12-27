@@ -1,29 +1,26 @@
-<div class="modal-container" [attr.dir]="direction">
-  <div class="p-4 sm:p-6">
-    <button type="button" class="dialog-close" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
-      <i class="pi pi-times" aria-hidden="true"></i>
+<app-dialog-layout [title]="isCreateMode ? 'PATIENTS.NEW_PATIENT' : 'PATIENTS.EDIT_PATIENT'" (closed)="close()">
+  <form id="patient-form" class="grid gap-5" [formGroup]="form" (ngSubmit)="save$.next()" novalidate>
+    <app-form-field label="PATIENTS.NAME" for="patient-name" [control]="form.get('name')">
+      <input pInputText id="patient-name" formControlName="name" autocomplete="off" [placeholder]="'BOOKING.PATIENT_NAME_PLACEHOLDER' | translate" />
+    </app-form-field>
+    <app-form-field label="BOOKING.MOBILE" for="patient-mobile" hint="BOOKING.MOBILE_HINT" [control]="form.get('mobile')">
+      <input pInputText id="patient-mobile" class="text-end" formControlName="mobile" type="tel" dir="ltr" autocomplete="off" [placeholder]="'BOOKING.MOBILE_PLACEHOLDER' | translate" />
+    </app-form-field>
+    <app-form-field label="PATIENTS.GENDER">
+      <app-segmented fill label="PATIENTS.GENDER" formControlName="gender" [options]="genders" />
+    </app-form-field>
+    <app-form-field optional label="PATIENTS.CHRONIC_DISEASES" for="patient-diseases" hint="PATIENTS.CHRONIC_HINT">
+      <p-autocomplete inputId="patient-diseases" formControlName="chronicDiseases" multiple [typeahead]="false" (onBlur)="addTyped($event.target)" />
+      @if (form.get('chronicDiseases')!.invalid) {
+        <p class="field-error" role="alert">{{ 'PATIENT.DISEASES_TOO_LONG' | translate }}</p>
+      }
+    </app-form-field>
+  </form>
+
+  <ng-container dialogActions>
+    <button type="button" class="btn btn-lg ghost-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" form="patient-form" class="btn btn-lg primary-btn" [disabled]="saving()">
+      <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>{{ 'COMMON.SAVE' | translate }}
     </button>
-    <h2 class="text-lg font-semibold text-surface-900 mb-4">
-      {{ (isCreateMode ? 'PATIENTS.NEW_PATIENT' : 'PATIENTS.EDIT_PATIENT') | translate }}
-    </h2>
-    <form [formGroup]="form" (ngSubmit)="save$.next()">
-      <div class="mb-4">
-        <label class="label">{{ 'PATIENTS.NAME' | translate }} *</label>
-        <input pInputText fluid="true" formControlName="name" placeholder="{{ 'PATIENTS.NAME' | translate }}" />
-      </div>
-      <div class="mb-4">
-        <label class="label">{{ 'PATIENTS.MOBILE' | translate }} *</label>
-        <input pInputText fluid="true" formControlName="mobile" placeholder="01xxxxxxxxx" dir="ltr" />
-      </div>
-      <div class="mb-4">
-        <label class="label" for="patient-gender">{{ 'PATIENTS.GENDER' | translate }}</label>
-        <p-select inputId="patient-gender" formControlName="gender" [options]="genders" optionValue="value" optionLabel="label"
-                  [showClear]="true" appendTo="body" class="w-full"></p-select>
-      </div>
-      <div class="flex flex-wrap gap-3 justify-end mt-6 pt-4 border-t border-surface-200">
-        <button type="button" class="btn gray-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
-        <button type="submit" class="btn primary-btn">{{ 'COMMON.SAVE' | translate }}</button>
-      </div>
-    </form>
-  </div>
-</div>
+  </ng-container>
+</app-dialog-layout>

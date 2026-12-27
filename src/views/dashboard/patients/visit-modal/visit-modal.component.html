@@ -1,0 +1,23 @@
+<app-dialog-layout title="VISITS.EDITOR_TITLE" subtitle="VISITS.EDITOR_SUBTITLE" (closed)="close()">
+  <form id="visit-form" class="grid gap-5" [formGroup]="form" (ngSubmit)="save$.next()" novalidate>
+    <app-form-field label="VISITS.NOTES" for="visit-notes" [control]="form.get('notes')">
+      <textarea pTextarea id="visit-notes" formControlName="notes" rows="5" [placeholder]="'VISITS.NOTES_PLACEHOLDER' | translate"></textarea>
+    </app-form-field>
+    <app-form-field label="VISITS.PRESCRIPTION" for="visit-prescription" hint="VISITS.PRESCRIPTION_HINT" [control]="form.get('prescription')">
+      <textarea pTextarea id="visit-prescription" formControlName="prescription" rows="6" dir="auto"></textarea>
+    </app-form-field>
+    <app-form-field label="SETTINGS.PRESCRIPTION_BRANDING">
+      <app-segmented label="SETTINGS.PRESCRIPTION_BRANDING" formControlName="brandingType" [options]="brandings" />
+    </app-form-field>
+    @if (isEmpty()) {
+      <p class="field-error" role="alert">{{ 'VISIT.EMPTY' | translate }}</p>
+    }
+  </form>
+
+  <ng-container dialogActions>
+    <button type="button" class="btn btn-lg ghost-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" form="visit-form" class="btn btn-lg primary-btn" [disabled]="saving()">
+      <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>{{ 'COMMON.SAVE' | translate }}
+    </button>
+  </ng-container>
+</app-dialog-layout>

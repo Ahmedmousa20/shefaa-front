@@ -6,6 +6,7 @@ export type AppointmentScope = 'day' | 'upcoming' | 'previous';
 export class AppointmentFilter {
   // Part of the patient's name or mobile number
   search?: string;
+  patientId?: number;
   statuses?: AppointmentStatus[];
   // "yyyy-MM-dd", both included
   fromDate?: string;
