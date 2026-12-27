@@ -46,8 +46,8 @@ export class SubscriptionReviewModalComponent implements OnDestroy {
 
   form: FormGroup = inject(FormBuilder).group({
     // The trial isn't a plan to pay for, so the admin has to choose one
-    plan: [this.subscription.plan || null, Validators.required],
-    billingCycle: [this.subscription.billingCycle, Validators.required],
+    plan: [this.subscription.requestedPlan || this.subscription.plan || null, Validators.required],
+    billingCycle: [this.subscription.requestedBillingCycle ?? this.subscription.billingCycle, Validators.required],
   });
 
   constructor() {

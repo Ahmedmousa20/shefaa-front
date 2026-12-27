@@ -6,7 +6,6 @@ import { unsavedChangesGuard } from '@/guards/unsaved-changes-guard';
 import { doctorGuard } from '@/guards/doctor-guard';
 import { appointmentResolver } from '@/resolvers/clinic/appointment.resolver';
 import { patientResolver } from '@/resolvers/clinic/patient.resolver';
-import { subscriptionResolver } from '@/resolvers/clinic/subscription.resolver';
 import {
   adminCityResolver,
   adminDoctorResolver,
@@ -202,7 +201,6 @@ export const routes: Routes = [
         path: 'upgrade',
         canActivate: [doctorGuard],
         data: { title: 'NAV.UPGRADE' },
-        resolve: { subscription: subscriptionResolver },
         loadComponent: () =>
           import('../views/dashboard/upgrade/upgrade.component').then(
             (m) => m.UpgradeComponent

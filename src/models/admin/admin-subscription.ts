@@ -12,6 +12,10 @@ export class AdminSubscription extends BaseCrudModel<AdminSubscription, any> {
   declare billingCycle: number;
   declare status: SubscriptionStatus;
   declare hasReceipt: boolean;
+  // What the receipt pays for, until the review
+  declare requestedPlan?: SubscriptionPlan;
+  declare requestedBillingCycle?: number;
+  declare paymentMethod?: string;
   declare activatedAt?: string;
   declare expiresAt?: string;
 }

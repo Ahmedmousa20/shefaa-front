@@ -15,6 +15,8 @@ export class Subscription extends BaseCrudModel<Subscription, any, number> {
   requestedBillingCycle?: number;
   // "instapay", "vodafone_cash"
   paymentMethod?: string;
+  // The last receipt was turned down, and no other one was sent since
+  receiptRejectedAt?: string;
   activatedAt?: string;
   expiresAt?: string;
   creationDate!: string;
