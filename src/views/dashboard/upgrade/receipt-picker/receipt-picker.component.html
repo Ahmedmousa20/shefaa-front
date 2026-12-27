@@ -1,0 +1,13 @@
+<label class="drop" for="receipt" [class.over]="isOver()" (dragover)="dragOver($event)" (dragleave)="isOver.set(false)" (drop)="drop($event)">
+  @if (imageUrl()) {
+    <img [src]="imageUrl()" [alt]="'SUBSCRIPTION.RECEIPT' | translate" />
+    <bdi class="max-w-full truncate text-[0.8125rem] text-muted">{{ file()!.name }}</bdi>
+    <strong class="text-primary">{{ 'AUTH.CHANGE_PHOTO' | translate }}</strong>
+  } @else {
+    <i class="pi pi-upload text-2xl text-muted" aria-hidden="true"></i>
+    <strong class="text-heading">{{ 'SUBSCRIPTION.UPLOAD_RECEIPT' | translate }}</strong>
+    <span class="text-[0.8125rem] text-muted" dir="ltr">{{ 'SUBSCRIPTION.RECEIPT_HINT' | translate }}</span>
+  }
+  <input #field id="receipt" type="file" class="sr-only" accept="image/jpeg,image/png" aria-describedby="receipt-error" [attr.aria-invalid]="!!errorKey()" (change)="choose(field)" />
+</label>
+<p id="receipt-error" class="field-error empty:hidden" role="alert">{{ errorKey() ? (errorKey() | translate) : '' }}</p>

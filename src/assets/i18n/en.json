@@ -505,7 +505,7 @@
     "LIST_TOO_LONG": "A list has up to 30 entries of 200 characters."
   },
   "SUBSCRIPTION": {
-    "TITLE": "Upgrade Plan",
+    "TITLE": "Subscription",
     "SUBSCRIBE_NOW": "Subscribe Now",
     "PER_MONTH": "per month",
     "BRANCHES": "Branches",
@@ -524,13 +524,29 @@
     "VODAFONE_CASH": "Vodafone Cash",
     "ACCOUNT_NAME": "Account name:",
     "UPLOAD_RECEIPT": "Upload Transfer Receipt",
-    "RECEIPT_HINT": "JPG / PNG · 5 MB",
+    "RECEIPT_HINT": "JPG / PNG, 5 MB",
     "SEND_FOR_REVIEW": "Send for Review",
     "NEED_HELP_WA": "Need help?",
     "NAME_0": "Free trial",
     "NAME_1": "Starter",
     "NAME_2": "Pro",
-    "NAME_3": "Clinic"
+    "NAME_3": "Clinic",
+    "PER_YEAR": "per year",
+    "PRICE_SOON": "The price is not set yet",
+    "UNLIMITED": "No limit",
+    "YOUR_PLAN": "Your plan",
+    "CYCLE": "Billing cycle",
+    "PAYMENT_METHOD": "Transfer method",
+    "RECEIPT": "Transfer receipt",
+    "RECEIPT_TYPE": "The picture must be JPG or PNG",
+    "RECEIPT_SIZE": "The picture is larger than 5 MB",
+    "RECEIPT_REQUIRED": "Upload the transfer receipt first",
+    "RECEIPT_SENT": "We have your receipt. We'll review it and activate your plan",
+    "UNDER_REVIEW": "Your transfer is under review",
+    "UNDER_REVIEW_HINT": "We have your transfer for {{plan}} ({{cycle}}). Your current plan stays until our team reviews it and activates the new one.",
+    "NO_ACCOUNTS": "The transfer accounts are not set up yet, so you can't subscribe right now.",
+    "TOO_SMALL": "You have more branches or assistants than this plan allows. Your data stays, but you can't add more.",
+    "REJECTED": "Your last transfer was not accepted. Check the amount and the picture, then send it again."
   },
   "TEAM": {
     "TITLE": "Team",
@@ -1189,12 +1205,16 @@
     "RECEIPT_FAILED": "The receipt could not be loaded.",
     "ACTIVATE_PLAN": "Activate subscription",
     "REJECT_RECEIPT": "Reject receipt",
-    "ACTIVATE_HINT": "The subscription starts today. Renewing the same plan before it ends adds to the time left."
+    "ACTIVATE_HINT": "The subscription starts today. Renewing the same plan before it ends adds to the time left.",
+    "REQUESTED": "Requested:"
   },
   "PLAN": {
     "LIMIT_REACHED": "You've reached your plan's limit. Change your plan to add more",
     "EXPIRED": "Your subscription has ended. Choose a plan to keep adding",
-    "INVALID_CHOICE": "Choose a plan and a billing period"
+    "INVALID_CHOICE": "Choose a plan and a billing period",
+    "NO_ANNUAL_PRICE": "The yearly price is not set yet. Choose monthly.",
+    "METHOD_NOT_AVAILABLE": "This transfer method is not available now",
+    "ALREADY_PENDING": "You already have a transfer under review"
   },
   "BRANCH": {
     "NAME_REQUIRED": "Enter the branch name",

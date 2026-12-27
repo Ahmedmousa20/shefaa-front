@@ -1,19 +1,71 @@
 <div class="workspace-page">
-  <div>
-    <h1 class="text-2xl font-bold text-surface-900 text-start mb-6">{{ 'SUBSCRIPTION.TITLE' | translate }}</h1>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-      @for (plan of plans; track plan.name) {
-        <div class="plan-card">
-          <h3 class="text-lg font-bold">{{ plan.name | translate }}</h3>
-          <p class="text-2xl font-bold text-primary my-2">{{ plan.price }} {{ 'COMMON.EGP' | translate }}</p>
-          <p class="text-sm text-surface-500">{{ 'SUBSCRIPTION.PER_MONTH' | translate }}</p>
-          <ul class="mt-4 space-y-2 text-sm">
-            <li>{{ 'SUBSCRIPTION.BRANCHES' | translate }}: {{ plan.branches }}</li>
-            <li>{{ 'SUBSCRIPTION.ASSISTANTS' | translate }}: {{ plan.assistants }}</li>
-            <li>{{ 'SUBSCRIPTION.WHATSAPP_MONTHLY' | translate }}: {{ plan.whatsapp }}</li>
-          </ul>
-        </div>
-      }
+  <app-page-header title="SUBSCRIPTION.TITLE" subtitle="SUBSCRIPTION.SUBTITLE" />
+
+  @if (failed()) {
+    <div class="card">
+      <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+        <button type="button" class="btn secondary-btn" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+      </app-empty-state>
     </div>
-  </div>
+  } @else if (!loaded()) {
+    <div class="card"><app-list-skeleton [rows]="5" /></div>
+  } @else {
+    <div class="layout">
+      <app-plan-picker [plans]="plans()" [paidPlan]="paidPlan()" [(planId)]="planId" [(cycle)]="cycle" />
+
+      <section class="card !p-0" aria-labelledby="transfer">
+        <header>
+          <span class="icon"><i class="pi pi-wallet" aria-hidden="true"></i></span>
+          <div>
+            <h2 id="transfer" class="text-base">{{ (isPending() ? 'SUBSCRIPTION.UNDER_REVIEW' : 'SUBSCRIPTION.TRANSFER_AND_UPLOAD') | translate }}</h2>
+            @if (!isPending() && price() !== null) {
+              <p class="text-[0.8125rem] text-muted">{{ plan()?.name }} – {{ price() | localeNumber }} {{ 'COMMON.EGP' | translate }}</p>
+            }
+          </div>
+        </header>
+        <div class="grid grid-cols-1 gap-4 p-5">
+          @if (current()?.receiptRejectedAt) {
+            <p class="notice warning"><i class="pi pi-exclamation-triangle mt-1" aria-hidden="true"></i>{{ 'SUBSCRIPTION.REJECTED' | translate }}</p>
+          }
+          @if (isPending()) {
+            <p class="notice warning" role="status">
+              <i class="pi pi-clock mt-1" aria-hidden="true"></i>
+              {{ 'SUBSCRIPTION.UNDER_REVIEW_HINT' | translate: { plan: 'SUBSCRIPTION.NAME_' + current()!.requestedPlan | translate, cycle: (current()!.requestedBillingCycle === cycles.Annual ? 'COMMON.ANNUAL' : 'COMMON.MONTHLY') | translate } }}
+            </p>
+          } @else if (price() === null) {
+            <p class="notice warning"><i class="pi pi-info-circle mt-1" aria-hidden="true"></i>{{ 'PLAN.NO_ANNUAL_PRICE' | translate }}</p>
+          } @else if (!account()) {
+            <p class="notice warning"><i class="pi pi-info-circle mt-1" aria-hidden="true"></i>{{ 'SUBSCRIPTION.NO_ACCOUNTS' | translate }}</p>
+          } @else {
+            <app-segmented class="justify-self-start" label="SUBSCRIPTION.PAYMENT_METHOD" [options]="methods()" [(value)]="method" />
+            <div class="account">
+              <div class="min-w-0">
+                <p class="text-xl font-semibold text-heading" dir="ltr">{{ account()!.account }}</p>
+                @if (account()!.name) {
+                  <p class="text-muted">{{ 'SUBSCRIPTION.ACCOUNT_NAME' | translate }} <bdi class="font-semibold text-heading">{{ account()!.name }}</bdi></p>
+                }
+              </div>
+              <app-copy-button [text]="account()!.account" />
+            </div>
+            @if (tooSmall()) {
+              <p class="notice warning"><i class="pi pi-exclamation-triangle mt-1" aria-hidden="true"></i>{{ 'SUBSCRIPTION.TOO_SMALL' | translate }}</p>
+            }
+            <app-receipt-picker [(file)]="receipt" [missing]="receiptMissing()" />
+            <button type="button" class="btn btn-lg primary-btn w-full" [disabled]="sending()" (click)="send()">
+              @if (sending()) {
+                <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+              }
+              {{ 'SUBSCRIPTION.SEND_FOR_REVIEW' | translate }}
+            </button>
+          }
+          @if (supportUrl) {
+            <p class="text-muted">
+              {{ 'SUBSCRIPTION.NEED_HELP_WA' | translate }}
+              <a class="font-semibold text-primary underline" [href]="supportUrl" target="_blank" rel="noopener">{{ 'COMMON.WHATSAPP_US' | translate }}</a>
+            </p>
+          }
+        </div>
+      </section>
+    </div>
+  }
 </div>

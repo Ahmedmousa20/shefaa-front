@@ -1,0 +1,32 @@
+<section class="card !p-0" aria-labelledby="choose-plan">
+  <header>
+    <span class="icon"><i class="pi pi-sparkles" aria-hidden="true"></i></span>
+    <h2 id="choose-plan" class="text-base">{{ 'SUBSCRIPTION.CHOOSE_PLAN' | translate }}</h2>
+    <app-segmented class="ms-auto" label="SUBSCRIPTION.CYCLE" [options]="cycles" [(value)]="cycle" />
+  </header>
+  <div class="plans" role="radiogroup" aria-labelledby="choose-plan">
+    @for (plan of plans(); track plan.id) {
+      <label class="plan">
+        <input type="radio" name="plan" class="sr-only" [checked]="plan.id === planId()" (change)="planId.set(plan.id)" />
+        <span class="flex min-h-7 items-center justify-between gap-2">
+          <strong class="text-lg text-heading">{{ plan.name }}</strong>
+          @if (plan.id === paidPlan()) {
+            <span class="status-badge brand">{{ 'SUBSCRIPTION.YOUR_PLAN' | translate }}</span>
+          }
+          <i class="mark pi pi-check-circle" aria-hidden="true"></i>
+        </span>
+        @if (price(plan); as amount) {
+          <span class="block text-2xl font-bold text-heading">{{ amount | localeNumber }} {{ 'COMMON.EGP' | translate }}</span>
+          <span class="block text-[0.8125rem] text-muted">{{ (isAnnual() ? 'SUBSCRIPTION.PER_YEAR' : 'COMMON.PER_MONTH') | translate }}</span>
+        } @else {
+          <span class="block text-muted">{{ 'SUBSCRIPTION.PRICE_SOON' | translate }}</span>
+        }
+        <span class="limits">
+          @for (limit of limits(plan); track limit.label) {
+            <span class="block">{{ limit.label | translate }} {{ limit.value == null ? ('SUBSCRIPTION.UNLIMITED' | translate) : (limit.value | localeNumber) }}</span>
+          }
+        </span>
+      </label>
+    }
+  </div>
+</section>
