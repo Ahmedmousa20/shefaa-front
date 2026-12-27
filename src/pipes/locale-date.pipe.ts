@@ -1,10 +1,11 @@
 import { inject, Pipe, PipeTransform } from '@angular/core';
 import { LanguageService } from '@/services/shared/language.service';
 
-type DateStyle = 'weekday' | 'date' | 'time' | 'dateTime' | 'day' | 'dayMonth' | 'month' | 'monthYear';
+type DateStyle = 'weekday' | 'weekdayName' | 'date' | 'time' | 'dateTime' | 'day' | 'dayMonth' | 'month' | 'monthYear';
 
 const STYLES: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   weekday: { weekday: 'long', day: 'numeric', month: 'long' },
+  weekdayName: { weekday: 'long' },
   date: { day: 'numeric', month: 'long', year: 'numeric' },
   time: { hour: 'numeric', minute: '2-digit', hour12: true },
   dateTime: { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true },

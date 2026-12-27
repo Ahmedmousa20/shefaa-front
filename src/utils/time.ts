@@ -11,11 +11,6 @@ export function toTimeSpan(value: string): string {
   return `${String(hours).padStart(2, '0')}:${minutes}:${seconds}`;
 }
 
-// "17:30:00" -> "17:30" (the value of a time input)
-export function toTimeInput(timeSpan: string | undefined): string {
-  return timeSpan?.slice(0, 5) ?? '';
-}
-
 // "05:30 PM", "17:30" or "17:30:00" -> 1050. Null when it isn't a time.
 export function toMinutes(value: string | null | undefined): number | null {
   try {

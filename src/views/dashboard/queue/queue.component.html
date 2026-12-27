@@ -1,53 +1,56 @@
-<div>
-  <div class="flex items-center justify-between mb-6">
-    <div class="flex items-center gap-3">
-      <button type="button" class="btn primary-btn flex items-center" (click)="openWaitingScreen()">
-        <i class="pi pi-desktop" aria-hidden="true"></i>
-        <span>{{ 'QUEUE.WAITING_SCREEN' | translate }}</span>
-      </button>
-      <button type="button" class="btn primary-btn flex items-center">
-        <i class="pi pi-plus" aria-hidden="true"></i>
-        <span>{{ 'QUEUE.ADD_TO_QUEUE' | translate }}</span>
-      </button>
-    </div>
-    <div class="text-start">
-      <h1 class="text-2xl font-bold text-surface-900">{{ 'QUEUE.TITLE' | translate }}</h1>
-      <p class="text-sm text-surface-500">{{ 'QUEUE.AUTO_REFRESH' | translate }}</p>
-    </div>
+<app-page-header title="NAV.QUEUE" subtitle="QUEUE.SUBTITLE">
+  <a class="btn btn-lg secondary-btn" routerLink="/dashboard/queue/waiting-screen">
+    <i class="pi pi-expand" aria-hidden="true"></i>{{ 'QUEUE.WAITING_SCREEN' | translate }}
+  </a>
+  <button type="button" class="icon-btn border-transparent bg-transparent" (click)="refresh()" [disabled]="refreshing()" [attr.aria-label]="'COMMON.REFRESH' | translate" [title]="'COMMON.REFRESH' | translate">
+    <i class="pi pi-refresh" [class.pi-spin]="refreshing()" aria-hidden="true"></i>
+  </button>
+  <button type="button" class="btn btn-lg primary-btn" (click)="dialogs.newBooking()">
+    <i class="pi pi-plus" aria-hidden="true"></i>{{ 'QUEUE.ADD_TO_QUEUE' | translate }}
+  </button>
+</app-page-header>
+
+@if (!queue() && failed()) {
+  <div class="card">
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn primary-btn" (click)="refresh()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
   </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-    <!-- With Doctor + Waiting -->
-    <div class="queue-column">
-      <div class="queue-header">
-        <span class="queue-count">{{ withDoctor.length + waiting.length }}</span>
-        <span>{{ 'QUEUE.WITH_DOCTOR_AND_WAITING' | translate }}</span>
+} @else {
+  @if (failed()) {
+    <p class="notice warning mb-5" role="status"><i class="pi pi-exclamation-triangle mt-1" aria-hidden="true"></i>{{ 'QUEUE.STALE' | translate }}</p>
+  }
+  <dl class="mb-6 grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
+    @for (stat of stats(); track stat.label) {
+      <div class="card tile">
+        <span class="tile-icon" [class]="stat.tone"><i class="pi" [class]="stat.icon" aria-hidden="true"></i></span>
+        <div class="flex min-w-0 flex-col-reverse">
+          <dt class="text-muted">{{ stat.label | translate }}</dt>
+          <dd class="text-2xl leading-8 font-bold text-heading">{{ stat.count | localeNumber }}</dd>
+        </div>
       </div>
-      @if (withDoctor.length === 0 && waiting.length === 0) {
-        <div class="queue-empty">{{ 'COMMON.NO_DATA' | translate }}</div>
-      }
-    </div>
+    }
+  </dl>
 
-    <!-- Expected -->
-    <div class="queue-column">
-      <div class="queue-header">
-        <span class="queue-count">{{ expected.length }}</span>
-        <span>{{ 'QUEUE.EXPECTED' | translate }}</span>
-      </div>
-      @if (expected.length === 0) {
-        <div class="queue-empty">{{ 'COMMON.NO_DATA' | translate }}</div>
-      }
-    </div>
-
-    <!-- Completed -->
-    <div class="queue-column">
-      <div class="queue-header">
-        <span class="queue-count">{{ completed.length }}</span>
-        <span>{{ 'QUEUE.COMPLETED' | translate }}</span>
-      </div>
-      @if (completed.length === 0) {
-        <div class="queue-empty">{{ 'COMMON.NO_DATA' | translate }}</div>
-      }
-    </div>
+  <div class="grid items-start gap-6 xl:grid-cols-3" [attr.aria-busy]="!queue()">
+    @for (column of columns(); track column.title) {
+      <section class="card column" [class.done]="column.isDone" [attr.aria-label]="column.title | translate">
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <h2 class="text-lg">{{ column.title | translate }}</h2>
+          <span class="grid size-7 place-items-center rounded-full bg-sunken text-xs font-bold">{{ column.list.length | localeNumber }}</span>
+        </div>
+        @if (!queue()) {
+          <p-skeleton height="7rem" borderRadius="1rem" />
+        } @else if (column.list.length) {
+          <ul class="grid gap-3">
+            @for (appointment of column.list; track appointment.id) {
+              <li><app-queue-card [appointment]="appointment" (changed)="refresh()" /></li>
+            }
+          </ul>
+        } @else {
+          <app-empty-state icon="pi-users" title="DASHBOARD.NONE" />
+        }
+      </section>
+    }
   </div>
-</div>
+}

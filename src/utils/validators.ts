@@ -9,6 +9,18 @@ export function egyptianMobile(control: AbstractControl): ValidationErrors | nul
   return /^01[0125]\d{8}$/.test(digits) ? null : { [ValidationErrorKeyEnum.EG_MOBILE]: true };
 }
 
+// Egyptian, or another country's with its code: +966512345678. The same rule as the API.
+export function mobileNumber(control: AbstractControl): ValidationErrors | null {
+  if (!control.value || !egyptianMobile(control)) return null;
+  const digits = toLatinDigits(String(control.value)).replace(/[\s()-]/g, '').replace(/^00/, '+');
+  return /^\+(?!20)[1-9]\d{7,14}$/.test(digits) ? null : { [ValidationErrorKeyEnum.MOBILE]: true };
+}
+
+// Spaces alone don't count as an answer
+export function notBlank(control: AbstractControl): ValidationErrors | null {
+  return typeof control.value === 'string' && control.value && !control.value.trim() ? { [ValidationErrorKeyEnum.REQUIRED]: true } : null;
+}
+
 // The same shape the API accepts
 export function pageSlug(control: AbstractControl): ValidationErrors | null {
   if (!control.value) return null;

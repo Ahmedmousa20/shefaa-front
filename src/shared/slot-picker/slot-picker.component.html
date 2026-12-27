@@ -1,0 +1,19 @@
+@if (loading()) {
+  <div class="slots" aria-hidden="true">
+    @for (item of placeholders; track item) {
+      <p-skeleton height="2.5rem" borderRadius="0.75rem" />
+    }
+  </div>
+} @else if (slots().length) {
+  <div class="slots" role="radiogroup" [attr.aria-label]="label() | translate">
+    @for (slot of slots(); track slot) {
+      <label class="slot">
+        <!-- A click on the chosen time clears it where a time is optional -->
+        <input class="sr-only" type="radio" [name]="name" [checked]="slot === value()" (change)="select(slot)" (click)="clear(slot, $event)" (blur)="onTouched()" />
+        {{ slot | localeTime }}
+      </label>
+    }
+  </div>
+} @else {
+  <p class="rounded-md bg-hover px-4 py-5 text-center text-muted" role="status">{{ emptyText() | translate }}</p>
+}

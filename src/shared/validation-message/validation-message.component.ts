@@ -60,6 +60,7 @@ export class ValidationMessagesComponent implements OnInit {
     [ValidationErrorKeyEnum.USER_NAME]: 'COMMON.USER_NAME_VALIDATION',
     [ValidationErrorKeyEnum.INTEGER]: 'COMMON.INTEGER_VALIDATION',
     [ValidationErrorKeyEnum.EG_MOBILE]: 'COMMON.EG_MOBILE_VALIDATION',
+    [ValidationErrorKeyEnum.MOBILE]: 'BOOKING.INVALID_MOBILE',
     [ValidationErrorKeyEnum.PASSWORD_MISMATCH]: 'COMMON.PASSWORD_MISMATCH',
     [ValidationErrorKeyEnum.SLUG_FORMAT]: 'AUTH.INVALID_SLUG',
     [ValidationErrorKeyEnum.SLUG_TAKEN]: 'AUTH.SLUG_TAKEN',

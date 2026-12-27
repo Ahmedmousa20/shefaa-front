@@ -18,23 +18,36 @@ export class ClinicDialogsService {
   private planUsage = inject(PlanUsageService);
   private sharedService = inject(SharedService);
 
-  async newBooking(): Promise<void> {
+  newBooking(): Promise<void> {
+    return this.openBooking(new Appointment(), ViewModeEnum.CREATE);
+  }
+
+  editBooking(appointment: Appointment): Promise<void> {
+    return this.openBooking(Object.assign(new Appointment(), appointment), ViewModeEnum.EDIT);
+  }
+
+  private async openBooking(model: Appointment, viewMode: ViewModeEnum): Promise<void> {
     const { AppointmentModalComponent } = await import(
       '@/views/dashboard/appointments/appointment-modal/appointment-modal.component'
     );
-    await this.create(AppointmentModalComponent, new Appointment(), '768px');
+    await this.open(AppointmentModalComponent, model, viewMode, '768px');
   }
 
   async newPatient(): Promise<void> {
     const { PatientModalComponent } = await import('@/views/dashboard/patients/patient-modal/patient-modal.component');
-    await this.create(PatientModalComponent, new Patient(), '560px');
+    await this.open(PatientModalComponent, new Patient(), ViewModeEnum.CREATE, '560px');
   }
 
-  private async create(component: ComponentType<unknown>, model: Appointment | Patient, maxWidth: string): Promise<void> {
+  private async open(
+    component: ComponentType<unknown>,
+    model: Appointment | Patient,
+    viewMode: ViewModeEnum,
+    maxWidth: string
+  ): Promise<void> {
     const result = await firstValueFrom(
       this.dialog
         .open(component, {
-          data: { model, viewMode: ViewModeEnum.CREATE },
+          data: { model, viewMode },
           width: '100%',
           maxWidth: `min(${maxWidth}, calc(100vw - 24px))`,
           disableClose: true,

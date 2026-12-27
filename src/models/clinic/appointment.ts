@@ -1,8 +1,11 @@
 import { BaseCrudModel } from '@/abstracts/base-crud-model';
-import { Validators } from '@angular/forms';
+import { AbstractControl, Validators } from '@angular/forms';
+import { BookingSource } from '@/enums/booking-source.enum';
+import { PaymentStatus } from '@/enums/payment-status.enum';
 import { InterceptModel } from 'cast-response';
 import { AppointmentInterceptor } from '@/model-interceptors/clinic/appointment.interceptor';
-import { toTimeInput } from '@/utils/time';
+import { clinicToday } from '@/utils/clinic-day';
+import { mobileNumber, notBlank } from '@/utils/validators';
 
 const { send, receive } = new AppointmentInterceptor();
 
@@ -13,8 +16,10 @@ export class Appointment extends BaseCrudModel<Appointment, any, number> {
   fkBranchId!: number;
   fkDoctorId!: number;
   appointmentDate!: string;
-  // "HH:mm:ss"
-  timeSlot!: string;
+  // "HH:mm:ss". Empty only while adding a walk-in without a time.
+  timeSlot!: string | null;
+  // False for a walk-in without a time
+  reservesSlot?: boolean;
   visitType!: number;
   bookingSource!: number;
   paymentMethod!: number;
@@ -32,19 +37,25 @@ export class Appointment extends BaseCrudModel<Appointment, any, number> {
   branchName?: string;
 
   buildForm(): any {
-    // The API does not return the patient's mobile, so it is asked for only on create
-    const required = this.id ? [] : [Validators.required];
     return {
-      patientName: [this.patientName, [...required, Validators.maxLength(200)]],
-      patientMobile: [this.patientMobile, [...required, Validators.maxLength(20)]],
+      patientName: [this.patientName, [Validators.required, notBlank, Validators.minLength(2), Validators.maxLength(200)]],
+      patientMobile: [this.patientMobile, [Validators.required, mobileNumber]],
       fkBranchId: [this.fkBranchId ?? null, [Validators.required]],
-      // "yyyy-MM-dd" and "HH:mm", as the date and time inputs need
-      appointmentDate: [this.appointmentDate?.slice(0, 10) ?? '', [Validators.required]],
-      timeSlot: [toTimeInput(this.timeSlot), [Validators.required]],
+      appointmentDate: [this.appointmentDate?.slice(0, 10) ?? clinicToday(), [Validators.required]],
+      timeSlot: [this.reservesSlot === false ? null : (this.timeSlot ?? null), [timeUnlessWalkIn]],
       visitType: [this.visitType ?? 0],
-      bookingSource: [this.bookingSource ?? 2],
+      bookingSource: [this.bookingSource ?? BookingSource.WalkIn],
       paymentMethod: [this.paymentMethod ?? 0],
-      notes: [this.notes],
+      paymentStatus: [this.paymentStatus ?? PaymentStatus.Unpaid],
+      isUrgent: [this.isUrgent ?? false],
+      notes: [this.notes, [Validators.maxLength(1000)]],
     };
   }
+}
+
+// Only a walk-in who joins today's queue can go without a time
+function timeUnlessWalkIn(control: AbstractControl) {
+  const booking = control.parent?.getRawValue();
+  const isOptional = booking?.bookingSource === BookingSource.WalkIn && booking.appointmentDate === clinicToday();
+  return control.value || isOptional ? null : { required: true };
 }
