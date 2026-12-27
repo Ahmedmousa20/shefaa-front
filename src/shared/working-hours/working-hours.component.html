@@ -1,0 +1,27 @@
+<fieldset>
+  <legend class="label">{{ 'AUTH.WORKING_DAYS' | translate }}</legend>
+  <div class="divide-y divide-line rounded-xl border border-control bg-surface">
+    @for (day of days().controls; track $index) {
+      @let name = names[$index] | translate;
+      <div class="px-3 py-2" [formGroup]="day">
+        <div class="flex min-h-10 flex-wrap items-center gap-2">
+          <label class="flex w-28 cursor-pointer items-center gap-2 text-sm text-heading">
+            <p-checkbox formControlName="isActive" [binary]="true" />
+            {{ name }}
+          </label>
+          @if (day.value.isActive) {
+            <div class="grid min-w-52 flex-1 grid-cols-2 gap-2">
+              <app-time-select formControlName="fromTime" [label]="'AUTH.FROM_DAY' | translate: { day: name }" />
+              <app-time-select formControlName="toTime" [label]="'AUTH.TO_DAY' | translate: { day: name }" />
+            </div>
+          } @else {
+            <span class="text-sm text-muted">{{ 'COMMON.HOLIDAY' | translate }}</span>
+          }
+        </div>
+        @if (day.errors) {
+          <p class="field-error" role="alert">{{ 'BRANCH.INVALID_HOURS' | translate }}</p>
+        }
+      </div>
+    }
+  </div>
+</fieldset>

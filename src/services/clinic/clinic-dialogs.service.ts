@@ -4,6 +4,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
 import { ViewModeEnum } from '@/enums/view-mode-enum';
+import { Assistant } from '@/models/clinic/assistant/assistant';
+import { Branch } from '@/models/clinic/branch';
 import { Appointment } from '@/models/clinic/appointment';
 import { Patient } from '@/models/clinic/patient';
 import { Visit } from '@/models/clinic/visit';
@@ -49,6 +51,16 @@ export class ClinicDialogsService {
     await this.open(PatientModalComponent, model, viewMode, '560px');
   }
 
+  async editBranch(branch = new Branch()): Promise<void> {
+    const { BranchModalComponent } = await import('@/views/dashboard/branches/branch-modal/branch-modal.component');
+    await this.open(BranchModalComponent, branch, branch.id ? ViewModeEnum.EDIT : ViewModeEnum.CREATE, '640px');
+  }
+
+  async editAssistant(assistant = new Assistant()): Promise<void> {
+    const { AssistantModalComponent } = await import('@/views/dashboard/team/assistant-modal/assistant-modal.component');
+    await this.open(AssistantModalComponent, assistant, assistant.id ? ViewModeEnum.EDIT : ViewModeEnum.CREATE, '560px');
+  }
+
   // The notes and the prescription of an appointment, for the doctor only
   async writeVisit(visit: Visit): Promise<void> {
     const { VisitModalComponent } = await import('@/views/dashboard/patients/visit-modal/visit-modal.component');
@@ -57,7 +69,7 @@ export class ClinicDialogsService {
 
   private async open(
     component: ComponentType<unknown>,
-    model: Appointment | Patient | Visit,
+    model: Appointment | Patient | Visit | Branch | Assistant,
     viewMode: ViewModeEnum,
     maxWidth: string
   ): Promise<void> {

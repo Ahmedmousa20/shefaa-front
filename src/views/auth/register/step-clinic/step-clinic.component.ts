@@ -1,7 +1,6 @@
 import { Component, ElementRef, inject, input, OnDestroy, OnInit, output } from '@angular/core';
-import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Checkbox } from 'primeng/checkbox';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { LANGUAGE_ENUM } from '@/enums/language-enum';
@@ -10,17 +9,15 @@ import { GovernorateCities } from '@/models/clinic/lookup/governorate';
 import { CityService } from '@/services/clinic/lookup/city.service';
 import { LanguageService } from '@/services/shared/language.service';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
-import { TimeSelectComponent } from '@/shared/time-select/time-select.component';
+import { WorkingHoursComponent, workingDaysForm } from '@/shared/working-hours/working-hours.component';
 import { focusFirstInvalid } from '@/utils/focus-first-invalid';
-import { workingHours } from '@/utils/validators';
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const PHOTO_MAX_BYTES = 4 * 1024 * 1024;
-const FRIDAY = 6;
 
 @Component({
   selector: 'app-step-clinic',
-  imports: [ReactiveFormsModule, TranslatePipe, Checkbox, InputText, Select, FormFieldComponent, TimeSelectComponent],
+  imports: [ReactiveFormsModule, TranslatePipe, InputText, Select, FormFieldComponent, WorkingHoursComponent],
   templateUrl: './step-clinic.component.html',
   styleUrl: './step-clinic.component.scss',
 })
@@ -41,30 +38,7 @@ export class StepClinicComponent implements OnInit, OnDestroy {
   photoUrl: string | null = null;
   photoError = '';
 
-  readonly days = [
-    { key: 0, name: 'COMMON.SATURDAY' },
-    { key: 1, name: 'COMMON.SUNDAY' },
-    { key: 2, name: 'COMMON.MONDAY' },
-    { key: 3, name: 'COMMON.TUESDAY' },
-    { key: 4, name: 'COMMON.WEDNESDAY' },
-    { key: 5, name: 'COMMON.THURSDAY' },
-    { key: FRIDAY, name: 'COMMON.FRIDAY' },
-  ];
-
-  readonly workingDays = new FormArray(
-    this.days.map(
-      (day) =>
-        new FormGroup(
-          {
-            dayOfWeek: new FormControl(day.key, { nonNullable: true }),
-            isActive: new FormControl(day.key !== FRIDAY, { nonNullable: true }),
-            fromTime: new FormControl('05:00 PM', { nonNullable: true }),
-            toTime: new FormControl('10:00 PM', { nonNullable: true }),
-          },
-          workingHours
-        )
-    )
-  );
+  readonly workingDays = workingDaysForm();
 
   readonly form = new FormGroup({
     clinicName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }),

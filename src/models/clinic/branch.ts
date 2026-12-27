@@ -1,5 +1,7 @@
 import { BaseCrudModel } from '@/abstracts/base-crud-model';
 import { Validators } from '@angular/forms';
+import { workingDaysForm } from '@/shared/working-hours/working-hours.component';
+import { notBlank } from '@/utils/validators';
 import { InterceptModel } from 'cast-response';
 import { BranchInterceptor } from '@/model-interceptors/clinic/branch.interceptor';
 import type { WorkingDay } from '@/models/clinic/working-day';
@@ -24,19 +26,20 @@ export class Branch extends BaseCrudModel<Branch, any, number> {
   workingDays?: WorkingDay[];
   // joined / computed
   cityName?: string;
+  cityNameAr?: string;
   todayBookingsCount?: number;
-  activeDaysCount?: number;
 
   buildForm(): any {
     return {
-      name: [this.name, [Validators.required, Validators.maxLength(200)]],
+      name: [this.name, [Validators.required, notBlank, Validators.maxLength(200)]],
       fkCityId: [this.fkCityId ?? null],
       address: [this.address, [Validators.maxLength(500)]],
       isActive: [this.isActive ?? true],
-      consultationFee: [this.consultationFee ?? 0, [Validators.required, Validators.min(0)]],
-      followupFee: [this.followupFee ?? 0, [Validators.required, Validators.min(0)]],
-      consultationDuration: [this.consultationDuration ?? 20],
-      followupDuration: [this.followupDuration ?? 20],
+      consultationFee: [this.consultationFee ?? null, [Validators.required, Validators.min(0), Validators.max(1_000_000)]],
+      followupFee: [this.followupFee ?? null, [Validators.required, Validators.min(0), Validators.max(1_000_000)]],
+      consultationDuration: [this.consultationDuration ?? 20, [Validators.required, Validators.min(5), Validators.max(240)]],
+      followupDuration: [this.followupDuration ?? 20, [Validators.required, Validators.min(5), Validators.max(240)]],
+      workingDays: workingDaysForm(this.workingDays),
     };
   }
 }

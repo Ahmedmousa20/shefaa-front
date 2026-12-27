@@ -376,7 +376,14 @@
     "CONSULTATION_SHORT": "Consultation",
     "NO_BRANCHES": "No branches yet.",
     "EDIT_BRANCH": "Edit branch",
-    "CITY": "City"
+    "CITY": "City",
+    "STOPPED": "Stopped",
+    "CONSULTATION_MINUTES": "Consultation length (minutes)",
+    "FOLLOWUP_MINUTES": "Follow-up length (minutes)",
+    "ACTIVE": "Branch is open",
+    "ACTIVE_HINT": "A stopped branch doesn't take new bookings.",
+    "DELETE_CONFIRM": "Delete this branch and its hours? This can't be undone.",
+    "DELETED": "Branch deleted"
   },
   "QUEUE": {
     "TITLE": "Waiting Queue",
@@ -502,7 +509,22 @@
     "LOCKED_MESSAGE": "Add your assistant with a separate account to receive bookings and manage the queue. Unlocked with subscription.",
     "ADD_ASSISTANT": "Add Assistant",
     "NAME_REQUIRED": "Enter the assistant's name",
-    "INVALID_EMAIL": "Enter a valid email"
+    "INVALID_EMAIL": "Enter a valid email",
+    "SUBTITLE": "Each assistant has their own account to take bookings and run the queue",
+    "EDIT_ASSISTANT": "Edit assistant",
+    "PERMISSIONS": "An assistant sees only bookings, the queue, patient files and payments.",
+    "NAME": "Assistant's name",
+    "PASSWORD_KEEP": "Leave it empty to keep the current one.",
+    "CAN_SIGN_IN": "Can sign in",
+    "CAN_SIGN_IN_HINT": "Turning this off signs them out everywhere at once.",
+    "USED": "Active assistants:",
+    "SINCE": "Since",
+    "ACTIVE": "Active",
+    "STOPPED": "Stopped",
+    "EMPTY": "No assistants yet",
+    "EMPTY_HINT": "Add an assistant. They sign in from the login page with their email and password.",
+    "DELETE_CONFIRM": "Delete this assistant's account? This can't be undone.",
+    "DELETED": "Assistant deleted"
   },
   "ACCOUNT": {
     "TITLE": "Account",
@@ -1055,9 +1077,11 @@
   },
   "BRANCH": {
     "NAME_REQUIRED": "Enter the branch name",
-    "INVALID_FEE": "A fee can't be below zero",
+    "INVALID_FEE": "A fee is between 0 and 1,000,000",
     "INVALID_DURATION": "A visit takes 5 to 240 minutes",
-    "INVALID_HOURS": "The end of a day must come after its start"
+    "INVALID_HOURS": "The end of a day must come after its start",
+    "LAST_ONE": "The clinic needs at least one branch.",
+    "HAS_BOOKINGS": "This branch has bookings, so it can't be deleted. You can stop it from Edit."
   },
   "PATIENT": {
     "MOBILE_EXISTS": "A patient with this mobile number already exists",

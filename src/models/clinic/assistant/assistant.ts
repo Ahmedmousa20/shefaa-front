@@ -1,5 +1,6 @@
 import { BaseCrudModel } from '@/abstracts/base-crud-model';
 import { Validators } from '@angular/forms';
+import { notBlank } from '@/utils/validators';
 import { InterceptModel } from 'cast-response';
 import { AssistantService } from '@/services/clinic/assistant.service';
 import { AssistantInterceptor } from '@/model-interceptors/clinic/assistant.interceptor';
@@ -20,13 +21,12 @@ export class Assistant extends BaseCrudModel<Assistant, AssistantService> {
   buildForm(isCreateMode: boolean = false) {
     const { name, email, isActive } = this;
     const form: any = {
-      name: [name, [Validators.required, Validators.maxLength(200)]],
-      email: [email, [Validators.required, Validators.email]],
+      name: [name ?? '', [Validators.required, notBlank, Validators.maxLength(200)]],
+      email: [email ?? '', [Validators.required, Validators.email, Validators.maxLength(200)]],
       isActive: [isActive !== undefined ? isActive : true],
+      // When editing, an empty password keeps the current one
+      password: ['', [...(isCreateMode ? [Validators.required] : []), Validators.minLength(8), Validators.maxLength(72)]],
     };
-    if (isCreateMode) {
-      form.password = [null, [Validators.required, Validators.minLength(8)]];
-    }
     return form;
   }
 }
