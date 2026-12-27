@@ -1,0 +1,49 @@
+<form [formGroup]="form" (ngSubmit)="save()" novalidate class="grid grid-cols-1 gap-4">
+  @if (type() === types.Video) {
+    <app-form-field label="PROFILE_PAGE.VIDEO_URL" for="entry-url" hint="PROFILE_PAGE.VIDEO_URL_HINT" [control]="form.controls.url">
+      <input pInputText id="entry-url" type="url" dir="ltr" formControlName="url" placeholder="https://www.youtube.com/watch?v=" />
+    </app-form-field>
+  }
+  @if (type() === types.Photo) {
+    <div>
+      @if (form.controls.url.value; as url) {
+        <img [src]="url" alt="" />
+      }
+      <label class="photo btn secondary-btn" for="entry-photo">
+        <i class="pi" [class]="uploading() ? 'pi-spin pi-spinner' : 'pi-upload'" aria-hidden="true"></i>
+        {{ (form.controls.url.value ? 'AUTH.CHANGE_PHOTO' : 'PROFILE_PAGE.CHOOSE_PHOTO') | translate }}
+        <input #photo id="entry-photo" type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" aria-describedby="entry-photo-error entry-photo-hint" [attr.aria-invalid]="form.controls.url.touched && form.controls.url.invalid" [disabled]="uploading()" (change)="uploadPhoto(photo)" />
+      </label>
+      <p id="entry-photo-error" class="field-error empty:hidden" role="alert">{{ photoError() ? (photoError() | translate) : form.controls.url.touched && form.controls.url.invalid ? ('PROFILE_PAGE.PHOTO_REQUIRED' | translate) : '' }}</p>
+      <p id="entry-photo-hint" class="field-hint">{{ 'PROFILE_PAGE.PHOTO_HINT' | translate }}</p>
+    </div>
+  }
+  @if (type() === types.Achievement) {
+    <app-form-field [label]="fields().text!" for="entry-text" hint="PROFILE_PAGE.ACHIEVEMENT_HINT" [control]="form.controls.text">
+      <input pInputText id="entry-text" formControlName="text" dir="auto" />
+    </app-form-field>
+  }
+  <app-form-field [label]="fields().title" for="entry-title" [optional]="!!fields().isTitleOptional" [control]="form.controls.title">
+    <input pInputText id="entry-title" formControlName="title" dir="auto" />
+  </app-form-field>
+  @if (type() === types.Review || type() === types.Faq) {
+    <app-form-field [label]="fields().text!" for="entry-text" [control]="form.controls.text">
+      <textarea pTextarea id="entry-text" formControlName="text" rows="3" dir="auto"></textarea>
+    </app-form-field>
+  }
+  @if (type() === types.Review) {
+    <div>
+      <label class="flex cursor-pointer items-start gap-2" for="entry-consent">
+        <p-checkbox inputId="entry-consent" binary formControlName="hasConsent" />
+        <span>{{ 'PROFILE_PAGE.REVIEW_CONSENT' | translate }}</span>
+      </label>
+      @if (form.controls.hasConsent.touched && form.controls.hasConsent.invalid) {
+        <p class="field-error" role="alert">{{ 'PROFILE_PAGE.CONSENT_REQUIRED' | translate }}</p>
+      }
+    </div>
+  }
+  <div class="flex gap-2">
+    <button type="submit" class="btn primary-btn" [disabled]="uploading()">{{ (entry() ? 'PROFILE_PAGE.UPDATE_ENTRY' : 'PROFILE_PAGE.ADD_ENTRY') | translate }}</button>
+    <button type="button" class="btn secondary-btn" (click)="cancelled.emit()">{{ 'COMMON.CANCEL' | translate }}</button>
+  </div>
+</form>

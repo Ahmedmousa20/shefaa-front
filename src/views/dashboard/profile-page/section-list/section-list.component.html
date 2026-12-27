@@ -1,0 +1,33 @@
+<app-editor-card key="page-sections" icon="pi-list" title="PROFILE_PAGE.SECTIONS_TITLE" hint="PROFILE_PAGE.SECTIONS_HINT">
+  <ol>
+    @for (section of sections(); track section.sectionKey; let i = $index) {
+      @let key = 'PROFILE_PAGE.SECTION_' + section.sectionKey.toUpperCase();
+      @let name = key | translate;
+      <li [attr.data-section]="section.sectionKey">
+        <div class="grid">
+          <button type="button" class="arrow" [disabled]="$first" [attr.aria-label]="'PROFILE_PAGE.MOVE_UP' | translate: { name }" (click)="move(i, -1)"><i class="pi pi-chevron-up" aria-hidden="true"></i></button>
+          <button type="button" class="arrow" [disabled]="$last" [attr.aria-label]="'PROFILE_PAGE.MOVE_DOWN' | translate: { name }" (click)="move(i, 1)"><i class="pi pi-chevron-down" aria-hidden="true"></i></button>
+        </div>
+        <div class="min-w-0 flex-1" [class.off]="!section.isEnabled">
+          <p class="font-bold text-heading">
+            <span class="me-1 text-muted">{{ i + 1 | localeNumber }}</span>
+            {{ name }}
+            @if (isRequired(section.sectionKey)) {
+              <span class="status-badge brand ms-1"><i class="pi pi-lock" aria-hidden="true"></i>{{ 'PROFILE_PAGE.SECTION_BOOKING_CORE' | translate }}</span>
+            }
+          </p>
+          <p class="text-[0.8125rem] text-muted">{{ key + '_DESC' | translate }}</p>
+        </div>
+        <p-toggleswitch
+          [inputId]="'section-' + section.sectionKey"
+          [ariaLabel]="name"
+          [disabled]="isRequired(section.sectionKey)"
+          [ngModel]="section.isEnabled"
+          (ngModelChange)="toggle(section.sectionKey, $event)"
+        />
+      </li>
+    }
+  </ol>
+  <p class="border-t border-line px-5 py-3 text-[0.8125rem] text-muted">{{ 'PROFILE_PAGE.NAVBAR_FOOTER_NOTE' | translate }}</p>
+  <p class="sr-only" role="status">{{ status() }}</p>
+</app-editor-card>

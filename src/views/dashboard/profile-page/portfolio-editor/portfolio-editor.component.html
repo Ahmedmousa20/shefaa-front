@@ -1,0 +1,42 @@
+<app-editor-card key="page-portfolio" icon="pi-plus" title="PROFILE_PAGE.PORTFOLIO_TITLE" hint="PROFILE_PAGE.PORTFOLIO_HINT">
+  <div class="grid grid-cols-1 gap-4 p-5">
+    <app-segmented class="overflow-x-auto" label="PROFILE_PAGE.PORTFOLIO_TITLE" [options]="tabs" [value]="type()" (selected)="show($event)" />
+
+    @if (entries().length) {
+      <ul>
+        @for (entry of entries(); track $index) {
+          <li>
+            @if (entry.itemType === types.Photo) {
+              <img [src]="entry.url" alt="" />
+            }
+            <div class="min-w-0 flex-1">
+              @if (entry.itemType !== types.Photo || entry.title) {
+                <p class="truncate font-semibold text-heading" dir="auto">{{ name(entry) }}</p>
+              }
+              @if (entry.text) {
+                <p class="truncate text-[0.8125rem] text-muted" dir="auto">{{ entry.text }}</p>
+              }
+            </div>
+            <div class="flex">
+              @if (!$first) {
+                <button type="button" class="tool" [attr.aria-label]="'PROFILE_PAGE.MOVE_UP' | translate: { name: name(entry) }" (click)="moveUp(entry)"><i class="pi pi-arrow-up" aria-hidden="true"></i></button>
+              }
+              <button type="button" class="tool" [attr.aria-label]="('COMMON.EDIT' | translate) + ' ' + name(entry)" (click)="editing.set(entry)"><i class="pi pi-pencil" aria-hidden="true"></i></button>
+              <button type="button" class="tool" [attr.aria-label]="('COMMON.DELETE' | translate) + ' ' + name(entry)" (click)="remove(entry)"><i class="pi pi-trash" aria-hidden="true"></i></button>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else if (editing() === undefined) {
+      <p class="text-[0.8125rem] text-muted">{{ 'PROFILE_PAGE.PORTFOLIO_EMPTY' | translate }}</p>
+    }
+
+    @if (editing() !== undefined) {
+      <app-portfolio-form [type]="type()" [entry]="editing() ?? null" (saved)="keep($event)" (cancelled)="close()" />
+    } @else if (isFull()) {
+      <p class="field-hint">{{ 'PROFILE_PAGE.TOO_MANY_ITEMS' | translate }}</p>
+    } @else {
+      <button type="button" class="btn secondary-btn add justify-self-start" (click)="editing.set(null)"><i class="pi pi-plus" aria-hidden="true"></i>{{ 'COMMON.ADD' | translate }}</button>
+    }
+  </div>
+</app-editor-card>
