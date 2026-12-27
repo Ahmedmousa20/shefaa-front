@@ -21,4 +21,5 @@ export enum ValidationErrorKeyEnum {
   SOCIAL_URL = 'SOCIAL_URL',
   DOMAIN = 'DOMAIN',
   SAME_PASSWORD = 'SAME_PASSWORD',
+  VIDEO_URL = 'videoUrl',
 }

@@ -1,0 +1,37 @@
+@let page = doctor();
+<section id="hero" class="hero">
+  <div class="inner">
+    <div class="words">
+      <p class="specialty"><i class="pi pi-verified" aria-hidden="true"></i>{{ specialty() }}</p>
+      <h1><bdi>{{ name().start }} <span class="last">{{ name().end }}<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C60 2 130 2 197 6" /></svg></span></bdi></h1>
+      <p class="headline">{{ headline() }}</p>
+
+      <div class="actions">
+        <button type="button" class="btn btn-lg book" (click)="book.emit()">
+          {{ 'BOOKING.BOOK_APPOINTMENT' | translate }}<i class="pi pi-arrow-left ltr:rotate-180" aria-hidden="true"></i>
+        </button>
+        @if (whatsapp()) {
+          <a class="btn btn-lg chat" [href]="whatsapp()" target="_blank" rel="noopener"><i class="pi pi-whatsapp" aria-hidden="true"></i>{{ 'PUBLIC.CHAT' | translate }}</a>
+        }
+      </div>
+
+      <dl class="figures">
+        @if (page.yearsOfExperience) {
+          <div><dt>{{ plural('PUBLIC.YEARS', page.yearsOfExperience) | translate }}</dt><dd>+{{ page.yearsOfExperience | localeNumber }}</dd></div>
+        }
+        <div><dt>{{ plural('PUBLIC.BRANCH_COUNT', page.branchesCount) | translate }}</dt><dd>{{ page.branchesCount | localeNumber }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="photo">
+      <figure>
+        <app-page-portrait [photoUrl]="page.photoUrl" [name]="page.displayName" />
+        <figcaption aria-hidden="true"><bdi>{{ page.displayName }}</bdi></figcaption>
+      </figure>
+      @if (page.yearsOfExperience) {
+        <p class="note years" aria-hidden="true"><strong>+{{ page.yearsOfExperience | localeNumber }}</strong>{{ plural('PUBLIC.YEARS', page.yearsOfExperience) | translate }}</p>
+      }
+      <p class="note branches" aria-hidden="true"><strong>{{ page.branchesCount | localeNumber }}</strong>{{ plural('PUBLIC.BRANCH_COUNT', page.branchesCount) | translate }}</p>
+    </div>
+  </div>
+</section>

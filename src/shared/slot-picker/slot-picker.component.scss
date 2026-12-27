@@ -8,7 +8,13 @@
   gap: 0.5rem;
 }
 
+// Three in a line, for the booking card of the public page
+:host(.three) .slots {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .slot {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: var(--control-md);

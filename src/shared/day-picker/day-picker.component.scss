@@ -2,6 +2,18 @@
   display: block;
 }
 
+// Many days stay on one line that scrolls
+:host(.day-strip) .days {
+  display: flex;
+  overflow-x: auto;
+  padding: 0.25rem;
+  margin: -0.25rem;
+
+  .day {
+    flex: 0 0 5rem;
+  }
+}
+
 .days {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
@@ -9,6 +21,8 @@
 }
 
 .day {
+  // Keeps the hidden radio inside a list that scrolls
+  position: relative;
   display: grid;
   justify-items: center;
   padding: 0.5rem 0.25rem;
@@ -40,4 +54,9 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
+}
+
+// A row of a single week doesn't need it
+:host(:not(.day-strip)) .month {
+  display: none;
 }

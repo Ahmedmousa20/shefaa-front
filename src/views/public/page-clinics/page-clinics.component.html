@@ -1,0 +1,39 @@
+<div class="list" [class.several]="branches().length > 1">
+  @for (branch of branches(); track branch.id) {
+    <article [attr.aria-labelledby]="'clinic-' + branch.id">
+      <header>
+        <div class="min-w-0">
+          @if (city(branch); as name) {
+            <p class="text-muted">{{ name }}</p>
+          }
+          <h3 [id]="'clinic-' + branch.id"><bdi>{{ branch.name }}</bdi></h3>
+        </div>
+        <span class="days">{{ daysKey(branch.activeDaysCount) | translate: { count: branch.activeDaysCount | localeNumber } }}</span>
+      </header>
+
+      <ul class="details">
+        @if (branch.address) {
+          <li><i class="pi pi-map-marker" aria-hidden="true"></i><bdi>{{ branch.address }}</bdi></li>
+        }
+        @for (line of hours(branch); track $index) {
+          <li>
+            <i class="pi pi-clock" aria-hidden="true"></i>
+            <span>
+              @for (day of line.days; track day) {{{ day | translate }}{{ $last ? '' : ('PUBLIC.LIST_COMMA' | translate) }}}
+              <strong class="ms-1 whitespace-nowrap">{{ line.fromTime | localeTime }} – {{ line.toTime | localeTime }}</strong>
+            </span>
+          </li>
+        }
+      </ul>
+
+      <dl class="fees">
+        <div><dt>{{ 'BRANCHES.CONSULTATION' | translate }}</dt><dd>{{ branch.consultationFee | localeNumber }} {{ 'COMMON.EGP' | translate }}</dd></div>
+        <div><dt>{{ 'BRANCHES.FOLLOWUP' | translate }}</dt><dd>{{ branch.followupFee | localeNumber }} {{ 'COMMON.EGP' | translate }}</dd></div>
+      </dl>
+
+      <button type="button" class="btn btn-lg book" (click)="book.emit(branch.id)" [attr.aria-describedby]="'clinic-' + branch.id">
+        {{ 'PUBLIC.BOOK_HERE' | translate }}<i class="pi pi-arrow-left ltr:rotate-180" aria-hidden="true"></i>
+      </button>
+    </article>
+  }
+</div>

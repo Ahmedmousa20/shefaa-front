@@ -1,0 +1,9 @@
+@if (photoUrl()) {
+  <img [src]="photoUrl()" [alt]="name()" />
+} @else {
+  <svg viewBox="0 0 240 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <circle cx="120" cy="124" r="44" fill="#fff" opacity="0.28" />
+    <path d="M40 300c0-66 34-106 80-106s80 40 80 106z" fill="#fff" opacity="0.28" />
+    <path d="M102 196l18 30 18-30" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.4" />
+  </svg>
+}

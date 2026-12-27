@@ -15,6 +15,11 @@ export class ThemeService {
     this.apply(this.storage.get(LOCALSTORAGE_ENUM.THEME) === 'dark');
   }
 
+  // The doctors' pages have their own colours, whatever theme the dashboard uses in this browser
+  useLight(): void {
+    this.apply(false);
+  }
+
   toggle(): void {
     this.apply(!this.isDark());
     this.storage.set(LOCALSTORAGE_ENUM.THEME, this.isDark() ? 'dark' : 'light');
