@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+ul {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+
+  & + li {
+    border-block-start: 1px solid var(--color-line);
+  }
+}
+
+img {
+  width: 3.5rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  color: var(--color-body);
+
+  &:hover {
+    background: var(--color-sunken);
+  }
+}

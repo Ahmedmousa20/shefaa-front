@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+
+  & + li {
+    border-block-start: 1px solid var(--color-line);
+  }
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-body);
+
+  &:hover:not(:disabled) {
+    background: var(--color-sunken);
+  }
+
+  &:disabled {
+    opacity: 0.3;
+  }
+
+  .pi {
+    font-size: 0.75rem;
+  }
+}
+
+// The locked sections are on, so they look on
+:host ::ng-deep .p-toggleswitch-checked.p-disabled .p-toggleswitch-slider {
+  background: var(--color-primary);
+  opacity: 0.5;
+}
+
+.off p:first-child {
+  color: var(--color-muted);
+}

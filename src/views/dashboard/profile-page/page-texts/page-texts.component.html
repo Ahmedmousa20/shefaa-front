@@ -1,0 +1,33 @@
+<app-editor-card key="page-texts" icon="pi-file-edit" title="PROFILE_PAGE.PAGE_TEXTS_TITLE" hint="PROFILE_PAGE.PAGE_TEXTS_HINT">
+  <div class="grid grid-cols-1 gap-4 p-5">
+    <app-segmented class="justify-self-start" label="PROFILE_PAGE.TEXT_LANGUAGE" [options]="languages" [(value)]="language" />
+    @for (field of fields; track field.name) {
+      <div>
+        <label class="label" [for]="'text-' + field.name">{{ field.label | translate }}</label>
+        <textarea
+          pTextarea
+          class="w-full"
+          rows="3"
+          [id]="'text-' + field.name"
+          [attr.lang]="language()"
+          [dir]="language() === 'ar' ? 'rtl' : 'ltr'"
+          [attr.maxlength]="field.maxLength"
+          [attr.aria-describedby]="'text-' + field.name + '-hint'"
+          [placeholder]="'PROFILE_PAGE.DEFAULT_TEXT' | translate: { text: defaults()[field.name] }"
+          [value]="text()[field.name] ?? ''"
+          #area
+          (input)="change(field.name, area.value)"
+        ></textarea>
+        <p class="field-hint flex justify-between gap-3" [id]="'text-' + field.name + '-hint'">
+          <span>{{ field.hint | translate }}</span>
+          <bdi class="whitespace-nowrap">{{ text()[field.name]?.length ?? 0 | localeNumber }} / {{ field.maxLength | localeNumber }}</bdi>
+        </p>
+      </div>
+    }
+  </div>
+  <p class="border-t border-line px-5 py-3 text-[0.8125rem] text-muted">
+    {{ 'PROFILE_PAGE.DATA_FROM_SETTINGS' | translate }}
+    <a routerLink="/dashboard/settings" class="link">{{ 'NAV.SETTINGS' | translate }}</a>
+    <a routerLink="/dashboard/branches" class="link ms-2">{{ 'NAV.BRANCHES' | translate }}</a>
+  </p>
+</app-editor-card>
