@@ -21,7 +21,6 @@ import { BreedCrumbComponent } from '../../../shared/breed-crumb/breed-crumb.com
   styleUrl: './patients-list.component.scss',
 })
 export class PatientsListComponent extends BaseListComponent<Patient, PatientModalComponent, PatientService, PatientFilter> {
-  dialogSize = { width: '100%', maxWidth: '560px' };
   patientService = inject(PatientService);
   filterModel: PatientFilter = new PatientFilter();
 

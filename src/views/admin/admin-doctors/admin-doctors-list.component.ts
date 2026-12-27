@@ -27,7 +27,7 @@ import { BreedCrumbComponent } from '../../../shared/breed-crumb/breed-crumb.com
   styleUrl: './admin-doctors-list.component.scss',
 })
 export class AdminDoctorsListComponent extends BaseListComponent<AdminDoctor, AdminDoctorModalComponent, AdminDoctorService, AdminDoctorFilter> {
-  dialogSize = { width: '100%', maxWidth: '720px' };
+  override dialogSize = { width: '100%', maxWidth: '720px' };
   service = inject(AdminDoctorService);
   filterModel = new AdminDoctorFilter();
   private specialtyService = inject(SpecialtyService);

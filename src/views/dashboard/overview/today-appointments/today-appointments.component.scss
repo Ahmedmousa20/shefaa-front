@@ -4,51 +4,10 @@
   min-width: 0;
 }
 
-th {
-  padding: 0.75rem 1rem;
-  background: var(--color-hover);
-  color: var(--color-muted);
-  font-size: 0.8125rem;
-  text-align: start;
-}
-
-td {
-  padding: 0.875rem 1rem;
-  border-block-start: 1px solid var(--color-line);
-}
-
-:is(th, td):first-child {
-  padding-inline-start: 1.5rem;
-}
-
-tbody tr:hover {
-  background: var(--color-hover);
-}
-
 // Each row becomes a short block on a phone
 @media (max-width: 767px) {
-  thead {
-    position: absolute;
-    inset-inline-start: 0;
-    display: block;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-  }
-
   tbody tr {
-    display: grid;
     grid-template: 'position patient status' 'position time payment' / auto 1fr auto;
-    gap: 0.25rem 0.75rem;
-    padding: 1rem 1.5rem;
-    border-block-start: 1px solid var(--color-line);
-  }
-
-  td,
-  td:first-child {
-    padding: 0;
-    border: 0;
   }
 
   .position {

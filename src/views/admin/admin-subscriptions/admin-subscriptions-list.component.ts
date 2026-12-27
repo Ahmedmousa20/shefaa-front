@@ -21,7 +21,6 @@ import { BreedCrumbComponent } from '../../../shared/breed-crumb/breed-crumb.com
   styleUrl: './admin-subscriptions-list.component.scss',
 })
 export class AdminSubscriptionsListComponent extends BaseListComponent<AdminSubscription, SubscriptionReviewModalComponent, AdminSubscriptionService, AdminSubscriptionFilter> {
-  dialogSize = { width: '100%', maxWidth: '560px' };
   service = inject(AdminSubscriptionService);
   filterModel = new AdminSubscriptionFilter();
   statusOptions: { label: string; value: number }[] = [];

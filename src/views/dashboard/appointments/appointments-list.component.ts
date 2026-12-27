@@ -1,26 +1,47 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { TableModule } from 'primeng/table';
+import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { PaginatorModule } from 'primeng/paginator';
-import { InputTextModule } from 'primeng/inputtext';
-import { Select } from 'primeng/select';
-import { TranslateModule } from '@ngx-translate/core';
-import { takeUntil } from 'rxjs';
-import { SharedService } from '@/services/shared.service';
+import { filter, takeUntil } from 'rxjs';
 import { BaseListComponent } from '@/abstracts/base-components/base-list/base-list.component';
+import { AppointmentStatus } from '@/enums/appointment-status.enum';
+import { PaymentStatus } from '@/enums/payment-status.enum';
+import { VisitType } from '@/enums/visit-type.enum';
 import { Appointment } from '@/models/clinic/appointment';
-import { AppointmentFilter } from '@/models/clinic/filters/appointment-filter';
+import { AppointmentFilter, AppointmentScope } from '@/models/clinic/filters/appointment-filter';
+import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
+import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
+import { LocaleTimePipe } from '@/pipes/locale-time.pipe';
 import { AppointmentService } from '@/services/clinic/appointment.service';
+import { ClinicDialogsService } from '@/services/clinic/clinic-dialogs.service';
+import { SharedService } from '@/services/shared.service';
+import { DayStepperComponent } from '@/shared/day-stepper/day-stepper.component';
+import { EmptyStateComponent } from '@/shared/empty-state/empty-state.component';
+import { PageHeaderComponent } from '@/shared/page-header/page-header.component';
+import { SearchBoxComponent } from '@/shared/search-box/search-box.component';
+import { SegmentedComponent, SegmentedOption } from '@/shared/segmented/segmented.component';
+import { StatusBadgeComponent } from '@/shared/status-badge/status-badge.component';
+import { clinicToday } from '@/utils/clinic-day';
+import { AppointmentActionsComponent } from './appointment-actions/appointment-actions.component';
 import { AppointmentModalComponent } from './appointment-modal/appointment-modal.component';
-import { ViewModeEnum } from '@/enums/view-mode-enum';
-import { BreedCrumbComponent } from '../../../shared/breed-crumb/breed-crumb.component';
+
+type StatusTab = 'all' | 'pending' | 'active' | 'completed' | 'closed';
+
+const { Pending, Confirmed, CheckedIn, WithDoctor, Completed, Cancelled, NoShow } = AppointmentStatus;
+
+const TAB_STATUSES: Record<StatusTab, AppointmentStatus[]> = {
+  all: [],
+  pending: [Pending],
+  active: [Confirmed, CheckedIn, WithDoctor],
+  completed: [Completed],
+  closed: [Cancelled, NoShow],
+};
 
 @Component({
   selector: 'app-appointments-list',
   imports: [
-    CommonModule, FormsModule, TableModule, PaginatorModule,
-    InputTextModule, Select, TranslateModule, BreedCrumbComponent,
+    TranslatePipe, PaginatorModule, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe, AppointmentActionsComponent,
+    DayStepperComponent, EmptyStateComponent, PageHeaderComponent, SearchBoxComponent, SegmentedComponent, StatusBadgeComponent,
   ],
   templateUrl: './appointments-list.component.html',
   styleUrl: './appointments-list.component.scss',
@@ -28,44 +49,55 @@ import { BreedCrumbComponent } from '../../../shared/breed-crumb/breed-crumb.com
 export class AppointmentsListComponent extends BaseListComponent<
   Appointment, AppointmentModalComponent, AppointmentService, AppointmentFilter
 > {
-  dialogSize = { width: '100%', maxWidth: '720px' };
-  appointmentService = inject(AppointmentService);
+  override service = inject(AppointmentService);
+  protected dialogs = inject(ClinicDialogsService);
+  private router = inject(Router);
   private sharedService = inject(SharedService);
-  filterModel: AppointmentFilter = new AppointmentFilter();
 
-  override get service() { return this.appointmentService; }
+  protected readonly scope = signal<AppointmentScope>('day');
+  protected readonly day = signal(clinicToday());
+  protected readonly tab = signal<StatusTab>('all');
+  protected readonly text = signal('');
+
+  override filterModel = AppointmentFilter.of('day');
+  protected override appliedFilter?: AppointmentFilter = this.filterModel;
+
+  protected readonly visitType = VisitType;
+  protected readonly paymentStatus = PaymentStatus;
+  protected readonly scopes: SegmentedOption<AppointmentScope>[] = [
+    { label: 'APPOINTMENTS.SPECIFIC_DAY', value: 'day' },
+    { label: 'APPOINTMENTS.UPCOMING', value: 'upcoming' },
+    { label: 'APPOINTMENTS.PREVIOUS', value: 'previous' },
+  ];
+  protected readonly tabs: SegmentedOption<StatusTab>[] = [
+    { label: 'COMMON.ALL', value: 'all' },
+    { label: 'APPOINTMENTS.PENDING_CONFIRMATION', value: 'pending' },
+    { label: 'APPOINTMENTS.ACTIVE_TAB', value: 'active' },
+    { label: 'APPOINTMENTS.COMPLETED_TAB', value: 'completed' },
+    { label: 'APPOINTMENTS.CANCELLED_TAB', value: 'closed' },
+  ];
+
   override initListComponent(): void {
     this.sharedService.clinicDataSaved$.pipe(takeUntil(this.destroy$)).subscribe(() => this.reloadList());
-  }
 
-  protected override getBreadcrumbKeys() {
-    return [{ labelKey: 'SIDE_MENU.APPOINTMENTS' }];
+    // A link with ?new=1 opens the booking form
+    this.activatedRoute.queryParamMap
+      .pipe(filter((params) => params.has('new')), takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.router.navigate([], { queryParams: { new: null }, queryParamsHandling: 'merge', replaceUrl: true });
+        this.dialogs.newBooking();
+      });
   }
 
   override openDialog(model: Appointment): void {
-    const viewMode = model.id ? ViewModeEnum.EDIT : ViewModeEnum.CREATE;
-    this.openBaseDialog(AppointmentModalComponent as any, model, viewMode);
+    this.dialogs.editBooking(model);
   }
 
-  addOrEditModel(appointment?: Appointment): void {
-    this.openDialog(appointment ? appointment.clone<Appointment>() : new Appointment());
-  }
-
-  getStatusClass(status: number): string {
-    const classes: Record<number, string> = {
-      0: 'warning', 1: 'info', 2: 'brand',
-      3: 'brand', 4: 'success', 5: 'danger', 6: 'danger',
-    };
-    return classes[status] ?? '';
-  }
-
-  getStatusLabel(status: number): string {
-    const labels: Record<number, string> = {
-      0: 'APPOINTMENTS.STATUS_PENDING', 1: 'APPOINTMENTS.STATUS_CONFIRMED',
-      2: 'APPOINTMENTS.STATUS_CHECKED_IN', 3: 'APPOINTMENTS.STATUS_WITH_DOCTOR',
-      4: 'APPOINTMENTS.STATUS_COMPLETED', 5: 'APPOINTMENTS.STATUS_CANCELLED',
-      6: 'APPOINTMENTS.STATUS_NO_SHOW',
-    };
-    return labels[status] ?? '';
+  protected applyFilters(): void {
+    this.filterModel = Object.assign(AppointmentFilter.of(this.scope(), this.day()), {
+      statuses: TAB_STATUSES[this.tab()],
+      search: this.text(),
+    });
+    this.search();
   }
 }

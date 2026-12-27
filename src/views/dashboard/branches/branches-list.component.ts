@@ -20,7 +20,7 @@ import { BreedCrumbComponent } from '../../../shared/breed-crumb/breed-crumb.com
   styleUrl: './branches-list.component.scss',
 })
 export class BranchesListComponent extends BaseListComponent<Branch, BranchModalComponent, BranchService, BranchFilter> {
-  dialogSize = { width: '100%', maxWidth: '640px' };
+  override dialogSize = { width: '100%', maxWidth: '640px' };
   branchService = inject(BranchService);
   filterModel: BranchFilter = new BranchFilter();
 
