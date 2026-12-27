@@ -1,7 +1,2 @@
 <app-page-header title="NAV.AUTOMATION" />
-
-<section class="card">
-  <app-empty-state icon="pi-cog" title="NOT_READY.AUTOMATION" hint="NOT_READY.AUTOMATION_HINT">
-    <a class="btn secondary-btn" routerLink="/dashboard/appointments">{{ 'NAV.APPOINTMENTS' | translate }}</a>
-  </app-empty-state>
-</section>
+<app-message-log name="AUTOMATION" [types]="types" />

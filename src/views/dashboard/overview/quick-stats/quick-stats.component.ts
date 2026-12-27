@@ -23,7 +23,7 @@ export class QuickStatsComponent {
   readonly followUpRatio = input.required<number>();
 
   protected readonly stats = computed<QuickStat[]>(() => {
-    const { bookings, today, pendingReminders, whatsAppMessagesThisMonth } = this.data();
+    const { bookings, today, remindersLast24Hours, whatsAppMessagesThisMonth } = this.data();
     // Of the visits that were due, not of the bookings still ahead
     const noShows = ratio(bookings.noShowsThisMonth, bookings.noShowsThisMonth + bookings.completedThisMonth);
     return [
@@ -31,7 +31,7 @@ export class QuickStatsComponent {
       { label: 'DASHBOARD.NO_SHOW_PCT', icon: 'pi-user-minus', value: noShows, percent: true },
       { label: 'DASHBOARD.ONLINE_BOOKING_PCT', icon: 'pi-globe', value: ratio(bookings.onlineThisMonth, bookings.thisMonth), percent: true },
       { label: 'DASHBOARD.UNCOLLECTED_TODAY', icon: 'pi-credit-card', value: today.uncollected, unit: 'COMMON.EGP' },
-      { label: 'DASHBOARD.REMINDERS_24H', icon: 'pi-stopwatch', value: pendingReminders },
+      { label: 'DASHBOARD.REMINDERS_24H', icon: 'pi-stopwatch', value: remindersLast24Hours },
       { label: 'DASHBOARD.WA_THIS_MONTH', icon: 'pi-comment', value: whatsAppMessagesThisMonth },
     ];
   });

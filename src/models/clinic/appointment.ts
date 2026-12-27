@@ -33,6 +33,8 @@ export class Appointment extends BaseCrudModel<Appointment, any, number> {
   // On create the API finds the patient by mobile, or adds a new one, from these two
   patientName?: string;
   patientMobile?: string;
+  // Only on create
+  whatsappOptIn?: boolean;
   // joined
   branchName?: string;
 
@@ -48,6 +50,7 @@ export class Appointment extends BaseCrudModel<Appointment, any, number> {
       paymentMethod: [this.paymentMethod ?? 0],
       paymentStatus: [this.paymentStatus ?? PaymentStatus.Unpaid],
       isUrgent: [this.isUrgent ?? false],
+      whatsappOptIn: [false],
       notes: [this.notes, [Validators.maxLength(1000)]],
     };
   }

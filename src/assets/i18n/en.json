@@ -193,7 +193,7 @@
     "ONLINE_BOOKING_PCT": "Online booking",
     "NO_SHOW_PCT": "No-show",
     "UNCOLLECTED_TODAY": "Uncollected today",
-    "REMINDERS_24H": "Reminders in 24h",
+    "REMINDERS_24H": "Reminders sent in 24 hours",
     "WA_THIS_MONTH": "WhatsApp this month",
     "LAST_ACTIVITY": "Last Activity",
     "NO_ACTIVITY": "No activity yet",
@@ -302,6 +302,7 @@
     }
   },
   "PATIENTS": {
+    "WHATSAPP_OPT_IN_HINT": "Confirmations, reminders and follow-up. Turn it off if the patient asks to stop.",
     "MALE": "Male",
     "FEMALE": "Female",
     "TITLE": "Patients",
@@ -964,6 +965,20 @@
     "WRONG_PASSWORD": "The current password is wrong.",
     "SAME_PASSWORD": "Choose a password different from the current one."
   },
+  "MESSAGES": {
+    "WHATSAPP_HINT": "Messages go only to patients who agreed. \"Sent\" means that WhatsApp accepted the message, not that the patient read it.",
+    "REMINDERS_HINT": "A reminder is sent one day and two hours before the appointment, only to patients who agreed.",
+    "AUTOMATION_HINT": "A confirmation is sent when a booking is confirmed, and a follow-up after the visit ends, only to patients who agreed.",
+    "CONFIRMATION": "Booking confirmation",
+    "REMINDER_DAY": "Reminder one day before",
+    "REMINDER_SOON": "Reminder two hours before",
+    "FOLLOW_UP": "Follow-up after the visit",
+    "SENT": "Sent",
+    "FAILED": "Not sent",
+    "EMPTY": "No messages yet",
+    "EMPTY_HINT": "The first message appears here after it is sent.",
+    "OF_LIMIT": "of {{limit}}"
+  },
   "NOT_READY": {
     "WHATSAPP": "WhatsApp isn't connected yet",
     "WHATSAPP_HINT": "No message is being sent to patients. Confirm appointments with them yourself until the service is connected.",
@@ -1001,6 +1016,10 @@
     "SEARCH_PLACEHOLDER": "Search patient by name or mobile"
   },
   "BOOKING": {
+    "WHATSAPP_CONSENT": "I agree to receive WhatsApp messages from the clinic of {{doctor}}: booking confirmation, reminders and follow-up after the visit.",
+    "WHATSAPP_OPT_IN": "The patient agrees to WhatsApp messages",
+    "WHATSAPP_OPT_IN_HINT": "Ask first. Without consent, no confirmation or reminder is sent.",
+    "OTHER_DAY": "Another day",
     "TITLE": "New Booking",
     "SUBTITLE": "Walk-in or phone booking — added to the queue immediately",
     "PATIENT_NAME": "Patient Name",

@@ -4,6 +4,7 @@ import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AutoComplete } from 'primeng/autocomplete';
 import { InputText } from 'primeng/inputtext';
+import { ToggleSwitch } from 'primeng/toggleswitch';
 import { BasePopupComponent } from '@/abstracts/base-components/base-popup/base-popup.component';
 import { Gender } from '@/enums/gender.enum';
 import { ViewModeEnum } from '@/enums/view-mode-enum';
@@ -16,7 +17,7 @@ import { focusFirstInvalid } from '@/utils/focus-first-invalid';
 
 @Component({
   selector: 'app-patient-modal',
-  imports: [ReactiveFormsModule, TranslatePipe, AutoComplete, InputText, DialogLayoutComponent, FormFieldComponent, SegmentedComponent],
+  imports: [ReactiveFormsModule, TranslatePipe, AutoComplete, InputText, ToggleSwitch, DialogLayoutComponent, FormFieldComponent, SegmentedComponent],
   templateUrl: './patient-modal.component.html',
   styleUrl: './patient-modal.component.scss',
 })

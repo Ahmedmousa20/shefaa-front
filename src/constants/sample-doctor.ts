@@ -25,6 +25,7 @@ export function sampleDoctor(pageTemplate: PageTemplate, text: (key: string) => 
     bookingWindowDays: 14,
     acceptCash: true,
     acceptElectronic: false,
+    isWhatsAppConnected: false,
     branchesCount: 2,
     qualifications: [text('DEGREE_1'), text('DEGREE_2')],
     services: [1, 2, 3, 4].map((index) => text(`SERVICE_${index}`)),

@@ -17,6 +17,8 @@ export interface PublicDoctorProfile {
   bookingWindowDays: number;
   acceptCash: boolean;
   acceptElectronic: boolean;
+  // The consent is asked for only when messages are really sent
+  isWhatsAppConnected: boolean;
   branchesCount: number;
   qualifications: string[];
   services: string[];
