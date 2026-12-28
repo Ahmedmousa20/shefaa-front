@@ -1,1 +1,85 @@
-:host { display: block; }
+:host {
+  display: block;
+}
+
+.number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.clear {
+  color: var(--color-danger-text);
+}
+
+.text {
+  min-width: 14rem;
+  max-width: 28rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.time,
+.channel {
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  :is(th, td) {
+    padding-inline: 0.5rem;
+  }
+
+  .text {
+    min-width: 10rem;
+  }
+
+  .time {
+    white-space: normal;
+  }
+
+  // Every message goes out on WhatsApp, so the narrow table does without it
+  :is(th:nth-child(5), .channel) {
+    display: none;
+  }
+}
+
+// Each row becomes a short block on a phone
+@media (max-width: 767px) {
+  tbody tr {
+    grid-template: 'to status' 'type type' 'text text' 'time channel' / 1fr auto;
+  }
+
+  .to {
+    grid-area: to;
+  }
+
+  .type {
+    grid-area: type;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+  }
+
+  .text {
+    grid-area: text;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .status {
+    grid-area: status;
+  }
+
+  :is(.time, .channel) {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+  }
+
+  .time {
+    grid-area: time;
+  }
+
+  .channel {
+    grid-area: channel;
+  }
+}

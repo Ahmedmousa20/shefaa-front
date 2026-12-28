@@ -2,6 +2,7 @@ import { Component, computed, inject, input, OnInit, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
+import { MESSAGE_STATUSES, messageTypeLabel } from '@/constants/whatsapp-messages';
 import { WhatsAppMessageType } from '@/enums/whatsapp-message-type.enum';
 import { WhatsAppMessage } from '@/models/clinic/whatsapp/whatsapp-message';
 import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
@@ -21,7 +22,7 @@ export class MessageLogComponent implements OnInit {
   private service = inject(WhatsAppService);
 
   // The texts of the page: NOT_READY.<name> and MESSAGES.<name>_HINT
-  readonly name = input.required<'WHATSAPP' | 'REMINDERS'>();
+  readonly name = input.required<'REMINDERS'>();
   // Only these kinds; empty shows all of them
   readonly types = input<WhatsAppMessageType[]>([]);
 
@@ -30,12 +31,8 @@ export class MessageLogComponent implements OnInit {
   private readonly all = signal<WhatsAppMessage[]>([]);
   protected readonly messages = computed(() => this.all().filter(({ messageType }) => !this.types().length || this.types().includes(messageType)));
 
-  protected readonly typeKeys: Record<number, string> = {
-    [WhatsAppMessageType.Confirmation]: 'MESSAGES.CONFIRMATION',
-    [WhatsAppMessageType.Reminder]: 'MESSAGES.REMINDER',
-    [WhatsAppMessageType.Received]: 'MESSAGES.RECEIVED',
-    [WhatsAppMessageType.FollowUp]: 'MESSAGES.FOLLOW_UP',
-  };
+  protected readonly typeLabel = messageTypeLabel;
+  protected readonly statusOf = MESSAGE_STATUSES;
 
   ngOnInit(): void {
     this.load();
