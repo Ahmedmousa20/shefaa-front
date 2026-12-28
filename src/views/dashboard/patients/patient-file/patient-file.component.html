@@ -98,6 +98,13 @@
                 <p class="text-block" dir="auto">{{ prescription.content }}</p>
               </div>
             }
+            @if (visit?.followUp; as followUp) {
+              <p class="mt-4 text-[0.8125rem]">
+                <i class="pi pi-calendar me-1 text-primary" aria-hidden="true"></i>
+                <span class="text-muted">{{ 'VISITS.CONSULTATION_AT' | translate }}</span>
+                {{ followUp.appointmentDate | localeDate: 'weekday' }} <span class="whitespace-nowrap">{{ followUp.timeSlot | localeTime }}</span>
+              </p>
+            }
           </article>
         } @empty {
           <app-empty-state icon="pi-calendar" title="PATIENTS.NO_BOOKINGS" />

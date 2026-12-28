@@ -1,4 +1,11 @@
 import { AutomationOffsetUnit, AutomationTrigger } from '@/enums/automation.enum';
+import { VisitType } from '@/enums/visit-type.enum';
+
+// Which bookings a rule works for
+export const AUTOMATION_VISIT_TYPES: Record<VisitType, { label: string }> = {
+  [VisitType.Consultation]: { label: 'AUTOMATION.TYPE_VISIT' },
+  [VisitType.FollowUp]: { label: 'AUTOMATION.TYPE_CONSULTATION' },
+};
 
 export const AUTOMATION_TRIGGERS: Record<AutomationTrigger, { label: string; icon: string }> = {
   [AutomationTrigger.BookingReceived]: { label: 'AUTOMATION.ON_RECEIVED', icon: 'pi-calendar-plus' },

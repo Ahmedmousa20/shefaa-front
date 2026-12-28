@@ -37,8 +37,8 @@
           <span class="font-normal text-muted">{{ 'BOOKING.TIME_OPTIONAL' | translate }}</span>
         }
       </p>
-      <app-slot-picker label="BOOKING.TIME_SLOT" formControlName="timeSlot" [slots]="slots()" [loading]="slotsLoading()" [clearable]="isTimeOptional()"
-        [emptyText]="slotsFailed() ? 'BOOKING.SLOTS_FAILED' : 'BOOKING.NO_SLOTS'" />
+      <app-slot-picker label="BOOKING.TIME_SLOT" formControlName="timeSlot" [slots]="freeSlots.slots()" [loading]="freeSlots.loading()" [clearable]="isTimeOptional()"
+        [emptyText]="freeSlots.failed() ? 'BOOKING.SLOTS_FAILED' : 'BOOKING.NO_SLOTS'" />
       @if (form.get('timeSlot')!.touched && form.get('timeSlot')!.invalid) {
         <p class="field-error" role="alert">{{ 'BOOKING.TIME_REQUIRED' | translate }}</p>
       }

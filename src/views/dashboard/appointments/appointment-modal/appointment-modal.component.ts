@@ -7,7 +7,7 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Textarea } from 'primeng/textarea';
 import { ToggleSwitch } from 'primeng/toggleswitch';
-import { catchError, filter, map, merge, of, startWith, Subject, switchMap, tap } from 'rxjs';
+import { merge, startWith } from 'rxjs';
 import { BasePopupComponent } from '@/abstracts/base-components/base-popup/base-popup.component';
 import { BookingSource } from '@/enums/booking-source.enum';
 import { PaymentMethod } from '@/enums/payment-method.enum';
@@ -16,9 +16,9 @@ import { ViewModeEnum } from '@/enums/view-mode-enum';
 import { VisitType } from '@/enums/visit-type.enum';
 import { Appointment } from '@/models/clinic/appointment';
 import { Branch } from '@/models/clinic/branch';
-import { AppointmentService } from '@/services/clinic/appointment.service';
 import { DoctorSettingService } from '@/services/clinic/doctor-setting.service';
 import { BranchService } from '@/services/clinic/branch.service';
+import { FreeSlotsService } from '@/services/clinic/free-slots.service';
 import { DayPickerComponent } from '@/shared/day-picker/day-picker.component';
 import { DialogLayoutComponent } from '@/shared/dialog-layout/dialog-layout.component';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
@@ -38,6 +38,7 @@ const DAYS_SHOWN = 7;
   ],
   templateUrl: './appointment-modal.component.html',
   styleUrl: './appointment-modal.component.scss',
+  providers: [FreeSlotsService],
 })
 export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
   declare model: Appointment;
@@ -45,20 +46,16 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
 
   private data = inject<{ model: Appointment; viewMode: ViewModeEnum }>(MAT_DIALOG_DATA);
   private fb = inject(FormBuilder);
-  private appointmentService = inject(AppointmentService);
   private branchService = inject(BranchService);
   private settingService = inject(DoctorSettingService);
   private destroyRef = inject(DestroyRef);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private reloadSlots$ = new Subject<void>();
+  protected readonly freeSlots = inject(FreeSlotsService);
 
   protected isCreateMode = true;
   protected days: string[] = [];
   protected readonly branches = signal<Branch[]>([]);
   protected readonly branchesFailed = signal(false);
-  protected readonly slots = signal<string[]>([]);
-  protected readonly slotsLoading = signal(false);
-  protected readonly slotsFailed = signal(false);
   protected readonly isTimeOptional = signal(false);
   protected readonly saving = signal(false);
 
@@ -92,7 +89,7 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
       this.form.get('patientMobile')!.disable();
     }
     this.watchTimeRule();
-    this.watchSlots();
+    this.freeSlots.watch(this.form, this.isCreateMode ? null : this.model);
     this.loadBranches();
     this.loadPaymentMethods();
   }
@@ -138,7 +135,7 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
     this.saving.set(false);
     this.toastr.show('error', getApiErrorKey(error, 'COMMON.ERROR_OCCURRED'));
     // Someone may have taken the time while the form was open
-    this.reloadSlots$.next();
+    this.freeSlots.reload();
   }
 
   override afterSave(): void {
@@ -154,42 +151,5 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
         this.isTimeOptional.set(bookingSource === BookingSource.WalkIn && appointmentDate === clinicToday());
         this.form.get('timeSlot')!.updateValueAndValidity();
       });
-  }
-
-  private watchSlots(): void {
-    const { fkBranchId, appointmentDate, visitType } = this.form.controls;
-    merge(fkBranchId.valueChanges, appointmentDate.valueChanges, visitType.valueChanges, this.reloadSlots$)
-      .pipe(
-        startWith(null),
-        map(() => this.form.getRawValue()),
-        filter((value) => !!value.fkBranchId),
-        tap(() => {
-          this.slotsLoading.set(true);
-          this.slotsFailed.set(false);
-        }),
-        switchMap((value) =>
-          this.appointmentService.getAvailableSlots(value.fkBranchId, value.appointmentDate, value.visitType).pipe(
-            map((slots) => this.withOwnSlot(slots, value.fkBranchId, value.appointmentDate)),
-            catchError(() => {
-              this.slotsFailed.set(true);
-              return of<string[]>([]);
-            })
-          )
-        ),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe((slots) => {
-        this.slots.set(slots);
-        this.slotsLoading.set(false);
-        const timeSlot = this.form.get('timeSlot')!;
-        if (timeSlot.value && !slots.includes(timeSlot.value)) timeSlot.setValue(null);
-      });
-  }
-
-  // The time an appointment already holds isn't free for others, but it can keep it
-  private withOwnSlot(slots: string[], branchId: number, day: string): string[] {
-    const { reservesSlot, timeSlot, fkBranchId, appointmentDate } = this.model;
-    const isOwnDay = !this.isCreateMode && branchId === fkBranchId && day === appointmentDate.slice(0, 10);
-    return isOwnDay && reservesSlot && !slots.includes(timeSlot!) ? [...slots, timeSlot!].sort() : slots;
   }
 }

@@ -4,6 +4,10 @@
       <input pInputText id="rule-name" formControlName="name" autocomplete="off" [placeholder]="'AUTOMATION.NAME_PLACEHOLDER' | translate" />
     </app-form-field>
 
+    <app-form-field label="AUTOMATION.TYPE" hint="AUTOMATION.TYPE_HINT">
+      <app-segmented fill label="AUTOMATION.TYPE" formControlName="visitType" [options]="visitTypes" />
+    </app-form-field>
+
     <div class="grid items-start gap-5 sm:grid-cols-2">
       <app-form-field label="AUTOMATION.EVENT" for="rule-trigger" [control]="form.get('trigger')">
         <p-select inputId="rule-trigger" formControlName="trigger" [options]="triggers" optionValue="value" optionLabel="label" appendTo="body" (onChange)="checkOffset()" />

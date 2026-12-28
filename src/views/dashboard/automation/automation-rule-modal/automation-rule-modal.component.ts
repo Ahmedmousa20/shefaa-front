@@ -7,16 +7,18 @@ import { Select } from 'primeng/select';
 import { Textarea } from 'primeng/textarea';
 import { filter, switchMap } from 'rxjs';
 import { BasePopupComponent } from '@/abstracts/base-components/base-popup/base-popup.component';
-import { AUTOMATION_TRIGGERS, AUTOMATION_UNITS } from '@/constants/automation';
+import { AUTOMATION_TRIGGERS, AUTOMATION_UNITS, AUTOMATION_VISIT_TYPES } from '@/constants/automation';
 import { AutomationOffsetUnit, AutomationTrigger } from '@/enums/automation.enum';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
 import { ViewModeEnum } from '@/enums/view-mode-enum';
+import { VisitType } from '@/enums/visit-type.enum';
 import { AutomationRule } from '@/models/clinic/automation-rule';
 import { MessagePreviewPipe } from '@/pipes/message-preview.pipe';
 import { AutomationRuleService } from '@/services/clinic/automation-rule.service';
 import { ConfirmationService } from '@/services/shared/confirmation.service';
 import { DialogLayoutComponent } from '@/shared/dialog-layout/dialog-layout.component';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
+import { SegmentedComponent } from '@/shared/segmented/segmented.component';
 import { getApiErrorKey } from '@/utils/api-response';
 import { focusFirstInvalid } from '@/utils/focus-first-invalid';
 import { MESSAGE_VARIABLES, MessageVariable } from '@/utils/message-variables';
@@ -26,7 +28,7 @@ import { wholeNumber } from '@/utils/validators';
   selector: 'app-automation-rule-modal',
   imports: [
     ReactiveFormsModule, TranslatePipe, InputText, Select, Textarea,
-    MessagePreviewPipe, DialogLayoutComponent, FormFieldComponent,
+    MessagePreviewPipe, DialogLayoutComponent, FormFieldComponent, SegmentedComponent,
   ],
   templateUrl: './automation-rule-modal.component.html',
   styleUrl: './automation-rule-modal.component.scss',
@@ -46,6 +48,7 @@ export class AutomationRuleModalComponent extends BasePopupComponent<AutomationR
   protected readonly saving = signal(false);
   protected readonly variables = MESSAGE_VARIABLES;
   protected readonly Trigger = AutomationTrigger;
+  protected readonly visitTypes = Object.entries(AUTOMATION_VISIT_TYPES).map(([value, { label }]) => ({ value: Number(value), label }));
   protected readonly triggers = this.toOptions(AUTOMATION_TRIGGERS);
   protected readonly units = this.toOptions(AUTOMATION_UNITS).reverse();
 
@@ -54,6 +57,7 @@ export class AutomationRuleModalComponent extends BasePopupComponent<AutomationR
     this.isCreateMode = this.data.viewMode === ViewModeEnum.CREATE;
     if (this.isCreateMode)
       Object.assign(this.model, {
+        visitType: VisitType.Consultation,
         trigger: AutomationTrigger.BeforeAppointment,
         body: this.translate.instant('AUTOMATION.STARTING_TEXT'),
         isActive: true,

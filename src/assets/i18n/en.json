@@ -1098,7 +1098,11 @@
     "TEXT_REQUIRED": "Write a text beside the variables.",
     "NAME_REQUIRED": "Write a name for the rule.",
     "INVALID_TIME": "Choose a time from 15 minutes to 30 days before the appointment.",
-    "TOO_MANY": "You reached the limit of 20 rules."
+    "TOO_MANY": "You reached the limit of 20 rules.",
+    "TYPE": "Type",
+    "TYPE_VISIT": "Visit",
+    "TYPE_CONSULTATION": "Consultation",
+    "TYPE_HINT": "The rule works only for appointments of this type. A consultation is a \"Follow-up\" in the bookings."
   },
   "NOT_READY": {
     "WHATSAPP_SENT": "Messages sent this month: {{count}}",
@@ -1463,7 +1467,13 @@
     "EDIT": "Edit visit",
     "PRINT": "Print prescription",
     "BOOKING_NOTE": "Booking note:",
-    "PRESCRIPTION_NOT_FOUND": "This prescription doesn't exist"
+    "PRESCRIPTION_NOT_FOUND": "This prescription doesn't exist",
+    "CONSULTATION": "Consultation",
+    "SET_CONSULTATION": "Set the consultation",
+    "CONSULTATION_HINT": "It is booked in the appointments as a follow-up. Its messages start after this visit is completed.",
+    "CONSULTATION_TIME_REQUIRED": "Choose the day and time of the consultation, or turn it off.",
+    "CONSULTATION_CANCELLED": "The consultation is cancelled when you save.",
+    "CONSULTATION_AT": "Consultation:"
   },
   "REFERRAL": {
     "SENT": "Referral saved. Thank you!",

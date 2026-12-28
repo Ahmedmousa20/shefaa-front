@@ -16,7 +16,10 @@
           <span class="rule-icon" aria-hidden="true"><i class="pi" [class]="triggers[rule.trigger].icon"></i></span>
           <div class="min-w-0 flex-1">
             <h2 class="text-lg" [id]="'rule-' + rule.id"><bdi>{{ rule.name }}</bdi></h2>
-            <p class="mt-1 text-[0.8125rem] text-muted">{{ 'AUTOMATION.SENT_COUNT' | translate: { count: rule.sentCount ?? 0 | localeNumber } }}</p>
+            <p class="mt-1 flex flex-wrap items-center gap-2 text-[0.8125rem] text-muted">
+              <span class="status-badge" [class]="rule.visitType === VisitType.FollowUp ? 'info' : 'brand'">{{ visitTypes[rule.visitType].label | translate }}</span>
+              {{ 'AUTOMATION.SENT_COUNT' | translate: { count: rule.sentCount ?? 0 | localeNumber } }}
+            </p>
           </div>
           <p-toggleswitch [ngModel]="rule.isActive" (ngModelChange)="setActive(rule, $event)" [ariaLabelledBy]="'rule-' + rule.id" />
         </header>
