@@ -1,6 +1,7 @@
 import { videoPlayerUrl } from '@/utils/video-url';
 import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { ValidationErrorKeyEnum } from '@/enums/validation-error-key-enum';
+import { replaceVariables } from '@/utils/message-variables';
 import { toMinutes } from '@/utils/time';
 
 // 01012345678, also when typed with Arabic digits, spaces or +20
@@ -78,4 +79,12 @@ export function toLatinDigits(text: string): string {
 // A YouTube or Vimeo link that the public page can play
 export function videoUrl(control: AbstractControl): ValidationErrors | null {
   return !control.value || videoPlayerUrl(control.value) ? null : { videoUrl: true };
+}
+
+// The rules of Meta for a WhatsApp text, the same as in the API: known variables only, and words before the first and after the last one
+export function messageText(control: AbstractControl): ValidationErrors | null {
+  const text = control.value?.trim();
+  if (!text) return null;
+  if (/[{}]/.test(replaceVariables(text, () => ' '))) return { [ValidationErrorKeyEnum.UNKNOWN_VARIABLE]: true };
+  return /^[^\p{L}\p{N}{]*\{|\}[^\p{L}\p{N}]*$/u.test(text) ? { [ValidationErrorKeyEnum.VARIABLE_AT_EDGE]: true } : null;
 }

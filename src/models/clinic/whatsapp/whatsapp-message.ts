@@ -12,6 +12,8 @@ export class WhatsAppMessage extends BaseCrudModel<WhatsAppMessage, WhatsAppServ
   declare fkDoctorId: number;
   declare fkPatientId: number | null;
   declare patientName?: string;
+  // The rule that sent it, when it still exists
+  declare automationRuleName?: string;
   // WhatsAppMessageType enum
   declare messageType: number;
   declare content: string;

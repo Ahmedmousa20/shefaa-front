@@ -21,7 +21,7 @@ export class MessageLogComponent implements OnInit {
   private service = inject(WhatsAppService);
 
   // The texts of the page: NOT_READY.<name> and MESSAGES.<name>_HINT
-  readonly name = input.required<'WHATSAPP' | 'REMINDERS' | 'AUTOMATION'>();
+  readonly name = input.required<'WHATSAPP' | 'REMINDERS'>();
   // Only these kinds; empty shows all of them
   readonly types = input<WhatsAppMessageType[]>([]);
 
@@ -32,8 +32,8 @@ export class MessageLogComponent implements OnInit {
 
   protected readonly typeKeys: Record<number, string> = {
     [WhatsAppMessageType.Confirmation]: 'MESSAGES.CONFIRMATION',
-    [WhatsAppMessageType.Reminder]: 'MESSAGES.REMINDER_DAY',
-    [WhatsAppMessageType.ReminderSoon]: 'MESSAGES.REMINDER_SOON',
+    [WhatsAppMessageType.Reminder]: 'MESSAGES.REMINDER',
+    [WhatsAppMessageType.Received]: 'MESSAGES.RECEIVED',
     [WhatsAppMessageType.FollowUp]: 'MESSAGES.FOLLOW_UP',
   };
 

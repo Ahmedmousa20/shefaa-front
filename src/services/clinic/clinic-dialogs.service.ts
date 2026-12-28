@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
 import { ViewModeEnum } from '@/enums/view-mode-enum';
 import { Assistant } from '@/models/clinic/assistant/assistant';
+import { AutomationRule } from '@/models/clinic/automation-rule';
 import { Branch } from '@/models/clinic/branch';
 import { Appointment } from '@/models/clinic/appointment';
 import { Patient } from '@/models/clinic/patient';
@@ -61,6 +62,13 @@ export class ClinicDialogsService {
     await this.open(AssistantModalComponent, assistant, assistant.id ? ViewModeEnum.EDIT : ViewModeEnum.CREATE, '560px');
   }
 
+  async editAutomationRule(rule = new AutomationRule()): Promise<void> {
+    const { AutomationRuleModalComponent } = await import(
+      '@/views/dashboard/automation/automation-rule-modal/automation-rule-modal.component'
+    );
+    await this.open(AutomationRuleModalComponent, rule, rule.id ? ViewModeEnum.EDIT : ViewModeEnum.CREATE, '720px');
+  }
+
   // The notes and the prescription of an appointment, for the doctor only
   async writeVisit(visit: Visit): Promise<void> {
     const { VisitModalComponent } = await import('@/views/dashboard/patients/visit-modal/visit-modal.component');
@@ -69,7 +77,7 @@ export class ClinicDialogsService {
 
   private async open(
     component: ComponentType<unknown>,
-    model: Appointment | Patient | Visit | Branch | Assistant,
+    model: Appointment | Patient | Visit | Branch | Assistant | AutomationRule,
     viewMode: ViewModeEnum,
     maxWidth: string
   ): Promise<void> {

@@ -10,5 +10,5 @@ import { PageHeaderComponent } from '@/shared/page-header/page-header.component'
   styleUrl: './reminders.component.scss',
 })
 export class RemindersComponent {
-  protected readonly types = [WhatsAppMessageType.Reminder, WhatsAppMessageType.ReminderSoon];
+  protected readonly types = [WhatsAppMessageType.Reminder];
 }

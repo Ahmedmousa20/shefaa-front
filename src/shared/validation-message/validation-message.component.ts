@@ -71,6 +71,8 @@ export class ValidationMessagesComponent implements OnInit {
     [ValidationErrorKeyEnum.SOCIAL_URL]: 'SETTINGS.INVALID_SOCIAL_URL',
     [ValidationErrorKeyEnum.DOMAIN]: 'SETTINGS.INVALID_DOMAIN',
     [ValidationErrorKeyEnum.VIDEO_URL]: 'PROFILE_PAGE.INVALID_VIDEO',
+    [ValidationErrorKeyEnum.UNKNOWN_VARIABLE]: 'AUTOMATION.UNKNOWN_VARIABLE',
+    [ValidationErrorKeyEnum.VARIABLE_AT_EDGE]: 'AUTOMATION.VARIABLE_AT_EDGE',
     [ValidationErrorKeyEnum.SAME_PASSWORD]: 'AUTH.SAME_PASSWORD',
   };
 }
