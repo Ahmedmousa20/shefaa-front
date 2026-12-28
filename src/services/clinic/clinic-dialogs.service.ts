@@ -10,6 +10,7 @@ import { Branch } from '@/models/clinic/branch';
 import { Appointment } from '@/models/clinic/appointment';
 import { Patient } from '@/models/clinic/patient';
 import { Visit } from '@/models/clinic/visit';
+import { WhatsAppAccount } from '@/models/clinic/whatsapp/whatsapp-account';
 import { PlanUsageService } from '@/services/clinic/plan-usage.service';
 import { SharedService } from '@/services/shared.service';
 import { LanguageService } from '@/services/shared/language.service';
@@ -69,6 +70,11 @@ export class ClinicDialogsService {
     await this.open(AutomationRuleModalComponent, rule, rule.id ? ViewModeEnum.EDIT : ViewModeEnum.CREATE, '720px');
   }
 
+  async linkWhatsAppNumber(account: WhatsAppAccount): Promise<void> {
+    const { LinkNumberModalComponent } = await import('@/views/dashboard/whatsapp/link-number-modal/link-number-modal.component');
+    await this.open(LinkNumberModalComponent, account, ViewModeEnum.CREATE, '560px');
+  }
+
   // The notes and the prescription of an appointment, for the doctor only
   async writeVisit(visit: Visit): Promise<void> {
     const { VisitModalComponent } = await import('@/views/dashboard/patients/visit-modal/visit-modal.component');
@@ -77,7 +83,7 @@ export class ClinicDialogsService {
 
   private async open(
     component: ComponentType<unknown>,
-    model: Appointment | Patient | Visit | Branch | Assistant | AutomationRule,
+    model: Appointment | Patient | Visit | Branch | Assistant | AutomationRule | WhatsAppAccount,
     viewMode: ViewModeEnum,
     maxWidth: string
   ): Promise<void> {
