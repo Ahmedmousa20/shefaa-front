@@ -15,7 +15,7 @@
               <strong class="text-heading"><bdi>{{ message.patientName }}</bdi></strong>
               <span class="status-badge" [class]="message.sentAt ? 'success' : 'danger'">{{ (message.sentAt ? 'MESSAGES.SENT' : 'MESSAGES.FAILED') | translate }}</span>
             </p>
-            <p class="mt-1 text-xs text-muted">{{ typeKeys[message.messageType] | translate }} · {{ message.sentAt ?? message.creationDate | localeDate: 'dateTime' }}</p>
+            <p class="mt-1 text-xs text-muted">{{ message.automationRuleName ?? (typeKeys[message.messageType] | translate) }} · {{ message.sentAt ?? message.creationDate | localeDate: 'dateTime' }}</p>
             <p class="mt-2" dir="auto">{{ message.content }}</p>
           </li>
         }
