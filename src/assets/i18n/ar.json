@@ -1062,14 +1062,14 @@
     "ON_RECEIVED": "عند استلام الحجز",
     "ON_CONFIRMED": "عند تأكيد الحجز",
     "BEFORE": "قبل الموعد",
-    "AFTER_VISIT": "بعد الكشف",
+    "AFTER_VISIT": "بعد الزيارة",
     "WAIT": "قبلها بـ {{time}}",
     "WHATSAPP_MESSAGE": "رسالة واتساب",
     "MINUTE": "دقيقة",
     "HOUR": "ساعة",
     "DAY": "يوم",
     "NAME": "اسم القاعدة",
-    "NAME_PLACEHOLDER": "مثلاً: تذكير قبل الكشف بيوم",
+    "NAME_PLACEHOLDER": "مثلاً: تذكير قبلها بيوم",
     "EVENT": "الحدث",
     "TIME_BEFORE": "قبل الموعد بـ",
     "UNIT": "وحدة الوقت",
@@ -1110,7 +1110,11 @@
     "TEXT_REQUIRED": "اكتب كلام مع المتغيرات.",
     "NAME_REQUIRED": "اكتب اسم القاعدة.",
     "INVALID_TIME": "اختار وقت من ١٥ دقيقة لحد ٣٠ يوم قبل الموعد.",
-    "TOO_MANY": "وصلت لأقصى عدد: ٢٠ قاعدة."
+    "TOO_MANY": "وصلت لأقصى عدد: ٢٠ قاعدة.",
+    "TYPE": "النوع",
+    "TYPE_VISIT": "كشف",
+    "TYPE_CONSULTATION": "استشارة",
+    "TYPE_HINT": "القاعدة بتشتغل على مواعيد النوع ده بس. الاستشارة هي «إعادة كشف» في الحجوزات."
   },
   "NOT_READY": {
     "WHATSAPP_SENT": "رسائل اتبعتت الشهر ده: {{count}}",
@@ -1475,7 +1479,13 @@
     "EDIT": "تعديل الزيارة",
     "PRINT": "طباعة الروشتة",
     "BOOKING_NOTE": "ملاحظة الحجز:",
-    "PRESCRIPTION_NOT_FOUND": "الروشتة دي مش موجودة"
+    "PRESCRIPTION_NOT_FOUND": "الروشتة دي مش موجودة",
+    "CONSULTATION": "الاستشارة",
+    "SET_CONSULTATION": "تحديد ميعاد الاستشارة",
+    "CONSULTATION_HINT": "بتتحجز في المواعيد كإعادة كشف. رسايلها بتبدأ بعد ما الكشف ده يخلص.",
+    "CONSULTATION_TIME_REQUIRED": "اختار يوم ووقت الاستشارة، أو اقفل تحديد الميعاد.",
+    "CONSULTATION_CANCELLED": "ميعاد الاستشارة هيتلغي لما تحفظ.",
+    "CONSULTATION_AT": "الاستشارة:"
   },
   "REFERRAL": {
     "SENT": "الترشيح اتسجّل. شكراً ليك!",

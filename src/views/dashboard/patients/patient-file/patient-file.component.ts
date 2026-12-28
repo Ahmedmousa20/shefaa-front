@@ -83,7 +83,7 @@ export class PatientFileComponent {
 
   protected write(appointment: Appointment): void {
     const visit = this.visitOf(appointment) ?? { fkAppointmentId: appointment.id };
-    this.dialogs.writeVisit(Object.assign(new Visit(), visit));
+    this.dialogs.writeVisit(Object.assign(new Visit(), visit), appointment.fkBranchId);
   }
 
   protected loadMore(): void {

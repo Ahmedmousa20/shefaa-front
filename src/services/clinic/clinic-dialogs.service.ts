@@ -75,22 +75,24 @@ export class ClinicDialogsService {
     await this.open(LinkNumberModalComponent, account, ViewModeEnum.CREATE, '560px');
   }
 
-  // The notes and the prescription of an appointment, for the doctor only
-  async writeVisit(visit: Visit): Promise<void> {
+  // The notes, the prescription and the consultation after an appointment, for the doctor only.
+  // A new consultation starts in the branch of the visit.
+  async writeVisit(visit: Visit, branchId: number): Promise<void> {
     const { VisitModalComponent } = await import('@/views/dashboard/patients/visit-modal/visit-modal.component');
-    await this.open(VisitModalComponent, visit, visit.id ? ViewModeEnum.EDIT : ViewModeEnum.CREATE, '768px');
+    await this.open(VisitModalComponent, visit, visit.id ? ViewModeEnum.EDIT : ViewModeEnum.CREATE, '768px', { branchId });
   }
 
   private async open(
     component: ComponentType<unknown>,
     model: Appointment | Patient | Visit | Branch | Assistant | AutomationRule | WhatsAppAccount,
     viewMode: ViewModeEnum,
-    maxWidth: string
+    maxWidth: string,
+    extra: object = {}
   ): Promise<void> {
     const result = await firstValueFrom(
       this.dialog
         .open(component, {
-          data: { model, viewMode },
+          data: { model, viewMode, ...extra },
           width: '100%',
           maxWidth: `min(${maxWidth}, calc(100vw - 24px))`,
           disableClose: true,

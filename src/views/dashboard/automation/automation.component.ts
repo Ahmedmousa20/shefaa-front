@@ -4,8 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { catchError, EMPTY, forkJoin, startWith, Subject, merge, switchMap } from 'rxjs';
-import { AUTOMATION_TRIGGERS, AUTOMATION_UNITS } from '@/constants/automation';
+import { AUTOMATION_TRIGGERS, AUTOMATION_UNITS, AUTOMATION_VISIT_TYPES } from '@/constants/automation';
 import { AutomationTrigger, WhatsAppTemplateStatus } from '@/enums/automation.enum';
+import { VisitType } from '@/enums/visit-type.enum';
 import { AutomationRule } from '@/models/clinic/automation-rule';
 import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
 import { MessagePreviewPipe } from '@/pipes/message-preview.pipe';
@@ -40,9 +41,11 @@ export class AutomationComponent {
   protected readonly failed = signal(false);
   protected readonly reload$ = new Subject<void>();
 
+  protected readonly visitTypes = AUTOMATION_VISIT_TYPES;
   protected readonly triggers = AUTOMATION_TRIGGERS;
   protected readonly units = AUTOMATION_UNITS;
   protected readonly Trigger = AutomationTrigger;
+  protected readonly VisitType = VisitType;
   protected readonly TextStatus = WhatsAppTemplateStatus;
 
   constructor() {
