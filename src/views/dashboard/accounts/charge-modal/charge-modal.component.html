@@ -32,7 +32,7 @@
         <input pInputText id="charge-date" type="date" [max]="today" formControlName="date" />
       </app-form-field>
       @if (!charge) {
-        <app-form-field optional label="ACCOUNTS.PAID_NOW" for="charge-paid" [control]="form.controls.paidNow">
+        <app-form-field [optional]="!canAttach || !attachment()" label="ACCOUNTS.PAID_NOW" for="charge-paid" [control]="form.controls.paidNow">
           <input pInputText id="charge-paid" type="number" inputmode="decimal" min="0" step="any" formControlName="paidNow" />
         </app-form-field>
         <app-form-field label="ACCOUNTS.METHOD">

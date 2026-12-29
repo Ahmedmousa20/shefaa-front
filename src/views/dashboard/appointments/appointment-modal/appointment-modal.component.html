@@ -73,7 +73,7 @@
       </label>
       @if (canAttach) {
         <div class="sm:col-span-2">
-          <app-attachment-picker [(file)]="attachment" />
+          <app-attachment-picker [file]="attachment()" (fileChange)="attach($event)" />
           @if (model.hasPaymentAttachment && !attachment()) {
             <button type="button" class="mt-2 font-semibold text-primary hover:underline" (click)="attachments.open({ appointmentId: model.id })">
               <i class="pi pi-paperclip" aria-hidden="true"></i> {{ 'ACCOUNTS.OPEN_ATTACHMENT' | translate }}

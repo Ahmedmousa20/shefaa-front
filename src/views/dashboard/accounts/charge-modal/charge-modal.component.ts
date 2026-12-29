@@ -70,10 +70,8 @@ export class ChargeModalComponent {
     return (amount ?? 0) - (paidNow ?? 0);
   }
 
-  // Only for money that is paid now, by a transfer
   protected get canAttach(): boolean {
-    const { paidNow, paymentMethod } = this.form.value;
-    return !this.charge && !!paidNow && paymentMethod === PaymentMethod.Electronic;
+    return !this.charge && this.form.value.paymentMethod === PaymentMethod.Electronic;
   }
 
   protected choosePatient(patient: { id: number; name: string } | undefined): void {
@@ -83,9 +81,10 @@ export class ChargeModalComponent {
 
   protected save(): void {
     this.form.markAllAsTouched();
+    this.checkPaidNow();
     this.patientMissing.set(!this.charge && !this.patient());
     if (this.form.invalid || this.patientMissing() || this.remaining < 0) {
-      focusFirstInvalid(this.host.nativeElement);
+      setTimeout(() => focusFirstInvalid(this.host.nativeElement));
       return;
     }
 
@@ -110,6 +109,13 @@ export class ChargeModalComponent {
         this.toast.show('error', getApiErrorKey(error, 'COMMON.ERROR_OCCURRED'));
       },
     });
+  }
+
+  // A transfer file belongs to a payment, so with one the paid amount is needed
+  private checkPaidNow(): void {
+    const { paidNow } = this.form.controls;
+    paidNow.updateValueAndValidity();
+    if (this.canAttach && this.attachment() && !paidNow.value) paidNow.setErrors({ required: true });
   }
 
   protected close(): void {

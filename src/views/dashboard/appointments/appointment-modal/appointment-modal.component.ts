@@ -71,7 +71,7 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
   // The booking is for a patient chosen from the clinic's files
   protected readonly isRegistered = signal(false);
 
-  // The transfer, when the fee is paid now electronically
+  // The transfer of a fee that is paid electronically
   protected readonly attachment = signal<File | null>(null);
 
   protected readonly paymentStatus = PaymentStatus;
@@ -104,6 +104,10 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
     this.freeSlots.watch(this.form, this.isCreateMode ? null : this.model);
     this.loadBranches();
     this.loadPaymentMethods();
+    // An unpaid fee has no transfer
+    this.form.get('paymentStatus')!.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((status) => {
+      if (status === PaymentStatus.Unpaid) this.attachment.set(null);
+    });
   }
 
   // The patient's own details are edited in the patient's file
@@ -165,8 +169,13 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
   }
 
   protected get canAttach(): boolean {
-    const { paymentStatus, paymentMethod } = this.form.value;
-    return paymentStatus === PaymentStatus.Paid && paymentMethod === PaymentMethod.Electronic;
+    return this.form.value.paymentMethod === PaymentMethod.Electronic;
+  }
+
+  // A transfer means that the fee is paid
+  protected attach(file: File | null): void {
+    this.attachment.set(file);
+    if (file) this.form.get('paymentStatus')!.setValue(PaymentStatus.Paid);
   }
 
   // False stops the save, so a booking isn't saved without the file that was attached to it
