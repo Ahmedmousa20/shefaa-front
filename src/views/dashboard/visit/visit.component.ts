@@ -1,10 +1,10 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Textarea } from 'primeng/textarea';
-import { catchError, EMPTY, forkJoin, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, EMPTY, forkJoin, map, merge, of, Subject, switchMap } from 'rxjs';
 import { AppointmentStatus } from '@/enums/appointment-status.enum';
 import { Gender } from '@/enums/gender.enum';
 import { PrescriptionBranding } from '@/enums/prescription-branding.enum';
@@ -48,6 +48,12 @@ const LAST_VISITS_SHOWN = 3;
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
 })
 export class VisitComponent implements HasUnsavedChanges {
+  // Given by the current visit page. On its own, this page reads the appointment from the link.
+  readonly appointmentId = input<number>();
+  // Someone else ended the visit while it was open here
+  readonly hasEnded = input(false);
+  readonly finished = output<void>();
+
   private appointmentService = inject(AppointmentService);
   private patientService = inject(PatientService);
   private settings = inject(DoctorSettingService);
@@ -66,7 +72,9 @@ export class VisitComponent implements HasUnsavedChanges {
   protected readonly busy = signal<'save' | 'print' | 'finish' | null>(null);
   protected readonly retry$ = new Subject<void>();
 
-  protected readonly isCompleted = computed(() => this.appointment()?.status === AppointmentStatus.Completed);
+  protected readonly isCompleted = computed(
+    () => this.hasEnded() || this.appointment()?.status === AppointmentStatus.Completed
+  );
   protected readonly lastVisits = computed(() => this.otherVisits().slice(0, LAST_VISITS_SHOWN));
   protected readonly lastItems = computed(
     () => this.otherVisits().find((visit) => visit.prescription?.items.length)?.prescription!.items ?? []
@@ -88,10 +96,9 @@ export class VisitComponent implements HasUnsavedChanges {
 
   constructor() {
     const route = inject(ActivatedRoute);
-    this.retry$
+    merge(toObservable(this.appointmentId), this.retry$)
       .pipe(
-        startWith(undefined),
-        switchMap(() => this.load(Number(route.snapshot.paramMap.get('appointmentId')))),
+        switchMap(() => this.load(this.appointmentId() ?? Number(route.snapshot.paramMap.get('appointmentId')))),
         takeUntilDestroyed()
       )
       .subscribe(({ appointment, patient, visits, branding }) => {
@@ -134,7 +141,9 @@ export class VisitComponent implements HasUnsavedChanges {
     this.appointmentService.changeStatus(this.appointment()!.id, 'complete').subscribe({
       next: () => {
         this.toast.show('success', 'VISITS.FINISHED');
-        this.router.navigate(['/dashboard/queue']);
+        this.finished.emit();
+        // The next patient. Inside the current visit page this changes nothing.
+        this.router.navigate(['/dashboard/current-visit']);
       },
       error: (error) => this.fail(error),
     });

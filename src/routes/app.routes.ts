@@ -163,6 +163,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'current-visit',
+        canActivate: [doctorGuard],
+        canDeactivate: [unsavedChangesGuard],
+        data: { title: 'NAV.CURRENT_VISIT' },
+        loadComponent: () =>
+          import('../views/dashboard/current-visit/current-visit.component').then((m) => m.CurrentVisitComponent),
+      },
+      {
         path: 'visits/:appointmentId',
         canActivate: [doctorGuard],
         canDeactivate: [unsavedChangesGuard],

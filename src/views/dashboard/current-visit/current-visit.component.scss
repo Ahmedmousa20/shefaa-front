@@ -1,0 +1,13 @@
+// Stays in sight under the page header, because the doctor may be writing at the end of a long page
+.ended {
+  position: sticky;
+  top: 8.25rem;
+  z-index: var(--z-sticky);
+  flex-wrap: wrap;
+  align-items: center;
+  margin-block-end: 1.25rem;
+
+  @media (min-width: 1024px) {
+    top: 5.75rem;
+  }
+}

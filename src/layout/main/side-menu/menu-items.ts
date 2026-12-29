@@ -22,6 +22,7 @@ export const CLINIC_MENU: MenuGroup[] = [
     label: 'NAV.DAILY_WORK',
     items: [
       { label: 'NAV.DASHBOARD', icon: 'pi-th-large', link: '/dashboard/overview' },
+      { label: 'NAV.CURRENT_VISIT', icon: 'pi-file-edit', link: '/dashboard/current-visit' },
       { label: 'NAV.QUEUE', icon: 'pi-list-check', link: '/dashboard/queue', roles: STAFF },
       { label: 'NAV.APPOINTMENTS', icon: 'pi-calendar', link: '/dashboard/appointments', roles: STAFF },
       { label: 'NAV.PATIENTS', icon: 'pi-users', link: '/dashboard/patients', roles: STAFF },

@@ -1,0 +1,43 @@
+@if (opened(); as appointment) {
+  @if (hasEnded()) {
+    <div class="notice warning ended" role="status">
+      <i class="pi pi-user" aria-hidden="true"></i>
+      <p class="me-auto">
+        @if (inside(); as patient) {
+          {{ 'CURRENT_VISIT.ANOTHER_INSIDE' | translate: { patientName: patient.patientName } }}
+        } @else {
+          {{ 'CURRENT_VISIT.ENDED' | translate }}
+        }
+      </p>
+      <button type="button" class="btn btn-sm secondary-btn" (click)="leaveEndedVisit()">
+        {{ (inside() ? 'CURRENT_VISIT.OPEN' : 'CURRENT_VISIT.SHOW_NEXT') | translate }}
+      </button>
+    </div>
+  }
+  <app-visit [appointmentId]="appointment.id" [hasEnded]="hasEnded()" (finished)="finish()" />
+} @else if (queue()) {
+  @if (failed()) {
+    <p class="notice warning mb-5" role="status"><i class="pi pi-exclamation-triangle mt-1" aria-hidden="true"></i>{{ 'QUEUE.STALE' | translate }}</p>
+  }
+  <div class="card">
+    <app-empty-state icon="pi-user" title="CURRENT_VISIT.NOBODY_INSIDE" hint="CURRENT_VISIT.NOBODY_INSIDE_HINT">
+      @if (next(); as patient) {
+        <p class="w-full text-lg font-bold text-heading">{{ 'CURRENT_VISIT.NEXT' | translate }} <bdi>{{ patient.patientName }}</bdi></p>
+        <button type="button" class="btn btn-lg primary-btn" [disabled]="starting()" (click)="start(patient)">
+          <i class="pi" [class]="starting() ? 'pi-spin pi-spinner' : 'pi-sign-in flip-rtl'" aria-hidden="true"></i>{{ 'APPOINTMENTS.START_EXAM' | translate }}
+        </button>
+      } @else {
+        <p class="w-full text-muted">{{ 'QUEUE.NO_WAITING' | translate }}</p>
+      }
+      <a class="btn btn-lg secondary-btn" routerLink="/dashboard/queue">{{ 'NAV.QUEUE' | translate }}</a>
+    </app-empty-state>
+  </div>
+} @else if (failed()) {
+  <div class="card">
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn secondary-btn" (click)="refresh()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  </div>
+} @else {
+  <div class="card"><app-list-skeleton [rows]="6" /></div>
+}
