@@ -126,7 +126,8 @@
     "UNSAVED_CHANGES": "You have changes that aren't saved. They will be lost if you leave.",
     "LEAVE": "Leave without saving",
     "STAY": "Keep editing",
-    "NO_CONNECTION": "Can’t reach the server. Check your internet and try again."
+    "NO_CONNECTION": "Can’t reach the server. Check your internet and try again.",
+    "PRINT": "Print"
   },
   "SIDE_MENU": {
     "DASHBOARD": "Dashboard",
@@ -358,7 +359,8 @@
     "HISTORY": "Bookings and visits",
     "BOOKINGS": "Bookings",
     "NO_BOOKINGS": "This patient has no bookings",
-    "NO_CHRONIC": "None"
+    "NO_CHRONIC": "None",
+    "AGE_COL": "Age"
   },
   "BRANCHES": {
     "TITLE": "Branches",
@@ -1400,7 +1402,21 @@
     "CONTACTED": "Contacted",
     "MARK_CONTACTED": "Mark as contacted",
     "REOPEN": "Back to waiting",
-    "CLINIC_TYPE": "Clinic type"
+    "CLINIC_TYPE": "Clinic type",
+    "DRUGS": "Drugs",
+    "DRUG_SEARCH": "Name or active ingredient",
+    "DRUG_GENERIC": "Active ingredient",
+    "DRUG_FORM": "Form",
+    "DRUG_MANUFACTURER": "Manufacturer",
+    "DRUGS_IMPORT": "Upload a CSV file",
+    "DRUGS_UPDATE_NOW": "Update from the source",
+    "DRUGS_UPDATED_AT": "Last update:",
+    "DRUGS_NEVER_UPDATED": "The list hasn't been updated yet.",
+    "DRUGS_FILE_HINT": "Columns of the file:",
+    "DRUGS_SOURCE": "The list updates itself every week from:",
+    "DRUGS_RESULT": "{{added}} added, {{updated}} updated, {{rejected}} rejected.",
+    "DRUGS_ROW": "Row",
+    "DRUGS_CREDIT": "The eg-drugs list is by Mahmoud Mohamed, licensed under"
   },
   "PLAN": {
     "LIMIT_REACHED": "You've reached your plan's limit. Change your plan to add more",
@@ -1421,7 +1437,8 @@
   },
   "PATIENT": {
     "MOBILE_EXISTS": "A patient with this mobile number already exists",
-    "DISEASES_TOO_LONG": "Up to 20 diseases of 100 characters each."
+    "DISEASES_TOO_LONG": "Up to 20 diseases of 100 characters each.",
+    "INVALID_BIRTH_DATE": "Enter a valid birth date"
   },
   "FILE": {
     "REQUIRED": "Choose a file",
@@ -1452,17 +1469,15 @@
     "BREADCRUMB": "Breadcrumb"
   },
   "VISIT": {
-    "EMPTY": "Write the visit notes or a prescription.",
+    "EMPTY": "Write the diagnosis, a prescription or a request.",
     "NOT_STARTED": "The examination hasn't started yet.",
-    "TEXT_TOO_LONG": "The text is too long. Use up to 5000 characters."
+    "TEXT_TOO_LONG": "The text is too long. Use up to 5000 characters.",
+    "REQUESTS_TOO_LONG": "Up to 50 requests of 200 characters each."
   },
   "VISITS": {
-    "EDITOR_TITLE": "Visit notes and prescription",
-    "EDITOR_SUBTITLE": "Only the doctor can see what is written here.",
     "NOTES": "Visit notes",
     "NOTES_PLACEHOLDER": "Complaint, diagnosis and plan",
     "PRESCRIPTION": "Prescription",
-    "PRESCRIPTION_HINT": "One medicine on each line. Leave it empty for no prescription.",
     "WRITE": "Write visit",
     "EDIT": "Edit visit",
     "PRINT": "Print prescription",
@@ -1473,7 +1488,27 @@
     "CONSULTATION_HINT": "It is booked in the appointments as a follow-up. Its messages start after this visit is completed.",
     "CONSULTATION_TIME_REQUIRED": "Choose the day and time of the consultation, or turn it off.",
     "CONSULTATION_CANCELLED": "The consultation is cancelled when you save.",
-    "CONSULTATION_AT": "Consultation:"
+    "CONSULTATION_AT": "Consultation:",
+    "TITLE": "Examination",
+    "DIAGNOSIS": "Diagnosis and notes",
+    "CONTINUE": "Continue the examination",
+    "REQUESTS": "Lab and radiology requests",
+    "LABS": "Lab tests",
+    "RADIOLOGY": "Radiology",
+    "LABS_PLACEHOLDER": "Test name, then Enter",
+    "RADIOLOGY_PLACEHOLDER": "Scan name, then Enter",
+    "REQUESTS_HINT": "They are printed with the prescription.",
+    "LAST_VISITS": "Last visits",
+    "NO_LAST_VISITS": "No earlier visits.",
+    "ALL_VISITS": "Open the full patient file",
+    "FINISH": "End the examination",
+    "FINISHED": "The examination has ended",
+    "SAVE_ONLY": "Save only",
+    "SAVE_AND_PRINT": "Save and print",
+    "NOTHING_TO_PRINT": "Saved. There is no prescription or request to print.",
+    "ENDED_NOTICE": "This examination has ended. You can still edit it, and every change in the prescription is logged with the version before it.",
+    "NOT_STARTED_HINT": "Start the examination from the queue first.",
+    "NOT_FOUND": "This appointment doesn't exist"
   },
   "REFERRAL": {
     "SENT": "Referral saved. Thank you!",
@@ -1675,5 +1710,119 @@
     "ANSWER_1": "The vaccination card and any recent tests.",
     "QUESTION_2": "When is the follow-up?",
     "ANSWER_2": "The doctor decides during the visit."
+  },
+  "PRESCRIPTION": {
+    "DRUG_NAME": "Drug name",
+    "DRUG_PLACEHOLDER": "Type the first two letters, in Arabic or English",
+    "OWN_DRUG": "Your drug",
+    "ADD_TYPED": "Not listed? Add “{{name}}” to your drugs",
+    "SEARCH_FAILED": "The search isn't working now. Go on with the name you typed.",
+    "DOSE": "Dose",
+    "FREQUENCY": "Frequency",
+    "TIMING": "Timing",
+    "DURATION": "Duration",
+    "INSTRUCTIONS": "Instructions for the patient",
+    "INSTRUCTIONS_HINT": "Written from the choices, in Arabic. You can edit it.",
+    "LINE_OUTDATED": "You edited the instructions by hand, and they differ from the choices.",
+    "USE_CHOICES": "Write them from the choices",
+    "ADD_DRUG": "Add the drug",
+    "UPDATE_DRUG": "Save the change",
+    "REPEAT_LAST": "Repeat the last prescription",
+    "OLD_TEXT": "An older prescription, written as text",
+    "EMPTY": "Add at least one drug.",
+    "DRUG_REQUIRED": "Write the drug's name.",
+    "TOO_MANY": "A prescription takes up to 30 drugs.",
+    "TEXT_TOO_LONG": "A text in the prescription is too long. Shorten it and try again.",
+    "CANNOT_REMOVE": "A prescription can't be removed after the examination has ended. You can edit it."
+  },
+  "DRUG": {
+    "FORM_0": "Other",
+    "FORM_1": "Tablets",
+    "FORM_2": "Capsules",
+    "FORM_3": "Syrup",
+    "FORM_4": "Drops",
+    "FORM_5": "Cream or gel",
+    "FORM_6": "Injection",
+    "FORM_7": "Suppository",
+    "FORM_8": "Sachets",
+    "FORM_9": "Spray",
+    "FILE_NO_NAMES": "The file has no column for the drug names. Check the column names in the first line.",
+    "FILE_NOT_UTF8": "Save the file from Excel as CSV UTF-8 and upload it again.",
+    "NO_SOURCE": "No online source is set.",
+    "SOURCE_DOWN": "The source isn't answering now. Your list stays as it is.",
+    "ROW_NO_NAME": "has no name",
+    "ROW_TOO_LONG": "has a text that is too long",
+    "ROW_REPEATED": "is repeated in the same file"
+  },
+  "DOSAGE": {
+    "FOR": "لمدة {{duration}}",
+    "FREQUENCY": [
+      "مرة يوميًا",
+      "مرتين يوميًا",
+      "3 مرات يوميًا",
+      "كل 8 ساعات",
+      "كل 12 ساعة",
+      "عند اللزوم"
+    ],
+    "TIMING": [
+      "قبل الأكل",
+      "بعد الأكل",
+      "على الريق",
+      "قبل النوم"
+    ],
+    "DURATION": [
+      "3 أيام",
+      "5 أيام",
+      "أسبوع",
+      "10 أيام",
+      "أسبوعين",
+      "شهر"
+    ],
+    "DOSE": {
+      "0": [
+        "قرص",
+        "كبسولة",
+        "5 مل",
+        "دهان"
+      ],
+      "1": [
+        "نصف قرص",
+        "قرص",
+        "قرصين"
+      ],
+      "2": [
+        "كبسولة",
+        "كبسولتين"
+      ],
+      "3": [
+        "2.5 مل",
+        "5 مل",
+        "10 مل"
+      ],
+      "4": [
+        "نقطة",
+        "نقطتين",
+        "3 نقط",
+        "5 نقط"
+      ],
+      "5": [
+        "دهان طبقة رقيقة"
+      ],
+      "6": [
+        "حقنة عضل",
+        "حقنة وريد",
+        "حقنة تحت الجلد"
+      ],
+      "7": [
+        "لبوسة"
+      ],
+      "8": [
+        "كيس على نصف كوب ماء"
+      ],
+      "9": [
+        "بخة",
+        "بختين"
+      ]
+    }
   }
 }

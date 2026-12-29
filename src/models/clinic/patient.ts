@@ -14,6 +14,8 @@ export class Patient extends BaseCrudModel<Patient, any, number> {
   name!: string;
   mobile!: string;
   gender?: Gender | null;
+  // "yyyy-MM-dd"
+  birthDate?: string | null;
   patientCode?: string;
   creationDate!: string;
   chronicDiseases?: string[];
@@ -27,6 +29,7 @@ export class Patient extends BaseCrudModel<Patient, any, number> {
       name: [this.name, [Validators.required, notBlank, Validators.minLength(2), Validators.maxLength(200)]],
       mobile: [this.mobile, [Validators.required, mobileNumber]],
       gender: [this.gender ?? null],
+      birthDate: [this.birthDate ?? null],
       chronicDiseases: [this.chronicDiseases ?? [], [diseaseList]],
       whatsappOptIn: [this.whatsappOptIn ?? false],
     };

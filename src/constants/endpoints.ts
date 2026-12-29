@@ -14,6 +14,7 @@ export const ENDPOINTS = {
   PATIENT: 'patients',
   APPOINTMENT: 'appointments',
   VISIT: 'visits',
+  DRUG: 'drugs',
   PRESCRIPTION: 'prescriptions',
   ASSISTANT: 'assistants',
   SUBSCRIPTION: 'subscriptions',
@@ -35,6 +36,7 @@ export const ENDPOINTS = {
     DEMO_REQUEST: 'admin/demo-requests',
     CITY: 'admin/cities',
     SPECIALTY: 'admin/specialties',
+    DRUG: 'admin/drugs',
   },
   DASHBOARD: {
     OVERVIEW: 'dashboard/overview',

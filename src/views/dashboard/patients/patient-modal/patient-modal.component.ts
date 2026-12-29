@@ -13,6 +13,7 @@ import { DialogLayoutComponent } from '@/shared/dialog-layout/dialog-layout.comp
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
 import { SegmentedComponent } from '@/shared/segmented/segmented.component';
 import { getApiErrorKey } from '@/utils/api-response';
+import { clinicToday } from '@/utils/clinic-day';
 import { focusFirstInvalid } from '@/utils/focus-first-invalid';
 
 @Component({
@@ -31,6 +32,7 @@ export class PatientModalComponent extends BasePopupComponent<Patient> {
 
   protected isCreateMode = true;
   protected readonly saving = signal(false);
+  protected readonly today = clinicToday();
   protected readonly genders = [
     { label: 'PATIENTS.MALE', value: Gender.Male },
     { label: 'PATIENTS.FEMALE', value: Gender.Female },
@@ -63,7 +65,7 @@ export class PatientModalComponent extends BasePopupComponent<Patient> {
 
   override prepareModel(model: Patient, form: FormGroup): Patient {
     this.saving.set(true);
-    return Object.assign(model.clone<Patient>(), form.value);
+    return Object.assign(model.clone<Patient>(), form.value, { birthDate: form.value.birthDate || null });
   }
 
   override saveFail(error: Error): void {

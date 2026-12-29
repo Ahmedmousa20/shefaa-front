@@ -1,10 +1,11 @@
 import { Location } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { PrescriptionBranding } from '@/enums/prescription-branding.enum';
+import { VisitRequestType } from '@/enums/visit-request-type.enum';
 import { Visit } from '@/models/clinic/visit';
 import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
 import { AuthService } from '@/services/auth/auth.service';
@@ -28,6 +29,14 @@ export class PrescriptionPrintComponent {
   protected readonly visit = signal<Visit | null>(null);
   protected readonly qualifications = signal<string[]>([]);
   protected readonly failed = signal(false);
+  protected readonly requestGroups = computed(() =>
+    [
+      { title: 'VISITS.LABS', type: VisitRequestType.Lab },
+      { title: 'VISITS.RADIOLOGY', type: VisitRequestType.Radiology },
+    ]
+      .map(({ title, type }) => ({ title, requests: this.visit()?.requests.filter(({ requestType }) => requestType === type) ?? [] }))
+      .filter(({ requests }) => requests.length)
+  );
   protected readonly branding = PrescriptionBranding;
 
   constructor() {
@@ -41,7 +50,7 @@ export class PrescriptionPrintComponent {
       ),
     })
       .pipe(
-        map((loaded) => (loaded.visit.prescription ? loaded : null)),
+        map((loaded) => (loaded.visit.prescription || loaded.visit.requests.length ? loaded : null)),
         catchError(() => of(null)),
         takeUntilDestroyed()
       )

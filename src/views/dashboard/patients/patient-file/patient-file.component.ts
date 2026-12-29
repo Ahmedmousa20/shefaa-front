@@ -5,11 +5,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, EMPTY, filter, forkJoin, map, merge, of, Subject, switchMap } from 'rxjs';
 import { AppointmentStatus } from '@/enums/appointment-status.enum';
 import { Gender } from '@/enums/gender.enum';
+import { VisitRequestType } from '@/enums/visit-request-type.enum';
 import { VisitType } from '@/enums/visit-type.enum';
 import { Appointment } from '@/models/clinic/appointment';
 import { Patient } from '@/models/clinic/patient';
 import { Visit } from '@/models/clinic/visit';
 import { PaginationParams } from '@/models/shared/pagination-params';
+import { AgePipe } from '@/pipes/age.pipe';
 import { InitialsPipe } from '@/pipes/initials.pipe';
 import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
 import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
@@ -31,7 +33,7 @@ const PAGE_SIZE = 20;
 @Component({
   selector: 'app-patient-file',
   imports: [
-    RouterLink, TranslatePipe, InitialsPipe, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe,
+    RouterLink, TranslatePipe, AgePipe, InitialsPipe, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe,
     EmptyStateComponent, ListSkeletonComponent, StatusBadgeComponent,
   ],
   templateUrl: './patient-file.component.html',
@@ -53,6 +55,7 @@ export class PatientFileComponent {
   private readonly visitByAppointment = computed(() => new Map(this.visits().map((visit) => [visit.fkAppointmentId, visit])));
 
   protected readonly gender = Gender;
+  protected readonly requestType = VisitRequestType;
   protected readonly visitType = VisitType;
   protected readonly retry$ = new Subject<void>();
 
@@ -79,11 +82,6 @@ export class PatientFileComponent {
 
   protected canWrite({ status }: Appointment): boolean {
     return this.isDoctor && (status === AppointmentStatus.WithDoctor || status === AppointmentStatus.Completed);
-  }
-
-  protected write(appointment: Appointment): void {
-    const visit = this.visitOf(appointment) ?? { fkAppointmentId: appointment.id };
-    this.dialogs.writeVisit(Object.assign(new Visit(), visit), appointment.fkBranchId);
   }
 
   protected loadMore(): void {

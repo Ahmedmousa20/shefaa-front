@@ -1,0 +1,60 @@
+<div class="grid gap-5" [formGroup]="form">
+  <app-form-field label="PRESCRIPTION.DRUG_NAME" for="drug-name" [control]="form.controls.drug">
+    <div (keydown.enter)="goToChoices($event)">
+      <p-autocomplete inputId="drug-name" formControlName="drug" optionLabel="name" [suggestions]="options()" [minLength]="2" [delay]="250"
+        scrollHeight="20rem" appendTo="body" [placeholder]="'PRESCRIPTION.DRUG_PLACEHOLDER' | translate"
+        (completeMethod)="search($event.query)" (onSelect)="goToChoices()">
+        <ng-template #item let-option>
+          @if (option.id) {
+            <span class="flex w-full flex-wrap items-baseline justify-between gap-x-4">
+              <span class="min-w-0">
+                <bdi class="font-semibold text-heading">{{ option.name }}</bdi>
+                @if (option.nameAr) { <bdi class="ms-2 text-[0.8125rem] text-muted">{{ option.nameAr }}</bdi> }
+              </span>
+              @if (option.isOwn) { <span class="status-badge info">{{ 'PRESCRIPTION.OWN_DRUG' | translate }}</span> }
+            </span>
+          } @else {
+            <span class="font-semibold text-primary"><i class="pi pi-plus me-2" aria-hidden="true"></i>{{ 'PRESCRIPTION.ADD_TYPED' | translate: { name: option.name } }}</span>
+          }
+        </ng-template>
+      </p-autocomplete>
+    </div>
+    @if (searchFailed()) {
+      <p class="field-error" role="status">{{ 'PRESCRIPTION.SEARCH_FAILED' | translate }}</p>
+    }
+  </app-form-field>
+
+  <!-- Enter anywhere below adds the drug -->
+  <div class="grid gap-5" (keydown.enter)="add($event)">
+    <div class="grid gap-5 lg:grid-cols-2">
+      <app-choice-chips #dose label="PRESCRIPTION.DOSE" formControlName="dose" [options]="'DOSAGE.DOSE.' + drugForm() | translate" />
+      <app-choice-chips label="PRESCRIPTION.FREQUENCY" formControlName="frequency" [options]="'DOSAGE.FREQUENCY' | translate" />
+      <app-choice-chips label="PRESCRIPTION.TIMING" formControlName="timing" [options]="'DOSAGE.TIMING' | translate" />
+      <app-choice-chips label="PRESCRIPTION.DURATION" formControlName="duration" [options]="'DOSAGE.DURATION' | translate" />
+    </div>
+    <div class="grid gap-5 lg:grid-cols-2">
+      <app-form-field label="PRESCRIPTION.INSTRUCTIONS" for="drug-instructions" hint="PRESCRIPTION.INSTRUCTIONS_HINT" [control]="form.controls.instructions">
+        <input pInputText id="drug-instructions" formControlName="instructions" dir="auto" autocomplete="off" />
+      </app-form-field>
+      <app-form-field optional label="COMMON.NOTES" for="drug-notes" [control]="form.controls.notes">
+        <input pInputText id="drug-notes" formControlName="notes" dir="auto" autocomplete="off" />
+      </app-form-field>
+    </div>
+  </div>
+
+  @if (isLineOutdated()) {
+    <div class="notice warning flex-wrap items-center" role="status">
+      <span class="me-auto">{{ 'PRESCRIPTION.LINE_OUTDATED' | translate }}</span>
+      <button type="button" class="btn btn-sm secondary-btn" (click)="useChoices()">{{ 'PRESCRIPTION.USE_CHOICES' | translate }}</button>
+    </div>
+  }
+
+  <div class="flex flex-wrap gap-2">
+    <button type="button" class="btn secondary-btn" (click)="add()">
+      <i class="pi" [class]="editedItem() ? 'pi-check' : 'pi-plus'" aria-hidden="true"></i>{{ (editedItem() ? 'PRESCRIPTION.UPDATE_DRUG' : 'PRESCRIPTION.ADD_DRUG') | translate }}
+    </button>
+    @if (editedItem()) {
+      <button type="button" class="btn ghost-btn" (click)="cancelled.emit()">{{ 'COMMON.CANCEL' | translate }}</button>
+    }
+  </div>
+</div>
