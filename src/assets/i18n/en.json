@@ -1527,7 +1527,8 @@
   "PATIENT": {
     "MOBILE_EXISTS": "A patient with this mobile number already exists",
     "DISEASES_TOO_LONG": "Up to 20 diseases of 100 characters each.",
-    "INVALID_BIRTH_DATE": "Enter a valid birth date"
+    "INVALID_BIRTH_DATE": "Enter a valid birth date",
+    "NOT_SAME_MOBILE": "Choose from the patients with the same mobile number."
   },
   "FILE": {
     "INVALID_IMAGE_OR_PDF": "The file must be a JPG or PNG picture, or a PDF",
@@ -1974,6 +1975,23 @@
     "LABS": "Lab tests",
     "RADIOLOGY": "Scans",
     "EMPTY": "No visits or documents yet",
-    "EMPTY_FILTER": "Nothing of this kind"
+    "EMPTY_FILTER": "Nothing of this kind",
+    "OTHER_DOCTOR": "with another doctor",
+    "OTHER_DOCTORS": "The record of this patient with other doctors",
+    "SAME_MOBILE": "Other doctors have the same mobile number. A family can share one number, so choose only who is the same patient.",
+    "CONFIRM_SAME": "Yes, the same patient",
+    "IS_LOGGED": "Opening the record is logged under your name.",
+    "CONFIRMED": "Visits with other doctors show here, to read only.",
+    "HIDDEN": "Only your specialty is shown. {{count}} from other specialties are hidden, and may include medicines the patient takes.",
+    "SHOW_ALL": "Show all specialties",
+    "ONLY_MY_SPECIALTY": "Only my specialty",
+    "PRINT": "Print or save as PDF",
+    "PRINTED_ON": "Printed on",
+    "SHOWN": "Printed:",
+    "ALL_SPECIALTIES": "All specialties",
+    "PARTIAL": "This is a part of the record, not all of it.",
+    "HIDDEN_PRINT": "{{count}} from other specialties are not printed.",
+    "PDF_NOT_PRINTED": "A PDF file is attached. Open it from the record to print it.",
+    "PICTURE_MISSING": "A picture could not be loaded."
   }
 }

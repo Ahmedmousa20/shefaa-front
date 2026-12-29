@@ -1,0 +1,106 @@
+<div class="toolbar">
+  <button type="button" class="btn ghost-btn" (click)="location.back()">
+    <i class="pi pi-arrow-left flip-rtl" aria-hidden="true"></i>{{ 'COMMON.BACK' | translate }}
+  </button>
+  @if (pictures()) {
+    <button type="button" class="btn primary-btn" (click)="print()">
+      <i class="pi pi-print" aria-hidden="true"></i>{{ 'RECORD.PRINT' | translate }}
+    </button>
+  }
+</div>
+
+@if (failed()) {
+  <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT" />
+} @else if (!pictures()) {
+  <div class="sheet"><app-list-skeleton [rows]="6" /></div>
+} @else {
+  @let person = record()!.patient;
+  @let isArabic = language.getCurrentLanguage() === 'ar';
+  <main class="sheet">
+    <header>
+      <div>
+        <p class="small">{{ 'RECORD.TITLE' | translate }}</p>
+        <h1><bdi>{{ person.name }}</bdi></h1>
+        <p>
+          <span class="ltr-text">{{ person.patientCode }}</span>
+          @if (person.gender !== undefined && person.gender !== null) { · {{ (person.gender === gender.Male ? 'PATIENTS.MALE' : 'PATIENTS.FEMALE') | translate }} }
+          @if (person.birthDate) { · {{ person.birthDate | age }} }
+        </p>
+        @if (person.chronicDiseases?.length) {
+          <p>{{ 'PATIENTS.CHRONIC_COL' | translate }}: <bdi>{{ person.chronicDiseases!.join(isArabic ? '، ' : ', ') }}</bdi></p>
+        }
+      </div>
+      <div class="printed-by">
+        <p><bdi>{{ user()?.displayName }}</bdi></p>
+        <p class="small">{{ 'RECORD.PRINTED_ON' | translate }} {{ today | localeDate }}</p>
+      </div>
+    </header>
+
+    <p class="scope">
+      {{ 'RECORD.SHOWN' | translate }}
+      <strong>{{ allSpecialties ? ('RECORD.ALL_SPECIALTIES' | translate) : isArabic ? sections()[0].specialty.nameAr : sections()[0].specialty.name }}</strong>
+      @if (filterLabel) { · <strong>{{ filterLabel | translate }}</strong> }
+      @if (filterLabel || otherCount()) { <br />{{ 'RECORD.PARTIAL' | translate }} }
+      @if (otherCount()) { {{ 'RECORD.HIDDEN_PRINT' | translate: { count: otherCount() | localeNumber } }} }
+    </p>
+
+    @for (section of sections(); track section.specialty.id) {
+      <section>
+        <h2>{{ isArabic ? section.specialty.nameAr : section.specialty.name }}</h2>
+        @for (group of section.groups; track group.key) {
+          <article>
+            <h3>
+              {{ group.date | localeDate }}
+              &ngsp;@if (group.visit; as visit) { · {{ (visit.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }} }
+              &ngsp;@if (group.source.isShared) { · {{ 'RECORD.OTHER_DOCTOR' | translate }} }
+            </h3>
+            @if (group.showNotes) {
+              <h4>{{ 'VISITS.DIAGNOSIS' | translate }}</h4>
+              <p class="text" dir="auto">{{ group.visit!.notes }}</p>
+            }
+            @if (group.showPrescription) {
+              @let prescription = group.visit!.prescription!;
+              <h4>{{ 'VISITS.PRESCRIPTION' | translate }}</h4>
+              @if (prescription.content) { <p class="text" dir="auto">{{ prescription.content }}</p> }
+              <ol>
+                @for (item of prescription.items; track $index) {
+                  <li>
+                    <bdi>{{ item.drugName }}</bdi>
+                    @if (item.instructions) { <p dir="auto">{{ item.instructions }}</p> }
+                    @if (item.notes) { <p class="small" dir="auto">{{ item.notes }}</p> }
+                  </li>
+                }
+              </ol>
+              @for (name of prescription.photos; track name) { <ng-container [ngTemplateOutlet]="file" [ngTemplateOutletContext]="{ $implicit: name }" /> }
+            }
+            @if (group.requests.length) {
+              <h4>{{ 'VISITS.REQUESTS' | translate }}</h4>
+              <ul>
+                @for (request of group.requests; track $index) {
+                  <li>{{ (request.requestType === requestType.Lab ? 'VISITS.LABS' : 'VISITS.RADIOLOGY') | translate }}: <bdi>{{ request.name }}</bdi></li>
+                }
+              </ul>
+            }
+            @for (document of group.documents; track document.id) {
+              <h4>{{ typeLabel(document.documentType) | translate }}: <bdi>{{ document.title }}</bdi> <span class="small">{{ document.documentDate | localeDate }}</span></h4>
+              @if (document.notes) { <p class="text" dir="auto">{{ document.notes }}</p> }
+              @for (name of document.files; track name) { <ng-container [ngTemplateOutlet]="file" [ngTemplateOutletContext]="{ $implicit: name }" /> }
+            }
+          </article>
+        } @empty {
+          <p class="small">{{ (filterLabel ? 'RECORD.EMPTY_FILTER' : 'RECORD.EMPTY') | translate }}</p>
+        }
+      </section>
+    }
+  </main>
+}
+
+<ng-template #file let-name>
+  @if (isPdf(name)) {
+    <p class="small">{{ 'RECORD.PDF_NOT_PRINTED' | translate }}</p>
+  } @else if (pictures()![name]) {
+    <img [src]="pictures()![name]" alt="" />
+  } @else {
+    <p class="small">{{ 'RECORD.PICTURE_MISSING' | translate }}</p>
+  }
+</ng-template>

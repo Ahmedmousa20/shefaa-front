@@ -19,7 +19,7 @@
 
 <ng-template #version let-shown>
   @if (shown.photos.length) {
-    <app-medical-files class="mt-3" path="prescriptions/photos" label="PRESCRIPTION.PHOTO" [files]="shown.photos" />
+    <app-medical-files class="mt-3" [path]="photosPath()" label="PRESCRIPTION.PHOTO" [files]="shown.photos" />
   }
   <ol class="mt-2 grid gap-2">
     @for (item of shown.items; track $index) {

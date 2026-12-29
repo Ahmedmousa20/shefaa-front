@@ -114,6 +114,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'dashboard/record-print/:id',
+    canActivate: [authGuard, doctorGuard],
+    loadComponent: () =>
+      import('../views/dashboard/patients/record-print/record-print.component').then(
+        (m) => m.RecordPrintComponent
+      ),
+  },
+  {
     path: 'dashboard',
     canActivate: [authGuard],
     loadComponent: () =>

@@ -17,7 +17,7 @@
     </div>
   }
   @default {
-    @let person = patient()!;
+    @let person = record()!.patient;
     <div class="mx-auto max-w-4xl">
       <header class="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0">
@@ -35,55 +35,36 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <a class="btn secondary-btn" [routerLink]="['/dashboard/patients', person.id]"><i class="pi pi-folder-open" aria-hidden="true"></i>{{ 'PATIENTS.FILE' | translate }}</a>
+          <a class="btn secondary-btn" [routerLink]="['/dashboard/record-print', person.id]" [queryParams]="{ type: filter(), all: allSpecialties() }"><i class="pi pi-print" aria-hidden="true"></i>{{ 'RECORD.PRINT' | translate }}</a>
           <button type="button" class="btn primary-btn" (click)="addDocument()"><i class="pi pi-plus" aria-hidden="true"></i>{{ 'DOCUMENT.ADD' | translate }}</button>
         </div>
       </header>
 
-      <app-segmented class="mb-5" label="RECORD.FILTER" [options]="filters" [(value)]="filter" />
+      <app-same-person [patientId]="person.id" />
 
-      @for (group of groups(); track group.key) {
-        <section class="mb-6">
-          <h2 class="mb-2 text-base">
-            {{ group.date | localeDate }}
-            @if (group.visit; as visit) {
-              <span class="font-normal text-muted">· {{ (visit.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</span>
-            }
-          </h2>
-          <div class="grid gap-3">
-            @if (group.visit?.notes && filter() === 'all') {
-              <article class="card">
-                <h3 class="text-sm">{{ 'VISITS.DIAGNOSIS' | translate }}</h3>
-                <p class="mt-1.5 whitespace-pre-line break-words" dir="auto">{{ group.visit!.notes }}</p>
-              </article>
-            }
-            @if (group.showPrescription) {
-              <article class="card">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h3 class="text-sm">{{ 'VISITS.PRESCRIPTION' | translate }}</h3>
-                  @if (isPrintable(group.visit!)) {
-                    <a class="btn btn-sm secondary-btn" [routerLink]="['/dashboard/prescription', group.visit!.id]"><i class="pi pi-print" aria-hidden="true"></i>{{ 'VISITS.PRINT' | translate }}</a>
-                  }
-                </div>
-                <app-prescription-view [prescription]="group.visit!.prescription!" />
-              </article>
-            }
-            @if (group.requests.length) {
-              <article class="card">
-                <h3 class="text-sm">{{ 'VISITS.REQUESTS' | translate }}</h3>
-                <p class="mt-2 flex flex-wrap gap-2">
-                  @for (request of group.requests; track $index) {
-                    <span class="status-badge" [class]="request.requestType === requestType.Lab ? 'info' : 'warning'"><bdi>{{ request.name }}</bdi></span>
-                  }
-                </p>
-              </article>
-            }
-            @for (document of group.documents; track document.id) {
-              <article class="card"><app-document-card [document]="document" [patient]="person" /></article>
-            }
-          </div>
+      <div class="mb-5 flex flex-wrap items-center gap-3">
+        <app-segmented label="RECORD.FILTER" [options]="filters" [(value)]="filter" />
+        @if (allSpecialties()) {
+          <button type="button" class="btn btn-sm ghost-btn" (click)="allSpecialties.set(false)"><i class="pi pi-filter" aria-hidden="true"></i>{{ 'RECORD.ONLY_MY_SPECIALTY' | translate }}</button>
+        }
+      </div>
+      @if (!allSpecialties() && otherCount()) {
+        <p class="notice warning mb-5 items-center" role="status">
+          <i class="pi pi-filter" aria-hidden="true"></i>
+          <span class="me-auto">{{ 'RECORD.HIDDEN' | translate: { count: otherCount() | localeNumber } }}</span>
+          <button type="button" class="btn btn-sm secondary-btn" (click)="allSpecialties.set(true)">{{ 'RECORD.SHOW_ALL' | translate }}</button>
+        </p>
+      }
+
+      @for (section of sections(); track section.specialty.id) {
+        <section class="mb-8">
+          <h2 class="mb-4 border-b border-line-strong pb-2 text-xl">{{ language.getCurrentLanguage() === 'ar' ? section.specialty.nameAr : section.specialty.name }}</h2>
+          @for (group of section.groups; track group.key) {
+            <app-record-group class="mb-6 block" [group]="group" [patient]="person" />
+          } @empty {
+            <div class="card"><app-empty-state icon="pi-folder-open" [title]="filter() === 'all' ? 'RECORD.EMPTY' : 'RECORD.EMPTY_FILTER'" /></div>
+          }
         </section>
-      } @empty {
-        <div class="card"><app-empty-state icon="pi-folder-open" [title]="filter() === 'all' ? 'RECORD.EMPTY' : 'RECORD.EMPTY_FILTER'" /></div>
       }
     </div>
   }

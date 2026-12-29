@@ -2,7 +2,8 @@ import { Component, computed, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, switchMap } from 'rxjs';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
-import { DOCUMENT_TYPES, MedicalDocument } from '@/models/clinic/medical-document';
+import { DOCUMENT_TYPES } from '@/models/clinic/medical-document';
+import { RecordDocument } from '@/models/clinic/patient-record';
 import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
 import { AuthService } from '@/services/auth/auth.service';
 import { ClinicDialogsService } from '@/services/clinic/clinic-dialogs.service';
@@ -20,7 +21,10 @@ import { getApiErrorKey } from '@/utils/api-response';
   templateUrl: './document-card.component.html',
 })
 export class DocumentCardComponent {
-  readonly document = input.required<MedicalDocument>();
+  readonly document = input.required<RecordDocument>();
+  readonly filesPath = input('medical-documents/files');
+  // Off for the document of another doctor
+  readonly editable = input(true);
   readonly patient = input.required<{ id: number; name: string }>();
 
   private service = inject(MedicalDocumentService);
@@ -29,12 +33,13 @@ export class DocumentCardComponent {
   private sharedService = inject(SharedService);
   private toast = inject(ToastService);
 
-  protected readonly isDoctor = inject(AuthService).isDoctor();
+  private readonly isDoctor = inject(AuthService).isDoctor();
+  protected readonly canEdit = computed(() => this.isDoctor && this.editable());
   protected readonly type = computed(() => DOCUMENT_TYPES.find(({ value }) => value === this.document().documentType)!);
 
   protected edit(): void {
     const { id, name } = this.patient();
-    this.dialogs.editDocument({ patient: { id, name }, document: this.document() });
+    this.dialogs.editDocument({ patient: { id, name }, document: { ...this.document(), fkPatientId: id } });
   }
 
   protected delete(): void {

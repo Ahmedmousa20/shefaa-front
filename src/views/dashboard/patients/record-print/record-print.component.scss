@@ -1,0 +1,140 @@
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+:host {
+  display: block;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  background: var(--color-page);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  max-width: 210mm;
+  margin: 0 auto 1rem;
+}
+
+// Paper is light, whatever the theme of the screen
+.sheet {
+  --sheet-ink: #16243a;
+  --sheet-muted: #5a6779;
+  --sheet-line: #cdd5df;
+
+  max-width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 14mm;
+  background: #fff;
+  color: var(--sheet-ink);
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+  print-color-adjust: exact;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: inherit;
+  break-after: avoid;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block-end: 5mm;
+  border-block-end: 2px solid var(--sheet-ink);
+
+  h1 {
+    font-size: 1.5rem;
+  }
+}
+
+.printed-by {
+  text-align: end;
+}
+
+.scope {
+  margin-block: 4mm;
+  padding: 3mm 4mm;
+  border: 1px solid var(--sheet-line);
+  border-radius: var(--radius-lg);
+}
+
+h2 {
+  margin-block: 7mm 3mm;
+  font-size: 1.25rem;
+}
+
+article {
+  padding-block: 4mm;
+  border-block-start: 1px solid var(--sheet-line);
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+h4 {
+  margin-block-start: 3mm;
+  font-size: 0.9375rem;
+}
+
+ol,
+ul {
+  padding-inline-start: 1.25rem;
+}
+
+ol {
+  list-style: decimal;
+}
+
+ul {
+  list-style: disc;
+}
+
+li,
+img {
+  break-inside: avoid;
+}
+
+img {
+  max-width: 100%;
+  max-height: 200mm;
+  margin-block-start: 3mm;
+  border: 1px solid var(--sheet-line);
+}
+
+.text {
+  white-space: pre-line;
+}
+
+.small {
+  color: var(--sheet-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+@media print {
+  :host {
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .toolbar {
+    display: none;
+  }
+
+  .sheet {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+}

@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, input, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Prescription, PrescriptionChange } from '@/models/clinic/prescription';
+import { PrescriptionChange, ReadPrescription } from '@/models/clinic/prescription';
 import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
 import { PrescriptionService } from '@/services/clinic/prescription.service';
 import { MedicalFilesComponent } from '@/shared/medical-files/medical-files.component';
@@ -13,7 +13,9 @@ import { MedicalFilesComponent } from '@/shared/medical-files/medical-files.comp
   templateUrl: './prescription-view.component.html',
 })
 export class PrescriptionViewComponent {
-  readonly prescription = input.required<Prescription>();
+  readonly prescription = input.required<ReadPrescription>();
+  // The end point that keeps the photos
+  readonly photosPath = input('prescriptions/photos');
 
   private service = inject(PrescriptionService);
 

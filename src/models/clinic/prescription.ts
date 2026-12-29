@@ -17,7 +17,7 @@ export interface PrescriptionItem {
 }
 
 // There is something to print. A photo is of a paper that the patient already has.
-export function isPrintable({ prescription, requests }: { prescription?: Prescription | null; requests: unknown[] }): boolean {
+export function isPrintable({ prescription, requests }: { prescription?: ReadPrescription | null; requests: unknown[] }): boolean {
   return !!prescription?.items.length || !!prescription?.content || !!requests.length;
 }
 
@@ -33,6 +33,9 @@ export class Prescription {
   // Changes made after the end of the visit
   changesCount?: number;
 }
+
+// What there is to read in a prescription
+export type ReadPrescription = Omit<Prescription, 'brandingType'>;
 
 // How a prescription was before one of its changes
 export interface PrescriptionChange {

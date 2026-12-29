@@ -10,7 +10,7 @@
       @if (paper.assistantName) { · {{ 'DOCUMENT.ADDED_BY' | translate }} <bdi>{{ paper.assistantName }}</bdi> }
     </p>
   </div>
-  @if (isDoctor) {
+  @if (canEdit()) {
     <div class="flex gap-1">
       <button type="button" class="table-action-gray-btn" (click)="edit()" [attr.aria-label]="('COMMON.EDIT' | translate) + ': ' + paper.title"><i class="pi pi-pencil" aria-hidden="true"></i></button>
       <button type="button" class="table-action-gray-btn" (click)="delete()" [attr.aria-label]="('COMMON.DELETE' | translate) + ': ' + paper.title"><i class="pi pi-trash" aria-hidden="true"></i></button>
@@ -20,7 +20,7 @@
 @if (paper.notes) { <p class="mt-2 whitespace-pre-line break-words" dir="auto">{{ paper.notes }}</p> }
 <!-- The files are loaded once the card is on the screen, because a patient can have many -->
 @defer (on viewport) {
-  <app-medical-files class="mt-3" path="medical-documents/files" [label]="type().label" [files]="paper.files" />
+  <app-medical-files class="mt-3" [path]="filesPath()" [label]="type().label" [files]="paper.files" />
 } @placeholder {
   <div class="mt-3 h-24"></div>
 }
