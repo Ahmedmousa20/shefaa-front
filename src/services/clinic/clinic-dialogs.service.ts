@@ -22,9 +22,11 @@ export class ClinicDialogsService {
   private planUsage = inject(PlanUsageService);
   private sharedService = inject(SharedService);
 
-  // For a known patient the form starts with their name and mobile
+  // For a known patient the form starts with them chosen
   newBooking(patient?: Patient): Promise<void> {
-    const model = Object.assign(new Appointment(), patient && { patientName: patient.name, patientMobile: patient.mobile });
+    const model = Object.assign(new Appointment(), patient && {
+      fkPatientId: patient.id, patientName: patient.name, patientMobile: patient.mobile,
+    });
     return this.openBooking(model, ViewModeEnum.CREATE);
   }
 

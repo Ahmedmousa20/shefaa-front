@@ -1,7 +1,6 @@
-import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
 import { Patient } from '@/models/clinic/patient';
@@ -11,7 +10,7 @@ import { PatientService } from '@/services/clinic/patient.service';
 const MIN_LENGTH = 2;
 const MAX_RESULTS = 6;
 
-// Finds a patient by name, mobile or code from any page, and opens the patients page on it
+// Finds a patient by name, mobile or code. The page around it decides what to do with the patient.
 @Component({
   selector: 'app-patient-search',
   imports: [ReactiveFormsModule, TranslatePipe],
@@ -21,7 +20,12 @@ const MAX_RESULTS = 6;
 export class PatientSearchComponent {
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private patientService = inject(PatientService);
-  private router = inject(Router);
+
+  // Names the elements of the list, for a page that shows two of these at once
+  readonly listId = input('patient-search-results');
+  readonly picked = output<Patient>();
+  // Enter without choosing a patient: what the user typed
+  readonly searched = output<string>();
 
   protected readonly query = new FormControl('', { nonNullable: true });
   protected readonly results = signal<Patient[]>([]);
@@ -54,14 +58,15 @@ export class PatientSearchComponent {
     else if (event.key === 'Enter') {
       const patient = this.results()[this.active()];
       if (patient) this.select(patient);
-      else this.showAll();
+      else this.searchAll();
     } else if (event.key === 'Escape') this.open.set(false);
     else return;
     event.preventDefault();
   }
 
   protected select(patient: Patient): void {
-    this.goTo(patient.mobile);
+    this.clear();
+    this.picked.emit(patient);
   }
 
   protected reopen(): void {
@@ -75,15 +80,13 @@ export class PatientSearchComponent {
     if (target instanceof Node && !this.host.nativeElement.contains(target)) this.open.set(false);
   }
 
-  private showAll(): void {
+  private searchAll(): void {
     const search = this.query.value.trim();
-    if (search) this.goTo(search);
+    if (search) this.searched.emit(search);
   }
 
-  private goTo(search: string): void {
-    this.query.setValue('', { emitEvent: false });
-    this.open.set(false);
-    this.router.navigate(['/dashboard/patients'], { queryParams: { search } });
+  clear(): void {
+    this.query.setValue('');
   }
 
   private find(search: string) {

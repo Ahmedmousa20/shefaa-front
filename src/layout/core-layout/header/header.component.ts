@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InitialsPipe } from '@/pipes/initials.pipe';
 import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
@@ -10,7 +10,7 @@ import { SharedService } from '@/services/shared.service';
 import { ThemeService } from '@/services/shared/theme.service';
 import { BrandLogoComponent } from '@/shared/brand-logo/brand-logo.component';
 import { LanguageSwitchComponent } from '@/shared/language-switch/language-switch.component';
-import { PatientSearchComponent } from '../patient-search/patient-search.component';
+import { PatientSearchComponent } from '@/shared/patient-search/patient-search.component';
 
 @Component({
   selector: 'app-header',
@@ -24,6 +24,7 @@ import { PatientSearchComponent } from '../patient-search/patient-search.compone
 export class HeaderComponent {
   private sharedService = inject(SharedService);
   private authService = inject(AuthService);
+  private router = inject(Router);
   protected readonly dialogs = inject(ClinicDialogsService);
   protected readonly theme = inject(ThemeService);
 
@@ -33,6 +34,10 @@ export class HeaderComponent {
 
   protected get today(): Date {
     return new Date();
+  }
+
+  protected openPatients(search: string): void {
+    this.router.navigate(['/dashboard/patients'], { queryParams: { search } });
   }
 
   protected toggleSideMenu(): void {

@@ -1,13 +1,13 @@
 import { Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Textarea } from 'primeng/textarea';
 import { ToggleSwitch } from 'primeng/toggleswitch';
-import { merge, startWith } from 'rxjs';
+import { catchError, map, merge, Observable, of, startWith, switchMap } from 'rxjs';
 import { BasePopupComponent } from '@/abstracts/base-components/base-popup/base-popup.component';
 import { BookingSource } from '@/enums/booking-source.enum';
 import { PaymentMethod } from '@/enums/payment-method.enum';
@@ -16,17 +16,21 @@ import { ViewModeEnum } from '@/enums/view-mode-enum';
 import { VisitType } from '@/enums/visit-type.enum';
 import { Appointment } from '@/models/clinic/appointment';
 import { Branch } from '@/models/clinic/branch';
+import { Patient } from '@/models/clinic/patient';
 import { DoctorSettingService } from '@/services/clinic/doctor-setting.service';
 import { BranchService } from '@/services/clinic/branch.service';
 import { FreeSlotsService } from '@/services/clinic/free-slots.service';
+import { PatientService } from '@/services/clinic/patient.service';
 import { DayPickerComponent } from '@/shared/day-picker/day-picker.component';
 import { DialogLayoutComponent } from '@/shared/dialog-layout/dialog-layout.component';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
+import { PatientSearchComponent } from '@/shared/patient-search/patient-search.component';
 import { SegmentedComponent } from '@/shared/segmented/segmented.component';
 import { SlotPickerComponent } from '@/shared/slot-picker/slot-picker.component';
 import { getApiErrorKey } from '@/utils/api-response';
 import { addDays, clinicToday } from '@/utils/clinic-day';
 import { focusFirstInvalid } from '@/utils/focus-first-invalid';
+import { SameMobileAnswer, SameMobileDialogComponent } from '../same-mobile-dialog/same-mobile-dialog.component';
 
 const DAYS_SHOWN = 7;
 
@@ -34,7 +38,8 @@ const DAYS_SHOWN = 7;
   selector: 'app-appointment-modal',
   imports: [
     ReactiveFormsModule, TranslatePipe, InputText, Select, Textarea, ToggleSwitch,
-    DayPickerComponent, DialogLayoutComponent, FormFieldComponent, SegmentedComponent, SlotPickerComponent,
+    DayPickerComponent, DialogLayoutComponent, FormFieldComponent, PatientSearchComponent, SegmentedComponent,
+    SlotPickerComponent,
   ],
   templateUrl: './appointment-modal.component.html',
   styleUrl: './appointment-modal.component.scss',
@@ -47,7 +52,9 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
   private data = inject<{ model: Appointment; viewMode: ViewModeEnum }>(MAT_DIALOG_DATA);
   private fb = inject(FormBuilder);
   private branchService = inject(BranchService);
+  private patientService = inject(PatientService);
   private settingService = inject(DoctorSettingService);
+  private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly freeSlots = inject(FreeSlotsService);
@@ -58,6 +65,8 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
   protected readonly branchesFailed = signal(false);
   protected readonly isTimeOptional = signal(false);
   protected readonly saving = signal(false);
+  // The booking is for a patient chosen from the clinic's files
+  protected readonly isRegistered = signal(false);
 
   protected readonly paymentStatus = PaymentStatus;
   protected readonly visitTypes = [
@@ -83,15 +92,34 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
 
   override buildForm(): void {
     this.form = this.fb.group(this.model.buildForm());
-    // The patient's own details are edited in the patient's file
-    if (!this.isCreateMode) {
-      this.form.get('patientName')!.disable();
-      this.form.get('patientMobile')!.disable();
-    }
+    this.isRegistered.set(!!this.model.fkPatientId);
+    if (this.isRegistered()) this.lockPatient();
     this.watchTimeRule();
     this.freeSlots.watch(this.form, this.isCreateMode ? null : this.model);
     this.loadBranches();
     this.loadPaymentMethods();
+  }
+
+  // The patient's own details are edited in the patient's file
+  private lockPatient(): void {
+    this.form.get('patientName')!.disable();
+    this.form.get('patientMobile')!.disable();
+  }
+
+  protected choosePatient(patient: Patient): void {
+    this.model.fkPatientId = patient.id;
+    this.form.patchValue({ patientName: patient.name, patientMobile: patient.mobile });
+    this.lockPatient();
+    this.isRegistered.set(true);
+  }
+
+  protected clearPatient(): void {
+    this.model.fkPatientId = 0;
+    this.form.get('patientName')!.reset();
+    this.form.get('patientMobile')!.reset();
+    this.form.get('patientName')!.enable();
+    this.form.get('patientMobile')!.enable();
+    this.isRegistered.set(false);
   }
 
   // Both stay on offer when this fails, and the API has the last word
@@ -121,14 +149,55 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
     });
   }
 
-  override beforeSave(_: Appointment, form: FormGroup): boolean {
-    if (form.invalid) setTimeout(() => focusFirstInvalid(this.host.nativeElement));
-    return form.valid;
+  override beforeSave(_: Appointment, form: FormGroup): Observable<boolean> | boolean {
+    if (form.invalid) {
+      setTimeout(() => focusFirstInvalid(this.host.nativeElement));
+      return false;
+    }
+    return this.isRegistered() || this.checkMobile();
+  }
+
+  // Asks when the mobile belongs to a patient with another name. False stops the save.
+  private checkMobile(): Observable<boolean> {
+    const { patientName, patientMobile } = this.form.getRawValue();
+    this.model.isNewPatient = false;
+    this.saving.set(true);
+
+    return this.patientService.getByMobile(patientMobile).pipe(
+      switchMap((patients) => {
+        const isKnownName = patients.some(({ name }) => name.toLowerCase() === patientName.trim().toLowerCase());
+        return !patients.length || isKnownName ? of(true) : this.askWhichPatient(patientName, patients);
+      }),
+      catchError((error) => {
+        this.saveFail(error);
+        return of(false);
+      })
+    );
+  }
+
+  private askWhichPatient(name: string, patients: Patient[]): Observable<boolean> {
+    return this.dialog
+      .open<SameMobileDialogComponent, unknown, SameMobileAnswer>(SameMobileDialogComponent, {
+        data: { name, patients },
+        width: '100%',
+        maxWidth: 'min(480px, calc(100vw - 24px))',
+        direction: this.direction,
+        ariaLabelledBy: 'same-mobile-title',
+      })
+      .afterClosed()
+      .pipe(
+        map((answer) => {
+          if (answer === 'new') this.model.isNewPatient = true;
+          else if (answer) this.choosePatient(answer);
+          else this.saving.set(false);
+          return !!answer;
+        })
+      );
   }
 
   override prepareModel(model: Appointment, form: FormGroup): Appointment {
     this.saving.set(true);
-    return Object.assign(model.clone<Appointment>(), form.value);
+    return Object.assign(model.clone<Appointment>(), form.getRawValue());
   }
 
   override saveFail(error: Error): void {

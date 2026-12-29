@@ -1,10 +1,22 @@
 <app-dialog-layout [title]="isCreateMode ? 'BOOKING.TITLE' : 'BOOKING.EDIT_TITLE'" [subtitle]="isCreateMode ? 'BOOKING.SUBTITLE' : ''" (closed)="close()">
   <form id="booking-form" class="grid gap-5" [formGroup]="form" (ngSubmit)="save$.next()" novalidate>
+    @if (isCreateMode) {
+      @if (isRegistered()) {
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-hover px-5 py-3">
+          <span><i class="pi pi-check-circle text-primary" aria-hidden="true"></i> {{ 'BOOKING.REGISTERED_PATIENT' | translate }}</span>
+          <button type="button" class="btn secondary-btn" (click)="clearPatient()">{{ 'BOOKING.CHANGE_PATIENT' | translate }}</button>
+        </div>
+      } @else {
+        <app-form-field label="BOOKING.FIND_PATIENT" hint="BOOKING.FIND_PATIENT_HINT">
+          <app-patient-search listId="booking-patient-results" (picked)="choosePatient($event)" />
+        </app-form-field>
+      }
+    }
     <div class="grid gap-5 sm:grid-cols-2">
       <app-form-field label="BOOKING.PATIENT_NAME" for="booking-name" [control]="form.get('patientName')">
         <input pInputText id="booking-name" formControlName="patientName" autocomplete="off" [placeholder]="'BOOKING.PATIENT_NAME_PLACEHOLDER' | translate" />
       </app-form-field>
-      <app-form-field label="BOOKING.MOBILE" for="booking-mobile" [hint]="isCreateMode ? 'BOOKING.MOBILE_HINT' : ''" [control]="form.get('patientMobile')">
+      <app-form-field label="BOOKING.MOBILE" for="booking-mobile" [hint]="isRegistered() ? '' : 'BOOKING.MOBILE_HINT'" [control]="form.get('patientMobile')">
         <input pInputText id="booking-mobile" class="text-end" formControlName="patientMobile" type="tel" dir="ltr" autocomplete="off" [placeholder]="'BOOKING.MOBILE_PLACEHOLDER' | translate" />
       </app-form-field>
       <app-form-field label="BOOKING.BRANCH" for="booking-branch" [control]="form.get('fkBranchId')">

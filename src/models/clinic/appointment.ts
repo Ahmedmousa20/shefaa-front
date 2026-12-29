@@ -30,11 +30,13 @@ export class Appointment extends BaseCrudModel<Appointment, any, number> {
   notes?: string;
   feeAmount?: number;
   creationDate!: string;
-  // On create the API finds the patient by mobile, or adds a new one, from these two
+  // On create without fkPatientId, the API finds the patient or adds a new one from these two
   patientName?: string;
   patientMobile?: string;
   // Only on create
   whatsappOptIn?: boolean;
+  // Only on create: a new patient, even if the mobile belongs to someone else too
+  isNewPatient?: boolean;
   // joined
   branchName?: string;
 

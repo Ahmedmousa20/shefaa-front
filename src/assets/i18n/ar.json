@@ -1211,7 +1211,18 @@
     "SAVED": "تم حفظ الحجز",
     "NOT_TODAY": "يوم الحجز ده لسه مجاش",
     "NOTES_TOO_LONG": "الملاحظات طويلة، أقصى حد ١٠٠٠ حرف",
-    "PAYMENT_NOT_ACCEPTED": "العيادة مش بتقبل طريقة الدفع دي. غيّرها من الإعدادات."
+    "PAYMENT_NOT_ACCEPTED": "العيادة مش بتقبل طريقة الدفع دي. غيّرها من الإعدادات.",
+    "FIND_PATIENT": "مريض متسجّل عندك؟",
+    "FIND_PATIENT_HINT": "اختاره وبياناته هتتملي لوحدها. لو مريض جديد، اكتب اسمه ورقمه تحت.",
+    "REGISTERED_PATIENT": "مريض متسجّل، والحجز هيتضاف في ملفه",
+    "CHANGE_PATIENT": "مريض تاني",
+    "SAME_MOBILE_TITLE": "الرقم ده متسجّل باسم تاني",
+    "SAME_MOBILE_TEXT": "كتبت اسم «{{name}}». الحجز ده لمين؟",
+    "SAME_MOBILE_EXISTING": "نفس المريض، والحجز هيتضاف في ملفه",
+    "SAME_MOBILE_NEW": "مريض جديد بنفس الرقم",
+    "SAME_MOBILE_NEW_HINT": "هيتفتح ملف جديد باسم «{{name}}»",
+    "SAME_MOBILE_BACK": "رجوع للحجز",
+    "MOBILE_OF_ANOTHER_PATIENT": "الرقم ده متسجّل باسم مريض تاني. احفظ تاني عشان تختار المريض."
   },
   "PUBLIC_PAGE": {
     "NAVBAR_SERVICES": "الخدمات",

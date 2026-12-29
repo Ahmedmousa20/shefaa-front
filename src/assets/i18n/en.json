@@ -1199,7 +1199,18 @@
     "SAVED": "Booking saved",
     "NOT_TODAY": "This appointment's day hasn't come yet",
     "NOTES_TOO_LONG": "Notes can't be longer than 1000 characters",
-    "PAYMENT_NOT_ACCEPTED": "The clinic doesn’t take this payment method. Change it in the settings."
+    "PAYMENT_NOT_ACCEPTED": "The clinic doesn’t take this payment method. Change it in the settings.",
+    "FIND_PATIENT": "Already a patient?",
+    "FIND_PATIENT_HINT": "Choose them and their details fill in. For a new patient, type the name and mobile below.",
+    "REGISTERED_PATIENT": "Registered patient. The booking goes in their file",
+    "CHANGE_PATIENT": "Another patient",
+    "SAME_MOBILE_TITLE": "This number belongs to another name",
+    "SAME_MOBILE_TEXT": "You typed “{{name}}”. Who is this booking for?",
+    "SAME_MOBILE_EXISTING": "The same patient. The booking goes in their file",
+    "SAME_MOBILE_NEW": "A new patient with the same number",
+    "SAME_MOBILE_NEW_HINT": "A new file opens for “{{name}}”",
+    "SAME_MOBILE_BACK": "Back to the booking",
+    "MOBILE_OF_ANOTHER_PATIENT": "This number belongs to another patient. Save again to choose the patient."
   },
   "PUBLIC_PAGE": {
     "NAVBAR_SERVICES": "Services",

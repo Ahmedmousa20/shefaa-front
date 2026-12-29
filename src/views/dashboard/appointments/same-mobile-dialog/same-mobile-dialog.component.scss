@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  max-height: calc(100dvh - 3rem);
+  overflow-y: auto;
+}
+
+.choice {
+  display: grid;
+  gap: 0.125rem;
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  text-align: start;
+
+  &:hover {
+    background: var(--color-hover);
+  }
+
+  strong {
+    color: var(--color-heading);
+  }
+}
