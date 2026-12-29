@@ -1,0 +1,69 @@
+@if (isMobile && sidebarVisible) {
+  <div class="sidebar-backdrop" (click)="closeSidebar()" aria-hidden="true"></div>
+}
+<aside
+  class="sidebar"
+  [class.is-open]="sidebarVisible"
+  [class.is-collapsed]="collapsed"
+  [attr.inert]="sidebarVisible ? null : ''"
+  [cdkTrapFocus]="isMobile && sidebarVisible"
+  (keydown.escape)="isMobile && closeSidebar()"
+>
+  <div class="sidebar-header">
+    <a [routerLink]="homeLink" class="rounded-sm" (click)="isMobile && closeSidebar()">
+      <app-brand-logo [markOnly]="collapsed" />
+    </a>
+    <button
+      #closeButton
+      type="button"
+      class="grid size-8 place-items-center rounded-full text-muted hover:bg-sunken"
+      (click)="isMobile ? closeSidebar() : toggleSidebar()"
+      [attr.aria-label]="(isMobile ? 'COMMON.CLOSE' : collapsed ? 'SHELL.EXPAND' : 'SHELL.COLLAPSE') | translate"
+      [attr.aria-expanded]="isMobile ? null : !collapsed"
+    >
+      <i class="pi flip-rtl text-sm" [class]="isMobile ? 'pi-times' : collapsed ? 'pi-chevron-right' : 'pi-chevron-left'" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav" [attr.aria-label]="'COMMON.MENU' | translate">
+    @for (group of menu; track group.label) {
+      <div class="menu-group">
+        <h2 class="menu-group-label">{{ group.label | translate }}</h2>
+        <ul>
+          @for (item of group.items; track item.link) {
+            <li>
+              <a
+                class="menu-item"
+                [routerLink]="item.link"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                [attr.title]="collapsed ? (item.label | translate) : null"
+                (click)="isMobile && closeSidebar()"
+              >
+                <span class="menu-icon"><i class="pi" [class]="isLocked(item) ? 'pi-lock' : item.icon" aria-hidden="true"></i></span>
+                <span class="menu-label">{{ item.label | translate }}</span>
+                @if (isLocked(item)) {
+                  <span class="sr-only">({{ 'COMMON.LOCKED' | translate }})</span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="flex items-center gap-3 px-1">
+      <span class="avatar" aria-hidden="true">{{ user()?.displayName | initials }}</span>
+      <div class="menu-label min-w-0">
+        <p class="truncate font-bold text-heading"><bdi>{{ user()?.displayName }}</bdi></p>
+        <p class="truncate text-xs text-muted">{{ specialty }}</p>
+      </div>
+    </div>
+    <button type="button" class="menu-item mt-3" (click)="logout()" [attr.title]="collapsed ? ('NAV.LOGOUT' | translate) : null">
+      <span class="menu-icon"><i class="pi pi-sign-out flip-rtl" aria-hidden="true"></i></span>
+      <span class="menu-label">{{ 'NAV.LOGOUT' | translate }}</span>
+    </button>
+  </div>
+</aside>

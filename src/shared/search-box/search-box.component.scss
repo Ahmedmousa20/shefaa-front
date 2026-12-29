@@ -1,0 +1,26 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+// The browser's own clear button sits on the wrong side in RTL
+input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.clear {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-full);
+  color: var(--color-muted);
+  transform: translateY(-50%);
+
+  &:hover {
+    color: var(--color-heading);
+  }
+}

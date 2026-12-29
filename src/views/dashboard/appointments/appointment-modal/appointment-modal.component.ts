@@ -1,0 +1,155 @@
+import { Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { TranslatePipe } from '@ngx-translate/core';
+import { InputText } from 'primeng/inputtext';
+import { Select } from 'primeng/select';
+import { Textarea } from 'primeng/textarea';
+import { ToggleSwitch } from 'primeng/toggleswitch';
+import { merge, startWith } from 'rxjs';
+import { BasePopupComponent } from '@/abstracts/base-components/base-popup/base-popup.component';
+import { BookingSource } from '@/enums/booking-source.enum';
+import { PaymentMethod } from '@/enums/payment-method.enum';
+import { PaymentStatus } from '@/enums/payment-status.enum';
+import { ViewModeEnum } from '@/enums/view-mode-enum';
+import { VisitType } from '@/enums/visit-type.enum';
+import { Appointment } from '@/models/clinic/appointment';
+import { Branch } from '@/models/clinic/branch';
+import { DoctorSettingService } from '@/services/clinic/doctor-setting.service';
+import { BranchService } from '@/services/clinic/branch.service';
+import { FreeSlotsService } from '@/services/clinic/free-slots.service';
+import { DayPickerComponent } from '@/shared/day-picker/day-picker.component';
+import { DialogLayoutComponent } from '@/shared/dialog-layout/dialog-layout.component';
+import { FormFieldComponent } from '@/shared/form-field/form-field.component';
+import { SegmentedComponent } from '@/shared/segmented/segmented.component';
+import { SlotPickerComponent } from '@/shared/slot-picker/slot-picker.component';
+import { getApiErrorKey } from '@/utils/api-response';
+import { addDays, clinicToday } from '@/utils/clinic-day';
+import { focusFirstInvalid } from '@/utils/focus-first-invalid';
+
+const DAYS_SHOWN = 7;
+
+@Component({
+  selector: 'app-appointment-modal',
+  imports: [
+    ReactiveFormsModule, TranslatePipe, InputText, Select, Textarea, ToggleSwitch,
+    DayPickerComponent, DialogLayoutComponent, FormFieldComponent, SegmentedComponent, SlotPickerComponent,
+  ],
+  templateUrl: './appointment-modal.component.html',
+  styleUrl: './appointment-modal.component.scss',
+  providers: [FreeSlotsService],
+})
+export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
+  declare model: Appointment;
+  declare form: FormGroup;
+
+  private data = inject<{ model: Appointment; viewMode: ViewModeEnum }>(MAT_DIALOG_DATA);
+  private fb = inject(FormBuilder);
+  private branchService = inject(BranchService);
+  private settingService = inject(DoctorSettingService);
+  private destroyRef = inject(DestroyRef);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly freeSlots = inject(FreeSlotsService);
+
+  protected isCreateMode = true;
+  protected days: string[] = [];
+  protected readonly branches = signal<Branch[]>([]);
+  protected readonly branchesFailed = signal(false);
+  protected readonly isTimeOptional = signal(false);
+  protected readonly saving = signal(false);
+
+  protected readonly paymentStatus = PaymentStatus;
+  protected readonly visitTypes = [
+    { label: 'BOOKING.CONSULTATION', value: VisitType.Consultation },
+    { label: 'BOOKING.FOLLOWUP', value: VisitType.FollowUp },
+  ];
+  protected readonly bookingSources = [
+    { label: 'BOOKING.WALKIN', value: BookingSource.WalkIn },
+    { label: 'BOOKING.PHONE', value: BookingSource.Phone },
+  ];
+  protected readonly paymentMethods = signal([
+    { label: 'BOOKING.CASH', value: PaymentMethod.Cash },
+    { label: 'BOOKING.ELECTRONIC', value: PaymentMethod.Electronic },
+  ]);
+
+  override initPopup(): void {
+    this.model = this.data.model;
+    this.isCreateMode = this.data.viewMode === ViewModeEnum.CREATE;
+
+    const today = clinicToday();
+    this.days = Array.from({ length: DAYS_SHOWN }, (_, index) => addDays(today, index));
+  }
+
+  override buildForm(): void {
+    this.form = this.fb.group(this.model.buildForm());
+    // The patient's own details are edited in the patient's file
+    if (!this.isCreateMode) {
+      this.form.get('patientName')!.disable();
+      this.form.get('patientMobile')!.disable();
+    }
+    this.watchTimeRule();
+    this.freeSlots.watch(this.form, this.isCreateMode ? null : this.model);
+    this.loadBranches();
+    this.loadPaymentMethods();
+  }
+
+  // Both stay on offer when this fails, and the API has the last word
+  private loadPaymentMethods(): void {
+    this.settingService.getPaymentMethods().subscribe({
+      next: ({ acceptCash, acceptElectronic }) => {
+        const control = this.form.get('paymentMethod')!;
+        const accepted = { [PaymentMethod.Cash]: acceptCash, [PaymentMethod.Electronic]: acceptElectronic };
+        // A saved appointment keeps a method that was turned off later
+        const own = this.isCreateMode ? null : control.value;
+        this.paymentMethods.update((methods) => methods.filter(({ value }) => accepted[value] || value === own));
+        if (!this.paymentMethods().some(({ value }) => value === control.value)) control.setValue(this.paymentMethods()[0].value);
+      },
+      error: () => {},
+    });
+  }
+
+  protected loadBranches(): void {
+    this.branchesFailed.set(false);
+    this.branchService.load().subscribe({
+      next: (branches) => {
+        this.branches.set(branches.filter((branch) => branch.isActive || branch.id === this.model.fkBranchId));
+        const branchControl = this.form.get('fkBranchId')!;
+        if (!branchControl.value && this.branches().length) branchControl.setValue(this.branches()[0].id);
+      },
+      error: () => this.branchesFailed.set(true),
+    });
+  }
+
+  override beforeSave(_: Appointment, form: FormGroup): boolean {
+    if (form.invalid) setTimeout(() => focusFirstInvalid(this.host.nativeElement));
+    return form.valid;
+  }
+
+  override prepareModel(model: Appointment, form: FormGroup): Appointment {
+    this.saving.set(true);
+    return Object.assign(model.clone<Appointment>(), form.value);
+  }
+
+  override saveFail(error: Error): void {
+    this.saving.set(false);
+    this.toastr.show('error', getApiErrorKey(error, 'COMMON.ERROR_OCCURRED'));
+    // Someone may have taken the time while the form was open
+    this.freeSlots.reload();
+  }
+
+  override afterSave(): void {
+    this.toastr.show('success', this.isCreateMode ? 'BOOKING.SAVED' : 'COMMON.SAVED_SUCCESSFULLY');
+  }
+
+  // A walk-in can join today's queue without a time
+  private watchTimeRule(): void {
+    merge(this.form.get('bookingSource')!.valueChanges, this.form.get('appointmentDate')!.valueChanges)
+      .pipe(startWith(null), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const { bookingSource, appointmentDate } = this.form.getRawValue();
+        this.isTimeOptional.set(bookingSource === BookingSource.WalkIn && appointmentDate === clinicToday());
+        this.form.get('timeSlot')!.updateValueAndValidity();
+      });
+  }
+}

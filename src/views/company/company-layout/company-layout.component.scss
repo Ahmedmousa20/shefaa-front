@@ -1,0 +1,26 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-surface);
+}
+
+main {
+  flex: 1;
+  outline: none;
+}
+
+.skip {
+  position: absolute;
+  z-index: var(--z-drawer);
+  inset-block-start: -4rem;
+  inset-inline-start: 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+
+  &:focus {
+    inset-block-start: 1rem;
+  }
+}

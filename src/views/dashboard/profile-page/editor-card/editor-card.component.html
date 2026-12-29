@@ -1,0 +1,10 @@
+<section class="card !p-0" [attr.aria-labelledby]="key()">
+  <header>
+    <span class="icon"><i class="pi" [class]="icon()" aria-hidden="true"></i></span>
+    <div class="min-w-0">
+      <h2 [id]="key()" class="text-base">{{ title() | translate }}</h2>
+      <p class="text-[0.8125rem] text-muted">{{ hint() | translate }}</p>
+    </div>
+  </header>
+  <ng-content />
+</section>

@@ -1,0 +1,19 @@
+/* RTL Support for Shefaa */
+[dir="rtl"] {
+  .p-datatable .p-datatable-thead > tr > th,
+  .p-datatable .p-datatable-tbody > tr > td {
+    text-align: right;
+  }
+
+  .p-dialog .p-dialog-header {
+    direction: rtl;
+  }
+
+  .p-paginator {
+    direction: rtl;
+  }
+
+  .p-breadcrumb {
+    direction: rtl;
+  }
+}

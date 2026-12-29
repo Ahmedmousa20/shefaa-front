@@ -1,0 +1,10 @@
+<div class="grid justify-items-center px-6 py-10 text-center" [attr.role]="error() ? 'alert' : 'status'">
+  <span class="grid size-12 place-items-center rounded-lg border border-line bg-hover" [class]="error() ? 'text-danger-text' : 'text-muted'">
+    <i class="pi text-xl" [class]="error() ? 'pi-exclamation-triangle' : icon()" aria-hidden="true"></i>
+  </span>
+  <h3 class="mt-4 text-base">{{ title() | translate }}</h3>
+  @if (hint()) {
+    <p class="mt-1 max-w-md text-muted">{{ hint() | translate }}</p>
+  }
+  <div class="mt-5 flex flex-wrap justify-center gap-2 empty:hidden"><ng-content /></div>
+</div>

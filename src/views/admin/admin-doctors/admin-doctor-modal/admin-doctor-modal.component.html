@@ -1,0 +1,59 @@
+<div class="modal-container" [attr.dir]="direction">
+  <div class="p-4 sm:p-6">
+    <button type="button" class="dialog-close" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+    <h2 id="editor-dialog-title" class="text-lg font-semibold text-surface-900 mb-4">{{ 'ADMIN.NEW_DOCTOR' | translate }}</h2>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <app-form-field label="AUTH.DOCTOR_NAME" for="doctor-name" [control]="form.get('displayName')!">
+          <input id="doctor-name" pInputText fluid="true" formControlName="displayName" />
+        </app-form-field>
+        <app-form-field label="AUTH.SPECIALTY" for="doctor-specialty" [control]="form.get('specialtyId')!">
+          <p-select inputId="doctor-specialty" formControlName="specialtyId" [options]="specialties" optionValue="id"
+                    [optionLabel]="nameField" appendTo="body" class="w-full"></p-select>
+        </app-form-field>
+        <app-form-field label="AUTH.EMAIL" for="doctor-email" [control]="form.get('email')!">
+          <input id="doctor-email" pInputText fluid="true" formControlName="email" type="email" dir="ltr" />
+        </app-form-field>
+        <app-form-field label="AUTH.MOBILE_WHATSAPP" for="doctor-mobile" [control]="form.get('mobile')!">
+          <input id="doctor-mobile" pInputText fluid="true" formControlName="mobile" type="tel" dir="ltr" placeholder="01xxxxxxxxx" />
+        </app-form-field>
+        <app-form-field label="ADMIN.INITIAL_PASSWORD" for="doctor-password" hint="AUTH.MIN_8_CHARS" [control]="form.get('password')!">
+          <input id="doctor-password" pInputText fluid="true" formControlName="password" type="text" autocomplete="off" dir="ltr" />
+        </app-form-field>
+        <app-form-field label="AUTH.PAGE_URL" for="doctor-slug" hint="ADMIN.SLUG_HINT" [control]="form.get('slug')!">
+          <input id="doctor-slug" pInputText fluid="true" formControlName="slug" dir="ltr" placeholder="dr-ahmed" />
+        </app-form-field>
+        <app-form-field label="AUTH.CLINIC_NAME" for="doctor-clinic" [control]="form.get('clinicName')!">
+          <input id="doctor-clinic" pInputText fluid="true" formControlName="clinicName" />
+        </app-form-field>
+        <app-form-field label="AUTH.CITY" for="doctor-city" optional [control]="form.get('cityId')!">
+          <p-select inputId="doctor-city" formControlName="cityId" [options]="governorates" [group]="true" [optionGroupLabel]="nameField"
+                    optionGroupChildren="cities" optionValue="id" [optionLabel]="nameField" [filter]="true" filterBy="nameAr,name"
+                    [showClear]="true" appendTo="body" class="w-full"></p-select>
+        </app-form-field>
+        <app-form-field label="AUTH.ADDRESS" for="doctor-address" [control]="form.get('address')!">
+          <input id="doctor-address" pInputText fluid="true" formControlName="address" />
+        </app-form-field>
+        <app-form-field label="AUTH.YEARS_EXPERIENCE" for="doctor-experience" optional [control]="form.get('yearsOfExperience')!">
+          <input id="doctor-experience" pInputText fluid="true" formControlName="yearsOfExperience" type="number" min="0" />
+        </app-form-field>
+        <app-form-field label="AUTH.CONSULTATION_FEE" for="doctor-consultation-fee" [control]="form.get('consultationFee')!">
+          <input id="doctor-consultation-fee" pInputText fluid="true" formControlName="consultationFee" type="number" min="0" />
+        </app-form-field>
+        <app-form-field label="AUTH.FOLLOWUP_FEE" for="doctor-followup-fee" [control]="form.get('followupFee')!">
+          <input id="doctor-followup-fee" pInputText fluid="true" formControlName="followupFee" type="number" min="0" />
+        </app-form-field>
+      </div>
+      <p class="text-sm text-surface-500">{{ 'ADMIN.NEW_DOCTOR_HINT' | translate }}</p>
+      @if (submitted && form.invalid) {
+        <p class="text-sm text-red-700 mt-2" role="alert">{{ 'COMMON.VALIDATION_ERROR' | translate }}</p>
+      }
+      <div class="flex flex-wrap gap-3 justify-end mt-6 pt-4 border-t border-surface-200">
+        <button type="button" class="btn gray-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+        <button type="submit" class="btn primary-btn" [disabled]="saving">{{ 'COMMON.SAVE' | translate }}</button>
+      </div>
+    </form>
+  </div>
+</div>

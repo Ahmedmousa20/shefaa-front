@@ -1,0 +1,48 @@
+@if (locked()) {
+  <section class="card locked" aria-labelledby="team-title">
+    <span class="icon-circle" aria-hidden="true"><i class="pi pi-lock"></i></span>
+    <h1 id="team-title" class="mt-5 text-xl">{{ 'NAV.TEAM' | translate }}</h1>
+    <p class="mx-auto mt-3 max-w-md text-muted">{{ 'TEAM.LOCKED_MESSAGE' | translate }}</p>
+    <a routerLink="/dashboard/upgrade" class="btn primary-btn mt-6">{{ 'COMMON.SUBSCRIBE_NOW' | translate }}</a>
+  </section>
+} @else {
+  <app-page-header title="NAV.TEAM" subtitle="TEAM.SUBTITLE">
+    <button type="button" class="btn primary-btn" (click)="dialogs.editAssistant()">
+      <i class="pi pi-user-plus" aria-hidden="true"></i>{{ 'TEAM.ADD_ASSISTANT' | translate }}
+    </button>
+  </app-page-header>
+
+  <section class="workspace-panel" [attr.aria-label]="'NAV.TEAM' | translate">
+    @if (assistants(); as list) {
+      @if (limit()?.limit; as max) {
+        <p class="px-6 py-4 text-muted">{{ 'TEAM.USED' | translate }} {{ limit()!.used | localeNumber }} / {{ max | localeNumber }}</p>
+      }
+      <ul>
+        @for (assistant of list; track assistant.id) {
+          <li class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-6 py-4">
+            <div class="me-auto min-w-0">
+              <h2 class="text-base"><bdi>{{ assistant.name }}</bdi></h2>
+              <p class="break-all text-[0.8125rem] text-muted"><span class="ltr-text">{{ assistant.email }}</span></p>
+              <p class="text-[0.8125rem] text-muted">{{ 'TEAM.SINCE' | translate }} {{ assistant.creationDate | localeDate }}</p>
+            </div>
+            <span class="status-badge" [class.success]="assistant.isActive">{{ (assistant.isActive ? 'TEAM.ACTIVE' : 'TEAM.STOPPED') | translate }}</span>
+            <button type="button" class="btn btn-sm secondary-btn" (click)="dialogs.editAssistant(assistant)" [attr.aria-label]="('COMMON.EDIT' | translate) + ': ' + assistant.name">
+              <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'COMMON.EDIT' | translate }}
+            </button>
+            <button type="button" class="btn btn-sm ghost-btn" (click)="remove(assistant)" [attr.aria-label]="('COMMON.DELETE' | translate) + ': ' + assistant.name" [title]="'COMMON.DELETE' | translate">
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+          </li>
+        } @empty {
+          <li><app-empty-state icon="pi-users" title="TEAM.EMPTY" hint="TEAM.EMPTY_HINT" /></li>
+        }
+      </ul>
+    } @else if (failed()) {
+      <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+        <button type="button" class="btn secondary-btn" (click)="reload$.next()">{{ 'COMMON.RETRY' | translate }}</button>
+      </app-empty-state>
+    } @else {
+      <div class="p-6"><app-list-skeleton [rows]="3" /></div>
+    }
+  </section>
+}

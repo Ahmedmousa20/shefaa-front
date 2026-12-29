@@ -1,0 +1,41 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="grid gap-6">
+  <app-form-field label="AUTH.PAGE_URL" for="page-slug" [control]="slug">
+    <div class="slug" dir="ltr" [class.invalid]="slug.invalid && slug.touched">
+      @if (!urls.subdomainsEnabled) {
+        <span class="addon">{{ urls.domain }}/d/</span>
+      }
+      <input id="page-slug" formControlName="slug" autocomplete="off" autocapitalize="none" spellcheck="false" (input)="onInput()" />
+      @if (urls.subdomainsEnabled) {
+        <span class="addon">.{{ urls.domain }}</span>
+      }
+    </div>
+    <p class="field-hint empty:hidden" [class.text-success-text]="slug.valid" role="status">
+      {{ slug.pending ? ('AUTH.CHECKING_SLUG' | translate) : slug.valid ? ('AUTH.URL_AVAILABLE' | translate) : '' }}
+    </p>
+  </app-form-field>
+
+  <fieldset>
+    <legend class="label">{{ 'AUTH.PAGE_TEMPLATE' | translate }}</legend>
+    <div class="grid gap-2">
+      @for (template of templates; track template.value) {
+        <label class="template" [class.selected]="form.value.pageTemplate === template.value">
+          <p-radiobutton formControlName="pageTemplate" [value]="template.value" />
+          <span>
+            <strong class="block text-heading">{{ template.name | translate }}</strong>
+            <span class="text-sm text-muted">{{ template.desc | translate }}</span>
+          </span>
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <div class="flex gap-2">
+    <button type="button" class="btn btn-lg secondary-btn" [disabled]="isSubmitting()" (click)="goBack.emit(form.getRawValue())">{{ 'COMMON.BACK' | translate }}</button>
+    <button type="submit" class="btn btn-lg primary-btn flex-1" [disabled]="isSubmitting()">
+      @if (isSubmitting()) {
+        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      }
+      {{ (isSubmitting() ? 'AUTH.PUBLISHING' : 'AUTH.PUBLISH_MY_PAGE') | translate }}
+    </button>
+  </div>
+</form>

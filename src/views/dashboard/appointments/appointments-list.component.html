@@ -1,0 +1,71 @@
+<app-page-header title="APPOINTMENTS.PAGE_TITLE" subtitle="APPOINTMENTS.SUBTITLE">
+  <button type="button" class="btn primary-btn" (click)="dialogs.newBooking()">
+    <i class="pi pi-plus" aria-hidden="true"></i>{{ 'APPOINTMENTS.NEW_BOOKING' | translate }}
+  </button>
+</app-page-header>
+
+<section class="workspace-panel" [attr.aria-label]="'APPOINTMENTS.APPOINTMENTS_LIST' | translate" [attr.aria-busy]="loading">
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line px-5 py-4">
+    <app-segmented label="APPOINTMENTS.PERIOD" [options]="scopes" [(value)]="scope" (selected)="applyFilters()" />
+    @if (scope() === 'day') {
+      <app-day-stepper class="w-full sm:w-72" [(day)]="day" (dayChange)="applyFilters()" />
+    }
+    <app-search-box class="w-full lg:ms-auto lg:w-72" label="APPOINTMENTS.SEARCH_PLACEHOLDER" [(value)]="text" (valueChange)="applyFilters()" />
+  </div>
+  <div class="px-5 py-3">
+    <app-segmented label="APPOINTMENTS.STATUS" [options]="tabs" [(value)]="tab" (selected)="applyFilters()" />
+  </div>
+
+  @if (listLoadFailed) {
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn secondary-btn" (click)="reloadList()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  } @else {
+    <table class="data-table" [class.opacity-60]="loading">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'APPOINTMENTS.PATIENT' | translate }}</th>
+          <th scope="col">{{ 'DASHBOARD.TIME_COL' | translate }}</th>
+          <th scope="col">{{ 'APPOINTMENTS.TYPE' | translate }}</th>
+          <th scope="col">{{ 'APPOINTMENTS.STATUS' | translate }}</th>
+          <th scope="col">{{ 'APPOINTMENTS.PAYMENT' | translate }}</th>
+          <th scope="col"><span class="sr-only">{{ 'COMMON.ACTION' | translate }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (appointment of list; track appointment.id) {
+          <tr>
+            <td class="patient">
+              <span class="font-semibold text-heading"><bdi>{{ appointment.patientName }}</bdi></span>
+              @if (appointment.isUrgent) { <span class="status-badge danger ms-1">{{ 'APPOINTMENTS.URGENT' | translate }}</span> }
+              <span class="secondary"><span class="ltr-text">{{ appointment.patientMobile }}</span></span>
+            </td>
+            <td class="time">
+              @if (scope() !== 'day') { <span class="me-1">{{ appointment.appointmentDate | localeDate: 'weekday' }}</span> }
+              <span class="clock">{{ appointment.timeSlot | localeTime }}</span>
+              <span class="secondary"><bdi>{{ appointment.branchName }}</bdi></span>
+            </td>
+            <td class="type">{{ (appointment.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</td>
+            <td class="status"><app-status-badge [status]="appointment.status" /></td>
+            <td class="payment">
+              {{ (appointment.paymentStatus === paymentStatus.Paid ? 'COMMON.PAID' : 'COMMON.UNPAID') | translate }}
+              <span class="secondary">{{ appointment.feeAmount ?? 0 | localeNumber }} {{ 'COMMON.EGP' | translate }}</span>
+            </td>
+            <td class="actions"><app-appointment-actions [appointment]="appointment" (changed)="reloadList()" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!list.length) {
+      <app-empty-state icon="pi-calendar" title="APPOINTMENTS.NO_APPOINTMENTS" hint="APPOINTMENTS.NO_APPOINTMENTS_HINT">
+        <button type="button" class="btn primary-btn" (click)="dialogs.newBooking()">
+          <i class="pi pi-plus" aria-hidden="true"></i>{{ 'APPOINTMENTS.NEW_BOOKING' | translate }}
+        </button>
+      </app-empty-state>
+    }
+    @if (paginationInfo.totalItems > 10) {
+      <p-paginator class="block border-t border-line" [first]="first" [rows]="rows" [totalRecords]="paginationInfo.totalItems"
+                   [rowsPerPageOptions]="[10, 20, 50]" [locale]="langService.getLocale()" (onPageChange)="onPageChange($event)" />
+    }
+  }
+</section>

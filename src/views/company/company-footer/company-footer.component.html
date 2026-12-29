@@ -1,0 +1,25 @@
+<footer>
+  <div class="company-wrap">
+    <div class="columns">
+      <div>
+        <app-brand-logo />
+        <p class="mt-4 max-w-72 text-muted">{{ 'COMPANY.FOOTER_LINE' | translate }}</p>
+      </div>
+      @for (group of groups; track group.title) {
+        <nav [attr.aria-label]="group.title | translate">
+          <p class="mb-3 font-bold text-heading">{{ group.title | translate }}</p>
+          <ul class="grid gap-1">
+            @for (link of group.links; track link.label) {
+              <li><a [routerLink]="link.path" [fragment]="$any(link).fragment">{{ link.label | translate }}</a></li>
+            }
+          </ul>
+        </nav>
+      }
+      <div class="grid content-start justify-items-start gap-3">
+        <a routerLink="/contact" fragment="demo" class="btn btn-lg dark-btn">{{ 'COMPANY.REQUEST_DEMO' | translate }}</a>
+        <app-language-switch segmented />
+      </div>
+    </div>
+    <p class="border-t border-line pt-6 text-muted">{{ 'COMPANY.COPYRIGHT' | translate: { year: year() } }}</p>
+  </div>
+</footer>

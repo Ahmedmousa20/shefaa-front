@@ -1,0 +1,16 @@
+<button type="button" class="arrow" (click)="step(-1)" [attr.aria-label]="'COMMON.PREVIOUS_DAY' | translate">
+  <i class="pi pi-chevron-left flip-rtl" aria-hidden="true"></i>
+</button>
+<div class="relative min-w-0 flex-1">
+  <button type="button" class="day" (click)="calendar.showPicker()">
+    <i class="pi pi-calendar text-primary" aria-hidden="true"></i>
+    <span aria-live="polite">
+      @if (nearName(); as name) { {{ name | translate }} } @else { {{ day() | localeDate: 'weekday' }} }
+    </span>
+    <span class="sr-only">{{ 'COMMON.CHOOSE_DAY' | translate }}</span>
+  </button>
+  <input #calendar type="date" class="calendar" tabindex="-1" aria-hidden="true" [value]="day()" (change)="pick(calendar.value)" />
+</div>
+<button type="button" class="arrow" (click)="step(1)" [attr.aria-label]="'COMMON.NEXT_DAY' | translate">
+  <i class="pi pi-chevron-right flip-rtl" aria-hidden="true"></i>
+</button>

@@ -1,0 +1,163 @@
+/*
+ * Shefaa design tokens. Every colour, radius, shadow and duration of the app comes from this file.
+ * Spacing is Tailwind's 4px scale, used in 8px steps with 4px where a tighter gap is needed.
+ * Contrast is checked for WCAG AA: 4.5:1 for text, 3:1 for control borders and icons.
+ */
+@layer theme, base, primeng, components, utilities;
+@import 'tailwindcss';
+/* In a layer, so that utilities and our own classes can override an icon's display and line height */
+@import 'primeicons/primeicons.css' layer(base);
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme static {
+  --font-sans: 'Cairo Variable', 'Cairo', sans-serif;
+
+  /* Brand. #0D9488 with white text is 3.74:1, so text and filled buttons use the next shade, 5.47:1 */
+  --color-brand: #0d9488;
+  --color-primary: #0f766e;
+  --color-primary-dark: #115e59;
+  --color-primary-light: #e4f5f3;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #f97066;
+  --color-accent-light: #fff1f0;
+  --color-accent-contrast: #3b0f0b;
+
+  /* Neutrals */
+  --color-page: #ecf0f5;
+  --color-surface: #ffffff;
+  --color-sunken: #f1f4f8;
+  --color-hover: #f6f8fb;
+  --color-line: #e3e8ef;
+  --color-line-strong: #cdd5df;
+  --color-control: #8793a3;
+  --color-ink: #1b2a3d;
+  --color-ink-contrast: #ffffff;
+  --color-heading: #16243a;
+  --color-body: #3b495c;
+  --color-muted: #5a6779;
+  --color-placeholder: #5f6c7f;
+  --color-disabled: #a3adba;
+
+  /* Status: background and text */
+  --color-success-light: #dcfce7;
+  --color-success-text: #166534;
+  --color-warning-light: #fef0c7;
+  --color-warning-text: #8a4b08;
+  --color-danger-light: #fee4e2;
+  --color-danger-text: #b42318;
+  --color-danger: #b42318;
+  --color-danger-contrast: #ffffff;
+  --color-info-light: #dbeafe;
+  --color-info-text: #1d4ed8;
+
+  /* Numbered surfaces, used by the first version of the screens */
+  --color-surface-0: var(--color-surface);
+  --color-surface-50: var(--color-hover);
+  --color-surface-100: var(--color-sunken);
+  --color-surface-200: var(--color-line);
+  --color-surface-300: var(--color-line-strong);
+  --color-surface-400: var(--color-placeholder);
+  --color-surface-500: var(--color-muted);
+  --color-surface-700: var(--color-body);
+  --color-surface-900: var(--color-heading);
+
+  /* Side panel of the sign-in pages: dark in both themes */
+  --color-night: #0a0f1a;
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+  --radius-full: 9999px;
+
+  --shadow-card: 0 1px 2px rgb(22 36 58 / 4%);
+  --shadow-raised: 0 1px 4px rgb(22 36 58 / 14%);
+  --shadow-action: 0 6px 16px rgb(15 118 110 / 22%);
+  --shadow-overlay: 0 16px 40px rgb(22 36 58 / 18%);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+
+    --duration-fast: 150ms;
+    --duration-base: 220ms;
+
+    --z-sticky: 30;
+    --z-drawer-backdrop: 40;
+    --z-drawer: 50;
+    /* Material dialogs use 1000 and PrimeNG overlays 1100 */
+    --z-toast: 1200;
+
+    --control-sm: 2.25rem;
+    --control-md: 2.5rem;
+    --control-lg: 2.75rem;
+    --control-height: var(--control-md);
+
+    --backdrop: rgb(22 36 58 / 45%);
+
+    /* Names used by the first version of the screens */
+    --font-family: var(--font-sans);
+    --text-primary: var(--color-heading);
+    --text-secondary: var(--color-body);
+    --text-muted: var(--color-muted);
+    --text-placeholder: var(--color-placeholder);
+    --text-disabled: var(--color-disabled);
+    --bg-page: var(--color-page);
+    --bg-surface: var(--color-surface);
+    --bg-hover: var(--color-sunken);
+    --bg-active: var(--color-line);
+    --border-default: var(--color-line);
+    --border-hover: var(--color-line-strong);
+    --border-strong: var(--color-control);
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    --color-brand: #0d9488;
+    --color-primary: #2dd4bf;
+    --color-primary-dark: #5eead4;
+    --color-primary-light: #123b3c;
+    --color-primary-contrast: #042f2e;
+    --color-accent-light: #4a1d1a;
+
+    --color-page: #0b1320;
+    --color-surface: #141e2e;
+    --color-sunken: #1b273a;
+    --color-hover: #1a2536;
+    --color-line: #26344a;
+    --color-line-strong: #35455e;
+    --color-control: #64748b;
+    --color-ink: #e8edf5;
+    --color-ink-contrast: #141e2e;
+    --color-heading: #f1f5f9;
+    --color-body: #c9d3e0;
+    --color-muted: #9aa8bc;
+    --color-placeholder: #8b9ab0;
+    --color-disabled: #56657b;
+
+    --color-success-light: #143d27;
+    --color-success-text: #86efac;
+    --color-warning-light: #46300b;
+    --color-warning-text: #fcd34d;
+    --color-danger-light: #4a1d1a;
+    --color-danger-text: #fda29b;
+    --color-danger: #fda29b;
+    --color-danger-contrast: #3b0f0b;
+    --color-info-light: #1b335c;
+    --color-info-text: #93c5fd;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 30%);
+    --shadow-raised: 0 1px 4px rgb(0 0 0 / 45%);
+    --shadow-action: 0 6px 16px rgb(0 0 0 / 30%);
+    --shadow-overlay: 0 16px 40px rgb(0 0 0 / 55%);
+    --backdrop: rgb(4 9 17 / 65%);
+  }
+}

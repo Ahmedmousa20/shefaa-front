@@ -1,0 +1,112 @@
+@if (doctor(); as doctor) {
+  <div class="layout">
+    <form class="card !p-0" [formGroup]="form!" (ngSubmit)="save()" novalidate>
+      <header class="border-b border-line px-6 py-4">
+        <h2 class="text-lg">{{ 'SETTINGS.DOCTOR_DATA' | translate }}</h2>
+        <p class="text-[0.8125rem] text-muted">{{ 'SETTINGS.DOCTOR_DATA_HINT' | translate }}</p>
+      </header>
+
+      <div class="grid gap-5 p-6 sm:grid-cols-2">
+        <app-form-field label="SETTINGS.DISPLAY_NAME" for="profile-name" [control]="form!.get('displayName')">
+          <input pInputText id="profile-name" formControlName="displayName" autocomplete="name" />
+        </app-form-field>
+        <app-form-field label="SETTINGS.SPECIALTY_LABEL" for="profile-specialty" [control]="form!.get('fkSpecialtyId')">
+          <p-select
+            inputId="profile-specialty"
+            formControlName="fkSpecialtyId"
+            optionValue="id"
+            [options]="specialties()"
+            [optionLabel]="language.getCurrentLanguage() === 'ar' ? 'nameAr' : 'name'"
+            appendTo="body"
+          />
+        </app-form-field>
+        <app-form-field class="sm:col-span-2" label="SETTINGS.ACADEMIC_TITLE" for="profile-title" [control]="form!.get('academicTitle')">
+          <input pInputText id="profile-title" formControlName="academicTitle" />
+        </app-form-field>
+        <app-form-field class="sm:col-span-2" label="SETTINGS.BIO" for="profile-bio" [control]="form!.get('bio')">
+          <textarea pTextarea id="profile-bio" formControlName="bio" rows="5" dir="auto"></textarea>
+        </app-form-field>
+
+        <div>
+          <span class="label">{{ 'SETTINGS.PROFILE_PHOTO' | translate }}</span>
+          <label class="photo btn secondary-btn" for="profile-photo" [class.busy]="uploading()">
+            <i class="pi" [class]="uploading() ? 'pi-spin pi-spinner' : 'pi-upload'" aria-hidden="true"></i>
+            {{ (doctor.photoUrl ? 'AUTH.CHANGE_PHOTO' : 'SETTINGS.UPLOAD_PHOTO') | translate }}
+            <input
+              #photo
+              id="profile-photo"
+              type="file"
+              class="sr-only"
+              accept="image/jpeg,image/png,image/webp"
+              aria-describedby="profile-photo-hint profile-photo-error"
+              [disabled]="uploading()"
+              (change)="uploadPhoto(photo)"
+            />
+          </label>
+          <p id="profile-photo-error" class="field-error empty:hidden" role="alert">{{ photoError() ? (photoError() | translate) : '' }}</p>
+          <p id="profile-photo-hint" class="field-hint">{{ 'SETTINGS.PHOTO_HINT' | translate }}</p>
+        </div>
+        <app-form-field label="SETTINGS.EXPERIENCE_YEARS" for="profile-experience" [control]="form!.get('yearsOfExperience')">
+          <input pInputText id="profile-experience" type="number" inputmode="numeric" min="0" max="80" formControlName="yearsOfExperience" />
+        </app-form-field>
+
+        <app-form-field label="SETTINGS.CLINIC_PHONE" for="profile-phone" [control]="form!.get('phone')">
+          <input pInputText id="profile-phone" type="tel" dir="ltr" formControlName="phone" />
+        </app-form-field>
+        <app-form-field label="SETTINGS.WHATSAPP" for="profile-whatsapp" [control]="form!.get('whatsapp')">
+          <input pInputText id="profile-whatsapp" type="tel" dir="ltr" formControlName="whatsapp" />
+        </app-form-field>
+
+        <app-form-field class="sm:col-span-2" label="SETTINGS.QUALIFICATIONS" for="profile-qualifications">
+          <app-tag-input inputId="profile-qualifications" formControlName="qualifications" placeholder="SETTINGS.QUALIFICATIONS_PLACEHOLDER" />
+        </app-form-field>
+        <app-form-field class="sm:col-span-2" label="SETTINGS.SERVICES_LIST" for="profile-services">
+          <app-tag-input inputId="profile-services" formControlName="services" placeholder="SETTINGS.SERVICES_PLACEHOLDER" />
+        </app-form-field>
+
+        <app-form-field label="SETTINGS.FACEBOOK" for="profile-facebook" [control]="form!.get('facebookUrl')">
+          <input pInputText id="profile-facebook" type="url" dir="ltr" formControlName="facebookUrl" />
+        </app-form-field>
+        <app-form-field label="SETTINGS.INSTAGRAM" for="profile-instagram" [control]="form!.get('instagramUrl')">
+          <input pInputText id="profile-instagram" type="url" dir="ltr" formControlName="instagramUrl" />
+        </app-form-field>
+      </div>
+
+      <footer class="flex justify-end border-t border-line px-6 py-4">
+        <button type="submit" class="btn primary-btn" [disabled]="saving()">
+          @if (saving()) { <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> }
+          {{ 'COMMON.SAVE_CHANGES' | translate }}
+        </button>
+      </footer>
+    </form>
+
+    <aside class="card !p-4" aria-labelledby="profile-preview">
+      <h2 id="profile-preview" class="mb-3 text-base">{{ 'COMMON.PREVIEW' | translate }}</h2>
+      <div class="overflow-hidden rounded-xl border border-line">
+        <div class="cover"></div>
+        <div class="px-4 pb-4">
+          <div class="avatar">
+            @if (doctor.photoUrl) {
+              <img [src]="doctor.photoUrl" alt="" />
+            } @else {
+              <span aria-hidden="true">{{ form!.value.displayName | initials }}</span>
+            }
+          </div>
+          <strong class="mt-2 block text-base text-heading"><bdi>{{ form!.value.displayName }}</bdi></strong>
+          <p class="text-[0.8125rem] text-muted">{{ form!.value.academicTitle || specialtyName(doctor) }}</p>
+        </div>
+      </div>
+      <a class="btn secondary-btn mt-3 w-full" [href]="pageUrl()" target="_blank" rel="noopener">
+        <i class="pi pi-external-link" aria-hidden="true"></i>{{ 'SETTINGS.OPEN_MY_PAGE' | translate }}
+      </a>
+    </aside>
+  </div>
+} @else if (failed()) {
+  <div class="card">
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn secondary-btn" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  </div>
+} @else {
+  <div class="card"><app-list-skeleton [rows]="6" /></div>
+}

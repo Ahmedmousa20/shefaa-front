@@ -1,0 +1,39 @@
+.app-shell {
+  --sidebar-width: 16rem;
+  --sidebar-collapsed-width: 5rem;
+}
+
+.page-container {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+  padding-inline: 1rem;
+
+  // The sidebar is fixed, so the page leaves room for it and for the gap on each side of it
+  @media (min-width: 1024px) {
+    margin-inline-start: calc(var(--sidebar-width) + 2rem);
+    padding-inline: 0 1.5rem;
+    transition: margin-inline-start var(--duration-base) var(--ease-standard);
+
+    .app-shell:has(> .sidebar-collapsed) & {
+      margin-inline-start: calc(var(--sidebar-collapsed-width) + 2rem);
+    }
+  }
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: var(--z-toast);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-weight: 700;
+
+  &:not(:focus) {
+    transform: translateY(-200%);
+  }
+}

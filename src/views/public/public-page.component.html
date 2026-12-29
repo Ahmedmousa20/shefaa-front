@@ -1,0 +1,17 @@
+@if (doctor(); as page) {
+  <app-doctor-profile [doctor]="page" [slug]="slug()" />
+} @else if (error() === 'missing') {
+  <main class="state">
+    <app-empty-state icon="pi-search" title="PUBLIC.DOCTOR_NOT_FOUND" hint="PUBLIC.DOCTOR_NOT_FOUND_HINT">
+      <a class="btn secondary-btn" href="/">{{ 'PUBLIC.GO_HOME' | translate }}</a>
+    </app-empty-state>
+  </main>
+} @else if (error()) {
+  <main class="state">
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn secondary-btn" (click)="reload$.next()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  </main>
+} @else {
+  <main class="state" aria-busy="true"><i class="pi pi-spin pi-spinner text-3xl text-primary" aria-hidden="true"></i><span class="sr-only">{{ 'COMMON.LOADING' | translate }}</span></main>
+}

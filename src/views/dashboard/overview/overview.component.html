@@ -1,0 +1,94 @@
+<app-page-header large title="DASHBOARD.OVERVIEW" [subtitle]="greeting()">
+  <button type="button" class="btn btn-lg secondary-btn" (click)="copyLink()">
+    <i class="pi" [class]="copied() ? 'pi-check' : 'pi-copy'" aria-hidden="true"></i>
+    <span aria-live="polite">{{ (copied() ? 'COMMON.COPIED' : 'DASHBOARD.COPY_BOOKING_LINK') | translate }}</span>
+  </button>
+  <a class="btn btn-lg secondary-btn" routerLink="/dashboard/queue/waiting-screen" target="_blank">
+    <i class="pi pi-desktop" aria-hidden="true"></i>{{ 'DASHBOARD.QUEUE_SCREEN' | translate }}
+  </a>
+</app-page-header>
+
+@if (failed()) {
+  <div class="card">
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn primary-btn" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  </div>
+} @else {
+  <div class="grid gap-5" [attr.aria-busy]="!data()">
+    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <app-kpi-card
+        title="DASHBOARD.TODAY_APPOINTMENTS" icon="pi-calendar" [loading]="!data()" [value]="data()?.today?.total"
+        firstLabel="DASHBOARD.EXAMINED" [first]="data()?.today?.completed ?? 0"
+        secondLabel="DASHBOARD.REMAINING" [second]="data()?.today?.remaining ?? 0"
+      />
+      <app-kpi-card
+        title="DASHBOARD.TOTAL_PATIENTS" icon="pi-users" [loading]="!data()" [value]="data()?.patients?.total"
+        firstLabel="DASHBOARD.NEW_THIS_MONTH" [first]="data()?.patients?.newThisMonth ?? 0"
+        secondLabel="DASHBOARD.RETURNING" [second]="returningPatients()"
+      />
+      <app-kpi-card
+        title="DASHBOARD.NEW_BOOKINGS" icon="pi-calendar-clock" [loading]="!data()" [value]="data()?.bookings?.thisMonth"
+        firstLabel="DASHBOARD.ONLINE_THIS_MONTH" [first]="data()?.bookings?.onlineThisMonth ?? 0"
+        secondLabel="DASHBOARD.PHONE_WALKIN" [second]="otherBookings()"
+      />
+      <app-kpi-card
+        title="DASHBOARD.TODAY_REVENUE" icon="pi-wallet" unit="COMMON.EGP" [loading]="!data()" [value]="data()?.today?.collected"
+        firstLabel="DASHBOARD.COLLECTED" [first]="data()?.today?.collected ?? 0"
+        secondLabel="DASHBOARD.UNCOLLECTED" [second]="data()?.today?.uncollected ?? 0"
+      />
+    </div>
+
+    @if (data(); as data) {
+      <div class="rows">
+        <div class="grid gap-5 md:grid-cols-[1.7fr_1fr]">
+          <app-booking-trend [bookings]="data.bookings" [pendingCount]="data.pendingOnlineCount" />
+          <app-overview-panel title="DASHBOARD.REVENUE">
+            <p class="mt-1 flex flex-wrap items-center gap-2 text-heading">
+              {{ data.revenue.thisMonth | localeNumber }} {{ 'COMMON.EGP' | translate }}
+              <app-growth-chip [value]="revenueGrowth()" />
+            </p>
+            <div class="mt-4 min-h-44 flex-1">
+              @if (hasRevenue()) {
+                <app-bar-chart label="DASHBOARD.REVENUE" unit="COMMON.EGP" by="month" [points]="data.revenue.monthly" />
+              } @else {
+                <p class="grid h-full place-items-center text-center text-muted">{{ 'DASHBOARD.NO_REVENUE' | translate }}</p>
+              }
+            </div>
+          </app-overview-panel>
+        </div>
+        <app-today-schedule class="tall" [today]="data.today" [next]="data.nextAppointment" [upcoming]="data.upcomingToday" />
+        <app-overview-panel title="DASHBOARD.APPOINTMENT_DISTRIBUTION" link="/dashboard/appointments" linkLabel="DASHBOARD.VIEW_ALL_APPOINTMENTS">
+          <p panelSubtitle class="mt-1 text-muted">{{ data.bookings.thisMonth | localeNumber }} {{ 'DASHBOARD.BOOKINGS_THIS_MONTH' | translate }}</p>
+          <div class="mt-4 min-h-52 flex-1">
+            @if (hasBookings()) {
+              <app-bar-chart label="DASHBOARD.APPOINTMENT_DISTRIBUTION" by="month" [points]="data.bookings.monthly" />
+            } @else {
+              <p class="grid h-full place-items-center text-muted">{{ 'DASHBOARD.NOT_ENOUGH_DATA' | translate }}</p>
+            }
+          </div>
+        </app-overview-panel>
+        <app-today-appointments [appointments]="data.upcomingToday" [total]="data.today.remaining" (add)="dialogs.newBooking()" />
+        <app-recent-activity [activity]="data.activity" />
+        <app-pending-bookings [appointments]="data.pendingOnline" [count]="data.pendingOnlineCount" (changed)="load()" />
+        <app-overview-panel title="DASHBOARD.PATIENT_GROWTH" subtitle="DASHBOARD.THIS_VS_LAST_MONTH" link="/dashboard/patients" linkLabel="NAV.PATIENTS">
+          <p class="mt-4 text-muted">{{ 'DASHBOARD.NEW_PATIENTS' | translate }}</p>
+          <p class="flex items-center gap-3 text-3xl font-bold text-heading">
+            {{ data.patients.newThisMonth | localeNumber }} <app-growth-chip [value]="patientGrowth()" />
+          </p>
+          <dl class="mt-6 grid grid-cols-2 gap-3">
+            <div class="stat"><dt>{{ 'DASHBOARD.TOTAL_PATIENTS_COUNT' | translate }}</dt><dd>{{ data.patients.total | localeNumber }}</dd></div>
+            <div class="stat"><dt>{{ 'DASHBOARD.FOLLOWUP_RATIO' | translate }}</dt><dd>{{ followUpRatio() | localeNumber: 'percent' }}</dd></div>
+          </dl>
+        </app-overview-panel>
+      </div>
+      <app-quick-stats [data]="data" [followUpRatio]="followUpRatio()" />
+    } @else {
+      <div class="rows">
+        @for (panel of [1, 2, 3, 4]; track panel) {
+          <p-skeleton height="20rem" borderRadius="1.25rem" />
+        }
+      </div>
+    }
+  </div>
+}

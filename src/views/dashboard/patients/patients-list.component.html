@@ -1,0 +1,71 @@
+<header class="mb-5 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl">{{ 'PATIENTS.TITLE' | translate }}</h1>
+    <p class="mt-1 min-h-6 text-muted">
+      @if (total() !== null) { {{ total() | localeNumber }} {{ 'PATIENTS.SUBTITLE' | translate }} }
+    </p>
+  </div>
+  <button type="button" class="btn primary-btn" (click)="dialogs.newPatient()">
+    <i class="pi pi-user-plus" aria-hidden="true"></i>{{ 'PATIENTS.NEW_PATIENT' | translate }}
+  </button>
+</header>
+
+<section class="workspace-panel" [attr.aria-label]="'PATIENTS.PATIENTS_LIST' | translate" [attr.aria-busy]="loading">
+  <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <app-search-box class="w-full lg:w-96" label="PATIENTS.SEARCH_PLACEHOLDER" [(value)]="text" (valueChange)="applyFilters()" />
+    <app-segmented label="PATIENTS.GROUP" [options]="groups" [(value)]="group" (selected)="applyFilters()" />
+  </div>
+
+  @if (listLoadFailed) {
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn secondary-btn" (click)="reloadList()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  } @else {
+    <table class="data-table" [class.opacity-60]="loading">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'PATIENTS.PATIENT_COL' | translate }}</th>
+          <th scope="col">{{ 'PATIENTS.MOBILE_COL' | translate }}</th>
+          <th scope="col">{{ 'PATIENTS.CHRONIC_COL' | translate }}</th>
+          <th scope="col">{{ 'PATIENTS.VISITS_COL' | translate }}</th>
+          <th scope="col">{{ 'PATIENTS.LAST_BOOKING_COL' | translate }}</th>
+          <th scope="col">{{ 'PATIENTS.REGISTERED_COL' | translate }}</th>
+          <th scope="col"><span class="sr-only">{{ 'COMMON.ACTION' | translate }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (patient of list; track patient.id) {
+          <tr>
+            <td class="patient">
+              <a class="font-semibold text-heading hover:text-primary hover:underline" [routerLink]="['/dashboard/patients', patient.id]"><bdi>{{ patient.name }}</bdi></a>
+              <span class="secondary"><span class="ltr-text">{{ patient.patientCode }}</span></span>
+            </td>
+            <td class="mobile"><span class="ltr-text">{{ patient.mobile }}</span></td>
+            <td class="chronic">
+              @for (disease of patient.chronicDiseases; track disease) {
+                <span class="status-badge warning"><bdi>{{ disease }}</bdi></span>
+              } @empty {
+                <span class="text-muted" aria-hidden="true">—</span>
+              }
+            </td>
+            <td class="visits"><span class="cell-label">{{ 'PATIENTS.VISITS_COL' | translate }}</span> {{ patient.visitsCount ?? 0 | localeNumber }}</td>
+            <td class="last"><span class="cell-label">{{ 'PATIENTS.LAST_BOOKING_COL' | translate }}</span> {{ patient.lastBookingDate ? (patient.lastBookingDate | localeDate) : '—' }}</td>
+            <td class="since">{{ patient.creationDate | localeDate }}</td>
+            <td class="actions">
+              <button type="button" class="table-action-gray-btn" (click)="openDialog(patient)" [attr.aria-label]="('COMMON.EDIT' | translate) + ': ' + patient.name" [title]="'COMMON.EDIT' | translate">
+                <i class="pi pi-pencil" aria-hidden="true"></i>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!list.length) {
+      <app-empty-state icon="pi-users" [title]="isFiltered ? 'PATIENTS.NO_MATCH' : 'PATIENTS.NO_PATIENTS'" [hint]="isFiltered ? 'PATIENTS.NO_MATCH_HINT' : 'PATIENTS.NO_PATIENTS_HINT'" />
+    }
+    @if (paginationInfo.totalItems > 10) {
+      <p-paginator class="block border-t border-line" [first]="first" [rows]="rows" [totalRecords]="paginationInfo.totalItems"
+                   [rowsPerPageOptions]="[10, 20, 50]" [locale]="langService.getLocale()" (onPageChange)="onPageChange($event)" />
+    }
+  }
+</section>

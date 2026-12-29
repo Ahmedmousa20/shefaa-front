@@ -1,0 +1,9 @@
+<section>
+  <div>
+    <h2>{{ title() | translate }}</h2>
+    @if (text()) {
+      <p>{{ text() | translate }}</p>
+    }
+  </div>
+  <a routerLink="/contact" fragment="demo" class="btn btn-lg" [class]="look() === 'stack' ? 'dark-btn' : 'primary-btn'">{{ 'COMPANY.REQUEST_DEMO' | translate }}</a>
+</section>

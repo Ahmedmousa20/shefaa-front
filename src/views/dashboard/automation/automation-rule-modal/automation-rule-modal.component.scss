@@ -1,0 +1,76 @@
+:host {
+  display: block;
+}
+
+.variable {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  text-align: start;
+  cursor: pointer;
+
+  code {
+    flex: none;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-sunken);
+    color: var(--color-heading);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  strong {
+    color: var(--color-heading);
+    font-size: 0.8125rem;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-primary);
+    background: var(--color-primary-light);
+
+    code {
+      background: var(--color-primary);
+      color: var(--color-primary-contrast);
+    }
+  }
+}
+
+.delete {
+  margin-inline-end: auto;
+  color: var(--color-danger-text);
+}
+
+// The look of a WhatsApp chat, the same in light and dark
+.preview {
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: #efeae2;
+
+  h3 {
+    color: #54656f;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    text-align: center;
+  }
+}
+
+.bubble {
+  width: fit-content;
+  min-width: 8rem;
+  max-width: 85%;
+  min-height: 2.5rem;
+  margin-top: 0.75rem;
+  margin-inline-start: auto;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-lg);
+  background: #d9fdd3;
+  color: #111b21;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

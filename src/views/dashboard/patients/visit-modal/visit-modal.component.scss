@@ -1,0 +1,16 @@
+textarea {
+  width: 100%;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+
+  strong {
+    display: block;
+    color: var(--color-heading);
+  }
+}

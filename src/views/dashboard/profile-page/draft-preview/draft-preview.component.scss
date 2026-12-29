@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.screen {
+  height: clamp(28rem, 100vh - 14rem, 56rem);
+  overflow: hidden;
+  border-block-start: 1px solid var(--color-line);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: var(--color-sunken);
+}
+
+iframe {
+  display: block;
+  border: 0;
+  background: #fff;
+  transform-origin: 0 0;
+}

@@ -1,0 +1,39 @@
+<div class="workspace-page">
+  <app-page-header title="PROFILE_PAGE.TITLE" subtitle="PROFILE_PAGE.SUBTITLE">
+    @if (editor()) {
+      <a class="btn ghost-btn" [href]="'/d/' + slug()" target="_blank" rel="noopener"><i class="pi pi-external-link" aria-hidden="true"></i>{{ 'PROFILE_PAGE.PUBLISHED_PAGE' | translate }}</a>
+      <button type="button" class="btn secondary-btn" [disabled]="!isDirty() || busy()" (click)="save('draft')">
+        @if (busy() === 'draft') {
+          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        }
+        {{ 'PROFILE_PAGE.SAVE_DRAFT' | translate }}
+      </button>
+      <button type="button" class="btn primary-btn" [disabled]="!(isUnpublished() || editor()!.hasDraft) || busy()" (click)="save('publish')">
+        <i class="pi" [class]="busy() === 'publish' ? 'pi-spin pi-spinner' : 'pi-send'" aria-hidden="true"></i>{{ 'COMMON.PUBLISH' | translate }}
+      </button>
+    }
+  </app-page-header>
+
+  @if (editor(); as page) {
+    <p class="-mt-2 mb-5">
+      <span class="status-badge success"><i class="pi pi-check-circle" aria-hidden="true"></i>{{ 'PROFILE_PAGE.PUBLISHED_ON' | translate: { date: page.publishedAt | localeDate } }}</span>
+    </p>
+    <div class="layout">
+      <div class="grid min-w-0 grid-cols-1 gap-4">
+        <app-template-picker [value]="content().pageTemplate" (valueChange)="change({ pageTemplate: $event })" />
+        <app-section-list [sections]="content().pageSections" (sectionsChange)="change({ pageSections: $event })" />
+        <app-portfolio-editor [items]="content().portfolioItems" (itemsChange)="change({ portfolioItems: $event })" />
+        <app-page-texts [arabic]="content().pageTextAr" [english]="content().pageTextEn" [doctor]="page.page" (textChange)="changeText($event)" />
+      </div>
+      <app-draft-preview class="preview" [doctor]="preview()" [slug]="slug()" [unpublished]="isUnpublished()" />
+    </div>
+  } @else if (failed()) {
+    <div class="card">
+      <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+        <button type="button" class="btn secondary-btn" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="card"><app-list-skeleton [rows]="6" /></div>
+  }
+</div>

@@ -1,0 +1,24 @@
+<section class="card !p-0" aria-labelledby="draft-preview">
+  <header class="flex items-start justify-between gap-3 px-5 pt-4">
+    <div>
+      <h2 id="draft-preview" class="text-base">{{ 'PROFILE_PAGE.DRAFT_PREVIEW' | translate }}</h2>
+      <p class="text-[0.8125rem] text-muted">{{ 'PROFILE_PAGE.DRAFT_HINT' | translate }}</p>
+    </div>
+    <span class="status-badge" [class.warning]="unpublished()" [class.success]="!unpublished()" role="status">{{ (unpublished() ? 'PROFILE_PAGE.DRAFT' : 'PROFILE_PAGE.SAME_AS_PUBLISHED') | translate }}</span>
+  </header>
+  <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+    <app-segmented label="PROFILE_PAGE.PREVIEW_SCREEN" [options]="devices" [(value)]="device" />
+    <app-segmented label="PROFILE_PAGE.PREVIEW_LANGUAGE" [options]="languages" [(value)]="language" />
+  </div>
+  <div #screen class="screen" dir="ltr">
+    <iframe
+      #frame
+      [src]="url()"
+      [title]="'PROFILE_PAGE.DRAFT_PREVIEW' | translate"
+      [style.width.px]="size().width"
+      [style.height.px]="size().height"
+      [style.transform]="'scale(' + size().scale + ')'"
+      [style.margin-inline]="device() === 'mobile' && size().scale === 1 ? 'auto' : null"
+    ></iframe>
+  </div>
+</section>

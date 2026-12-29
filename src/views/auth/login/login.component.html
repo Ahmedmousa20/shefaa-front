@@ -1,0 +1,39 @@
+<h1 class="text-4xl">{{ (isAdminLogin ? 'ADMIN.TITLE' : 'LOGIN.TITLE') | translate }}</h1>
+<p class="mt-2 text-muted">{{ (isAdminLogin ? 'ADMIN.LOGIN_SUBTITLE' : 'LOGIN.SUBTITLE') | translate }}</p>
+@if (errorMessage) {
+  <p class="notice mt-6" role="alert">{{ errorMessage | translate }}</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="onLogin()" novalidate class="mt-8 grid gap-5">
+  @if (!isAdminLogin) {
+    <div>
+      <app-segmented fill label="AUTH.ACCOUNT_TYPE" [options]="accountTypes" [(value)]="accountType" (selected)="errorMessage = ''" />
+      @if (accountType() === 'assistant') {
+        <p class="field-hint">{{ 'LOGIN.ASSISTANT_HINT' | translate }}</p>
+      }
+    </div>
+  }
+  <app-form-field label="LOGIN.EMAIL" for="login-email" [control]="form.controls.email">
+    <input pInputText id="login-email" type="email" autocomplete="username" dir="ltr" formControlName="email" />
+  </app-form-field>
+  <div>
+    <app-form-field label="LOGIN.PASSWORD" for="login-password" [control]="form.controls.password">
+      <input pInputText id="login-password" [type]="showPassword ? 'text' : 'password'" autocomplete="current-password" dir="ltr" formControlName="password" />
+    </app-form-field>
+    <button type="button" class="mt-1 min-h-6 text-sm text-muted hover:text-heading" (click)="showPassword = !showPassword">
+      {{ (showPassword ? 'AUTH.HIDE_PASSWORD' : 'AUTH.SHOW_PASSWORD') | translate }}
+    </button>
+  </div>
+  <button type="submit" class="btn btn-lg primary-btn w-full" [disabled]="loading">
+    @if (loading) {
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+    }
+    {{ 'LOGIN.SUBMIT' | translate }}
+  </button>
+  @if (!isAdminLogin) {
+    <p class="text-center text-muted">
+      {{ 'LOGIN.NO_ACCOUNT' | translate }}
+      <a routerLink="/register" class="font-semibold text-primary underline">{{ 'LOGIN.REGISTER_LINK' | translate }}</a>
+    </p>
+  }
+</form>

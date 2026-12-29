@@ -1,0 +1,90 @@
+<div class="workspace-page">
+  <app-breed-crumb title="ADMIN.DOCTORS" [breadcrumbs]="breadcrumbs" homeTitle="ADMIN.TITLE"></app-breed-crumb>
+  <div class="workspace-panel">
+    <div class="workspace-filters">
+      <h2 class="text-lg font-semibold text-surface-900">{{ 'COMMON.SEARCH_FILTERS' | translate }}</h2>
+      <form class="pt-4" (ngSubmit)="search()">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="label" for="filter-search">{{ 'ADMIN.DOCTOR_SEARCH' | translate }}</label>
+            <input id="filter-search" [(ngModel)]="filterModel.search" name="search" pInputText fluid="true" />
+          </div>
+          <div>
+            <label class="label" for="filter-fkspecialtyid">{{ 'AUTH.SPECIALTY' | translate }}</label>
+            <p-select inputId="filter-fkspecialtyid" [(ngModel)]="filterModel.fkSpecialtyId" name="fkSpecialtyId" [options]="specialties" optionValue="id"
+                      [optionLabel]="nameField" [showClear]="true" appendTo="body" class="w-full"></p-select>
+          </div>
+          <div>
+            <label class="label" for="filter-isactive">{{ 'COMMON.STATUS' | translate }}</label>
+            <p-select inputId="filter-isactive" [(ngModel)]="filterModel.isActive" name="isActive" [options]="isActiveOptions" optionValue="value"
+                      optionLabel="label" [showClear]="true" appendTo="body" class="w-full"></p-select>
+          </div>
+        </div>
+        <div class="actions flex flex-wrap items-center gap-3 pt-4">
+          <button type="submit" class="btn black-btn">{{ 'COMMON.SEARCH' | translate }}</button>
+          <button type="button" (click)="resetSearch()" class="btn gray-btn">{{ 'COMMON.RESET_SEARCH' | translate }}</button>
+        </div>
+      </form>
+    </div>
+    <div class="min-w-0">
+      <div class="workspace-list-header">
+        <h2 class="text-lg font-semibold text-surface-900">{{ 'ADMIN.DOCTORS' | translate }}</h2>
+        <button type="button" (click)="add()" class="btn primary-btn flex items-center">
+          <i class="pi pi-plus" aria-hidden="true"></i>
+          <span>{{ 'ADMIN.NEW_DOCTOR' | translate }}</span>
+        </button>
+      </div>
+      @if (list.length > 0) {
+        <div class="workspace-table" tabindex="0" role="region" [attr.aria-label]="'ADMIN.DOCTORS' | translate">
+          <p-table [value]="list" size="small" [stripedRows]="true">
+            <ng-template #header>
+              <tr>
+                <th>{{ 'COMMON.NAME' | translate }}</th>
+                <th>{{ 'COMMON.EMAIL' | translate }}</th>
+                <th>{{ 'COMMON.PHONE' | translate }}</th>
+                <th>{{ 'AUTH.SPECIALTY' | translate }}</th>
+                <th>{{ 'ADMIN.BRANCHES_COUNT' | translate }}</th>
+                <th>{{ 'ADMIN.JOINED' | translate }}</th>
+                <th>{{ 'COMMON.STATUS' | translate }}</th>
+                <th class="actions-col">{{ 'COMMON.ACTION' | translate }}</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-item>
+              <tr>
+                <td>{{ item.displayName }}</td>
+                <td><span dir="ltr">{{ item.email }}</span></td>
+                <td><span dir="ltr">{{ item.mobile }}</span></td>
+                <td>{{ nameField === 'nameAr' ? item.specialtyNameAr : item.specialtyName }}</td>
+                <td>{{ item.branchesCount }}</td>
+                <td>{{ item.creationDate | localeDate }}</td>
+                <td>
+                  <span class="status-badge" [class]="item.isActive ? 'success' : 'danger'">
+                    {{ (item.isActive ? 'COMMON.ACTIVE' : 'COMMON.INACTIVE') | translate }}
+                  </span>
+                </td>
+                <td class="actions-col">
+                  <a [href]="'/d/' + item.slug" target="_blank" class="table-action-gray-btn"
+                     [attr.aria-label]="'ADMIN.OPEN_PAGE' | translate" [title]="'ADMIN.OPEN_PAGE' | translate">
+                    <i class="pi pi-external-link" aria-hidden="true"></i>
+                  </a>
+                  <button type="button" (click)="toggleActive(item)" class="table-action-gray-btn"
+                          [attr.aria-label]="(item.isActive ? 'ADMIN.DEACTIVATE' : 'ADMIN.ACTIVATE') | translate"
+                          [title]="(item.isActive ? 'ADMIN.DEACTIVATE' : 'ADMIN.ACTIVATE') | translate">
+                    <i [class]="item.isActive ? 'pi pi-ban' : 'pi pi-check'" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows" [locale]="langService.getLocale()"
+                     [totalRecords]="paginationInfo.totalItems" [rowsPerPageOptions]="[10, 20, 50]" />
+      } @else {
+        <div class="workspace-state" role="status">
+          <i class="pi pi-users empty-icon" aria-hidden="true"></i>
+          <p>{{ (listLoadFailed ? 'COMMON.ERROR_OCCURRED' : 'COMMON.NO_DATA') | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

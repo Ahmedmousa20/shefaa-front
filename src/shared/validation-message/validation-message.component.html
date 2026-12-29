@@ -1,0 +1,13 @@
+@if (control().errors && control().touched) {
+  @for (error of activeErrors$ | async; track error.key) {
+    @if (getMessageKey(error.key); as message) {
+      <span class="validation-message" role="alert">
+        {{ message | translate: {
+          length: error.value?.requiredLength | localeNumber,
+          min: error.value?.min | localeNumber,
+          max: error.value?.max | localeNumber
+        } }}
+      </span>
+    }
+  }
+}

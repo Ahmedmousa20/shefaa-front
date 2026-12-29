@@ -1,0 +1,76 @@
+<app-page-header title="NAV.AUTOMATION" subtitle="AUTOMATION.SUBTITLE">
+  <button type="button" class="btn primary-btn" (click)="dialogs.editAutomationRule()">
+    <i class="pi pi-plus" aria-hidden="true"></i>{{ 'AUTOMATION.NEW_RULE' | translate }}
+  </button>
+</app-page-header>
+
+@if (rules(); as list) {
+  <p class="notice mb-5" [class]="isConnected() ? 'info' : 'warning'">
+    <i class="pi mt-1" [class]="isConnected() ? 'pi-info-circle' : 'pi-exclamation-triangle'" aria-hidden="true"></i>
+    {{ (isConnected() ? 'AUTOMATION.CONSENT_HINT' : 'AUTOMATION.NOT_CONNECTED') | translate }}
+  </p>
+  <div class="grid gap-5 lg:grid-cols-2">
+    @for (rule of list; track rule.id) {
+      <article class="workspace-panel flex flex-col p-6" [attr.aria-labelledby]="'rule-' + rule.id">
+        <header class="flex items-start gap-4">
+          <span class="rule-icon" aria-hidden="true"><i class="pi" [class]="triggers[rule.trigger].icon"></i></span>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-lg" [id]="'rule-' + rule.id"><bdi>{{ rule.name }}</bdi></h2>
+            <p class="mt-1 flex flex-wrap items-center gap-2 text-[0.8125rem] text-muted">
+              <span class="status-badge" [class]="rule.visitType === VisitType.FollowUp ? 'info' : 'brand'">{{ visitTypes[rule.visitType].label | translate }}</span>
+              {{ 'AUTOMATION.SENT_COUNT' | translate: { count: rule.sentCount ?? 0 | localeNumber } }}
+            </p>
+          </div>
+          <p-toggleswitch [ngModel]="rule.isActive" (ngModelChange)="setActive(rule, $event)" [ariaLabelledBy]="'rule-' + rule.id" />
+        </header>
+
+        <p class="mt-5 flex flex-wrap items-center gap-2">
+          <span class="pill">{{ triggers[rule.trigger].label | translate }}</span>
+          <i class="pi pi-arrow-right text-xs text-muted rtl:rotate-180" aria-hidden="true"></i>
+          @if (rule.trigger === Trigger.BeforeAppointment) {
+            <span class="pill wait"><i class="pi pi-clock" aria-hidden="true"></i>{{ 'AUTOMATION.WAIT' | translate: { time: (rule.offsetValue | localeNumber) + ' ' + (units[rule.offsetUnit!].label | translate) } }}</span>
+            <i class="pi pi-arrow-right text-xs text-muted rtl:rotate-180" aria-hidden="true"></i>
+          }
+          <span class="pill message"><i class="pi pi-whatsapp" aria-hidden="true"></i>{{ 'AUTOMATION.WHATSAPP_MESSAGE' | translate }}</span>
+        </p>
+
+        <p class="message-text" dir="auto">{{ rule.body | messagePreview }}</p>
+
+        @if (isConnected() && rule.textStatus !== TextStatus.Approved) {
+          @let isRejected = rule.textStatus === TextStatus.Rejected;
+          <div class="notice mt-4" [class.warning]="!isRejected">
+            <i class="pi mt-1" [class]="isRejected ? 'pi-times-circle' : 'pi-hourglass'" aria-hidden="true"></i>
+            <div class="min-w-0">
+              <p>
+                {{ (isRejected ? 'AUTOMATION.TEXT_REJECTED' : 'AUTOMATION.TEXT_PENDING') | translate }}
+                {{ (rule.liveBody ? 'AUTOMATION.OLD_TEXT_SENT' : 'AUTOMATION.NOTHING_SENT') | translate }}
+              </p>
+              @if (isRejected && rule.rejectionReason) {
+                <p class="mt-1 font-normal">{{ 'AUTOMATION.META_REASON' | translate }} <bdi>{{ rule.rejectionReason }}</bdi></p>
+              }
+              @if (rule.liveBody) {
+                <p class="mt-1 whitespace-pre-line font-normal" dir="auto">{{ rule.liveBody | messagePreview }}</p>
+              }
+            </div>
+          </div>
+        }
+
+        <footer class="mt-auto flex justify-end pt-4">
+          <button type="button" class="btn btn-sm secondary-btn" (click)="dialogs.editAutomationRule(rule)" [attr.aria-describedby]="'rule-' + rule.id">
+            <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'COMMON.EDIT' | translate }}
+          </button>
+        </footer>
+      </article>
+    } @empty {
+      <div class="workspace-panel lg:col-span-2"><app-empty-state icon="pi-bolt" title="AUTOMATION.EMPTY" hint="AUTOMATION.EMPTY_HINT" /></div>
+    }
+  </div>
+} @else if (failed()) {
+  <div class="workspace-panel">
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn secondary-btn" (click)="reload$.next()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  </div>
+} @else {
+  <div class="workspace-panel p-6"><app-list-skeleton [rows]="4" /></div>
+}

@@ -1,0 +1,64 @@
+<app-dialog-layout [title]="isCreateMode ? 'AUTOMATION.NEW_TITLE' : 'AUTOMATION.EDIT_TITLE'" (closed)="close()">
+  <form id="rule-form" class="grid gap-5" [formGroup]="form" (ngSubmit)="save$.next()" novalidate>
+    <app-form-field label="AUTOMATION.NAME" for="rule-name" [control]="form.get('name')">
+      <input pInputText id="rule-name" formControlName="name" autocomplete="off" [placeholder]="'AUTOMATION.NAME_PLACEHOLDER' | translate" />
+    </app-form-field>
+
+    <app-form-field label="AUTOMATION.TYPE" hint="AUTOMATION.TYPE_HINT">
+      <app-segmented fill label="AUTOMATION.TYPE" formControlName="visitType" [options]="visitTypes" />
+    </app-form-field>
+
+    <div class="grid items-start gap-5 sm:grid-cols-2">
+      <app-form-field label="AUTOMATION.EVENT" for="rule-trigger" [control]="form.get('trigger')">
+        <p-select inputId="rule-trigger" formControlName="trigger" [options]="triggers" optionValue="value" optionLabel="label" appendTo="body" (onChange)="checkOffset()" />
+      </app-form-field>
+      @if (form.get('trigger')!.value === Trigger.BeforeAppointment) {
+        <app-form-field label="AUTOMATION.TIME_BEFORE" for="rule-offset" [control]="form.get('offsetValue')">
+          <div class="grid grid-cols-2 gap-2">
+            <input pInputText id="rule-offset" type="number" inputmode="numeric" min="1" formControlName="offsetValue" />
+            <p-select formControlName="offsetUnit" [options]="units" optionValue="value" optionLabel="label" appendTo="body" [ariaLabel]="'AUTOMATION.UNIT' | translate" (onChange)="checkOffset()" />
+          </div>
+        </app-form-field>
+      }
+    </div>
+
+    <div>
+      <app-form-field label="AUTOMATION.TEXT" for="rule-body" [control]="form.get('body')" hint="AUTOMATION.APPROVAL_HINT">
+        <textarea #text pTextarea id="rule-body" class="w-full" rows="5" dir="auto" formControlName="body"></textarea>
+      </app-form-field>
+
+      <p class="mt-4 text-[0.8125rem] text-muted" id="rule-variables">{{ 'AUTOMATION.VARIABLES_HINT' | translate }}</p>
+      <ul class="mt-2 grid gap-2 sm:grid-cols-2" aria-labelledby="rule-variables">
+        @for (variable of variables; track variable) {
+          <li>
+            <!-- The text box keeps the focus, so the variable goes where the cursor is -->
+            <button type="button" class="variable" (mousedown)="$event.preventDefault()" (click)="insert(variable)">
+              <code dir="ltr">{{ '{' + variable + '}' }}</code>
+              <span class="min-w-0">
+                <strong>{{ 'AUTOMATION.VARIABLES.' + variable | translate }}</strong>
+                <span class="block text-xs text-muted">{{ 'AUTOMATION.EXAMPLES.' + variable | translate }}</span>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <section class="preview" aria-labelledby="rule-preview">
+      <h3 id="rule-preview">{{ 'AUTOMATION.PREVIEW' | translate }}</h3>
+      <p class="bubble" dir="auto">{{ form.get('body')!.value | messagePreview }}</p>
+    </section>
+  </form>
+
+  <ng-container dialogActions>
+    @if (!isCreateMode) {
+      <button type="button" class="btn btn-lg ghost-btn delete" [disabled]="saving()" (click)="remove()">
+        <i class="pi pi-trash" aria-hidden="true"></i><span class="max-sm:sr-only">{{ 'COMMON.DELETE' | translate }}</span>
+      </button>
+    }
+    <button type="button" class="btn btn-lg ghost-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" form="rule-form" class="btn btn-lg primary-btn" [disabled]="saving()">
+      <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>{{ 'COMMON.SAVE' | translate }}
+    </button>
+  </ng-container>
+</app-dialog-layout>

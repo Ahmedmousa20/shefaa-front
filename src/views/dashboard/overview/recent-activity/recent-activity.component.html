@@ -1,0 +1,21 @@
+<app-overview-panel title="DASHBOARD.LAST_ACTIVITY" subtitle="DASHBOARD.ACTIVITY_SUBTITLE">
+  @if (activity().length) {
+    <ul class="mt-4 grid gap-4">
+      @for (item of activity(); track item.appointmentId) {
+        <li class="flex items-start gap-3">
+          <span class="mt-2 size-2 shrink-0 rounded-full" [class]="item.isNew ? 'bg-brand' : 'bg-line-strong'" aria-hidden="true"></span>
+          <div class="min-w-0">
+            <p class="truncate font-semibold text-heading">{{ item.patientName }}</p>
+            <p class="flex flex-wrap gap-x-3 text-sm text-muted">
+              <span>{{ (item.isNew ? 'APPOINTMENTS.NEW_BOOKING' : 'DASHBOARD.UPDATED') | translate }}</span>
+              <span>{{ item.date | localeDate: 'dateTime' }}</span>
+            </p>
+          </div>
+          <app-status-badge class="ms-auto" [status]="item.status" />
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-empty-state icon="pi-clock" title="DASHBOARD.NO_ACTIVITY" hint="DASHBOARD.ACTIVITY_HINT" />
+  }
+</app-overview-panel>

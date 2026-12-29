@@ -1,0 +1,15 @@
+<header class="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
+  <div class="min-w-0">
+    <h2 id="editor-dialog-title" class="text-xl">{{ title() | translate }}</h2>
+    @if (subtitle()) {
+      <p class="mt-1 text-[0.8125rem] text-muted">{{ subtitle() | translate }}</p>
+    }
+  </div>
+  <button type="button" class="grid size-9 shrink-0 place-items-center rounded-full hover:bg-sunken" (click)="closed.emit()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+    <i class="pi pi-times" aria-hidden="true"></i>
+  </button>
+</header>
+<div class="body"><ng-content /></div>
+<footer class="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-hover px-6 py-4">
+  <ng-content select="[dialogActions]" />
+</footer>

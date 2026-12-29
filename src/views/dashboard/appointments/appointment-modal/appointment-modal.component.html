@@ -1,0 +1,84 @@
+<app-dialog-layout [title]="isCreateMode ? 'BOOKING.TITLE' : 'BOOKING.EDIT_TITLE'" [subtitle]="isCreateMode ? 'BOOKING.SUBTITLE' : ''" (closed)="close()">
+  <form id="booking-form" class="grid gap-5" [formGroup]="form" (ngSubmit)="save$.next()" novalidate>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <app-form-field label="BOOKING.PATIENT_NAME" for="booking-name" [control]="form.get('patientName')">
+        <input pInputText id="booking-name" formControlName="patientName" autocomplete="off" [placeholder]="'BOOKING.PATIENT_NAME_PLACEHOLDER' | translate" />
+      </app-form-field>
+      <app-form-field label="BOOKING.MOBILE" for="booking-mobile" [hint]="isCreateMode ? 'BOOKING.MOBILE_HINT' : ''" [control]="form.get('patientMobile')">
+        <input pInputText id="booking-mobile" class="text-end" formControlName="patientMobile" type="tel" dir="ltr" autocomplete="off" [placeholder]="'BOOKING.MOBILE_PLACEHOLDER' | translate" />
+      </app-form-field>
+      <app-form-field label="BOOKING.BRANCH" for="booking-branch" [control]="form.get('fkBranchId')">
+        <p-select inputId="booking-branch" formControlName="fkBranchId" [options]="branches()" optionValue="id" optionLabel="name" appendTo="body" />
+        @if (branchesFailed()) {
+          <button type="button" class="field-error underline" (click)="loadBranches()">{{ 'BOOKING.BRANCHES_FAILED' | translate }}</button>
+        }
+      </app-form-field>
+      <app-form-field label="BOOKING.VISIT_TYPE">
+        <app-segmented fill label="BOOKING.VISIT_TYPE" formControlName="visitType" [options]="visitTypes" />
+      </app-form-field>
+      @if (isCreateMode) {
+        <app-form-field label="BOOKING.BOOKING_SOURCE">
+          <app-segmented fill label="BOOKING.BOOKING_SOURCE" formControlName="bookingSource" [options]="bookingSources" />
+        </app-form-field>
+      }
+      <app-form-field label="BOOKING.PAYMENT">
+        <app-segmented fill label="BOOKING.PAYMENT" formControlName="paymentMethod" [options]="paymentMethods()" />
+      </app-form-field>
+    </div>
+
+    <app-form-field label="BOOKING.DAY">
+      <app-day-picker otherDays label="BOOKING.DAY" formControlName="appointmentDate" [days]="days" />
+    </app-form-field>
+
+    <div>
+      <p class="label">
+        {{ 'BOOKING.TIME_SLOT' | translate }}
+        @if (isTimeOptional()) {
+          <span class="font-normal text-muted">{{ 'BOOKING.TIME_OPTIONAL' | translate }}</span>
+        }
+      </p>
+      <app-slot-picker label="BOOKING.TIME_SLOT" formControlName="timeSlot" [slots]="freeSlots.slots()" [loading]="freeSlots.loading()" [clearable]="isTimeOptional()"
+        [emptyText]="freeSlots.failed() ? 'BOOKING.SLOTS_FAILED' : 'BOOKING.NO_SLOTS'" />
+      @if (form.get('timeSlot')!.touched && form.get('timeSlot')!.invalid) {
+        <p class="field-error" role="alert">{{ 'BOOKING.TIME_REQUIRED' | translate }}</p>
+      }
+    </div>
+
+    <div class="grid gap-5 rounded-lg bg-hover p-5 sm:grid-cols-2">
+      <label class="toggle">
+        <span>
+          <strong>{{ 'BOOKING.PAID_NOW' | translate }}</strong>
+          <span class="text-[0.8125rem] text-muted">{{ 'BOOKING.PAID_NOW_HINT' | translate }}</span>
+        </span>
+        <p-toggleswitch formControlName="paymentStatus" [trueValue]="paymentStatus.Paid" [falseValue]="paymentStatus.Unpaid" />
+      </label>
+      <label class="toggle">
+        <span>
+          <strong><i class="pi pi-bolt text-accent" aria-hidden="true"></i> {{ 'BOOKING.URGENT' | translate }}</strong>
+          <span class="text-[0.8125rem] text-muted">{{ 'BOOKING.URGENT_HINT' | translate }}</span>
+        </span>
+        <p-toggleswitch formControlName="isUrgent" />
+      </label>
+      @if (isCreateMode) {
+        <label class="toggle sm:col-span-2">
+          <span>
+            <strong>{{ 'BOOKING.WHATSAPP_OPT_IN' | translate }}</strong>
+            <span class="text-[0.8125rem] text-muted">{{ 'BOOKING.WHATSAPP_OPT_IN_HINT' | translate }}</span>
+          </span>
+          <p-toggleswitch formControlName="whatsappOptIn" />
+        </label>
+      }
+    </div>
+
+    <app-form-field label="BOOKING.NOTES" for="booking-notes" [control]="form.get('notes')">
+      <textarea pTextarea id="booking-notes" formControlName="notes" rows="3" [placeholder]="'BOOKING.NOTES_PLACEHOLDER' | translate"></textarea>
+    </app-form-field>
+  </form>
+
+  <ng-container dialogActions>
+    <button type="button" class="btn btn-lg ghost-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" form="booking-form" class="btn btn-lg primary-btn" [disabled]="saving()">
+      <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>{{ (isCreateMode ? 'BOOKING.SAVE_BOOKING' : 'COMMON.SAVE') | translate }}
+    </button>
+  </ng-container>
+</app-dialog-layout>

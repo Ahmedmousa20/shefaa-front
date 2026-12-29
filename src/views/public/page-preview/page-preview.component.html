@@ -1,0 +1,4 @@
+@if (message(); as content) {
+  <p class="tag">{{ 'PROFILE_PAGE.PREVIEW_TAG' | translate }}</p>
+  <app-doctor-profile [doctor]="content.doctor" [slug]="content.slug" preview />
+}

@@ -1,0 +1,59 @@
+<section class="card" aria-labelledby="current-plan">
+  @if (plan.usage(); as usage) {
+    <h2 id="current-plan" class="text-[0.8125rem] font-normal text-muted">{{ 'SETTINGS.CURRENT_PLAN' | translate }}</h2>
+    <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+      <p class="text-xl font-bold text-heading">
+        {{ 'SUBSCRIPTION.NAME_' + usage.plan | translate }}
+        @if (price()) {
+          – {{ price() | localeNumber }} {{ 'COMMON.EGP' | translate }} {{ 'SETTINGS.PER_MONTH' | translate }}
+        }
+      </p>
+      @if (plan.isExpired()) {
+        <span class="status-badge danger">{{ 'SETTINGS.PLAN_EXPIRED' | translate }}</span>
+      }
+      <p>
+        {{ 'SETTINGS.BRANCHES_USED' | translate }}
+        {{ usage.branches.used | localeNumber }}@if (usage.branches.limit != null) { / {{ usage.branches.limit | localeNumber }} }
+      </p>
+      <p>
+        {{ 'SETTINGS.ASSISTANTS_USED' | translate }}
+        {{ usage.assistants.used | localeNumber }}@if (usage.assistants.limit != null) { / {{ usage.assistants.limit | localeNumber }} }
+      </p>
+    </div>
+  } @else {
+    <app-list-skeleton [rows]="1" />
+  }
+</section>
+
+<p class="mb-3 mt-5 text-muted">{{ 'SETTINGS.CHANGE_PLAN_HINT' | translate }}</p>
+<a routerLink="/dashboard/upgrade" class="btn primary-btn">{{ 'SETTINGS.VIEW_PLANS' | translate }}</a>
+
+<form class="card mt-6 !p-0" [formGroup]="form" (ngSubmit)="send()" novalidate>
+  <header class="flex items-center gap-3 border-b border-line px-6 py-4">
+    <span class="gift" aria-hidden="true"><i class="pi pi-gift"></i></span>
+    <div>
+      <h2 class="text-base">{{ 'SETTINGS.REFERRAL_TITLE' | translate }}</h2>
+      <p class="text-[0.8125rem] text-muted">{{ 'SETTINGS.REFERRAL_HINT' | translate }}</p>
+    </div>
+  </header>
+  <div class="grid gap-5 p-6 sm:grid-cols-2">
+    <app-form-field label="SETTINGS.COLLEAGUE_NAME" for="referral-name" [control]="form.get('colleagueName')">
+      <input pInputText id="referral-name" formControlName="colleagueName" autocomplete="off" />
+    </app-form-field>
+    <app-form-field label="SETTINGS.COLLEAGUE_MOBILE" for="referral-mobile" [control]="form.get('colleagueMobile')">
+      <input pInputText id="referral-mobile" type="tel" dir="ltr" placeholder="01xxxxxxxxx" formControlName="colleagueMobile" autocomplete="off" />
+    </app-form-field>
+    <app-form-field label="SETTINGS.COLLEAGUE_SPECIALTY" for="referral-specialty" optional [control]="form.get('colleagueSpecialty')">
+      <input pInputText id="referral-specialty" formControlName="colleagueSpecialty" autocomplete="off" />
+    </app-form-field>
+    <app-form-field label="SETTINGS.REFERRAL_NOTE" for="referral-note" optional [control]="form.get('note')">
+      <input pInputText id="referral-note" formControlName="note" autocomplete="off" [placeholder]="'SETTINGS.REFERRAL_NOTE_PLACEHOLDER' | translate" />
+    </app-form-field>
+  </div>
+  <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-6 py-4">
+    <p class="text-[0.8125rem] text-muted">{{ 'SETTINGS.REFERRAL_CONSENT' | translate }}</p>
+    <button type="submit" class="btn primary-btn" [disabled]="sending()">
+      <i class="pi" [class]="sending() ? 'pi-spin pi-spinner' : 'pi-send'" aria-hidden="true"></i>{{ 'SETTINGS.SEND_REFERRAL' | translate }}
+    </button>
+  </footer>
+</form>

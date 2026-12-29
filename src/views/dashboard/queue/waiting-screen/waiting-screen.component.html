@@ -1,0 +1,37 @@
+<main class="screen">
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div class="min-w-0">
+      <h1 class="truncate text-3xl text-white lg:text-5xl">{{ screen()?.doctorName ?? user()?.displayName }}</h1>
+      <p class="tint mt-1 text-lg lg:text-xl">{{ 'QUEUE.WAITING_LIST' | translate }}</p>
+    </div>
+    <div class="flex items-center gap-5">
+      <time class="text-3xl font-bold text-white lg:text-4xl">{{ now() | localeDate: 'time' }}</time>
+      <a class="btn btn-lg exit" routerLink="/dashboard/queue"><i class="pi pi-times text-xs" aria-hidden="true"></i>{{ 'QUEUE.EXIT' | translate }}</a>
+    </div>
+  </header>
+
+  @if (failed()) {
+    <p class="tint" role="status">{{ 'QUEUE.STALE' | translate }}</p>
+  }
+
+  <div class="panels" aria-live="polite">
+    <section class="panel current">
+      <h2 class="tint text-2xl font-medium lg:text-4xl">{{ 'QUEUE.CURRENT' | translate }}</h2>
+      @if (screen()?.currentQueueNumber || !screen()?.currentPatientName) {
+        <p class="number">{{ screen()?.currentQueueNumber ? (screen()!.currentQueueNumber | localeNumber) : '—' }}</p>
+      }
+      <p class="name">{{ screen()?.currentPatientName ?? ('QUEUE.NO_EXAM_NOW' | translate) }}</p>
+    </section>
+    <section class="panel next">
+      <h2 class="tint text-2xl font-medium lg:text-4xl">{{ 'QUEUE.NEXT' | translate }}</h2>
+      <div class="m-auto text-center">
+        @if (screen()?.nextPatientName) {
+          @if (screen()!.nextQueueNumber; as number) { <p class="next-number">{{ number | localeNumber }}</p> }
+          <p class="text-2xl font-bold text-white lg:text-4xl">{{ screen()!.nextPatientName }}</p>
+        } @else {
+          <p class="soft text-2xl lg:text-3xl">{{ 'QUEUE.NO_WAITING' | translate }}</p>
+        }
+      </div>
+    </section>
+  </div>
+</main>

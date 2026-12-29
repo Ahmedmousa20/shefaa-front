@@ -1,0 +1,30 @@
+<div class="grid justify-items-center rounded-2xl border border-control bg-surface p-6 text-center">
+  <span class="grid size-16 place-items-center rounded-full bg-success-light text-success-text">
+    <i class="pi pi-check-circle text-4xl" aria-hidden="true"></i>
+  </span>
+  <p class="mt-6 max-w-full font-semibold break-all text-heading" dir="ltr">{{ url() }}</p>
+  @if (urls.subdomainsEnabled) {
+    <p class="mt-2 text-sm text-muted">
+      {{ 'AUTH.SHORT_LINK' | translate }} <bdi>{{ slug() }}.{{ urls.domain }}</bdi> {{ 'AUTH.SHORT_LINK_SOON' | translate }}
+    </p>
+  }
+</div>
+@if (photoFailed()) {
+  <p class="notice warning mt-4" role="status">{{ 'AUTH.PHOTO_NOT_SAVED' | translate }}</p>
+}
+<div class="mt-4 grid grid-cols-3 gap-2">
+  <button type="button" class="btn btn-lg secondary-btn max-sm:px-2" (click)="copy()">
+    <i class="pi" [class]="copyState() === 'done' ? 'pi-check' : 'pi-copy'" aria-hidden="true"></i>
+    <span aria-live="polite">{{ (copyState() === 'done' ? 'COMMON.COPIED' : 'COMMON.COPY') | translate }}</span>
+  </button>
+  <button type="button" class="btn btn-lg secondary-btn max-sm:px-2" (click)="share()">
+    <i class="pi pi-share-alt" aria-hidden="true"></i>{{ 'COMMON.SHARE' | translate }}
+  </button>
+  <a class="btn btn-lg secondary-btn max-sm:px-2" [href]="'/d/' + slug()" target="_blank" rel="noopener">
+    <i class="pi pi-external-link flip-rtl" aria-hidden="true"></i>{{ 'COMMON.PREVIEW' | translate }}
+  </a>
+</div>
+@if (copyState() === 'failed') {
+  <p class="field-error" role="alert">{{ 'AUTH.COPY_FAILED' | translate }}</p>
+}
+<a routerLink="/dashboard" class="btn btn-lg primary-btn mt-4 w-full">{{ 'AUTH.ENTER_DASHBOARD' | translate }}</a>

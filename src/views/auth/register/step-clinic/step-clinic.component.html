@@ -1,0 +1,70 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="grid gap-5">
+  <div>
+    <label class="photo" for="clinic-photo">
+      <span class="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-sunken text-muted">
+        @if (photoUrl) {
+          <img [src]="photoUrl" alt="" class="size-full object-cover" />
+        } @else {
+          <i class="pi pi-camera text-2xl" aria-hidden="true"></i>
+        }
+      </span>
+      <span class="min-w-0">
+        <strong class="block text-heading">{{ (photoUrl ? 'AUTH.CHANGE_PHOTO' : 'AUTH.UPLOAD_PHOTO') | translate }}</strong>
+        <span class="block text-sm text-muted">
+          @if (photo(); as file) { <bdi class="block truncate">{{ file.name }}</bdi> } @else { {{ 'AUTH.UPLOAD_PHOTO_HINT' | translate }} }
+        </span>
+      </span>
+      <input #photoInput id="clinic-photo" type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" aria-describedby="clinic-photo-error" (change)="onPhoto(photoInput)" />
+    </label>
+    <p id="clinic-photo-error" class="field-error empty:hidden" role="alert">{{ photoError ? (photoError | translate) : '' }}</p>
+    @if (photoUrl) {
+      <button type="button" class="mt-1 min-h-6 text-sm text-muted hover:text-heading" (click)="setPhoto(null)">{{ 'AUTH.REMOVE_PHOTO' | translate }}</button>
+    }
+  </div>
+
+  <app-form-field label="AUTH.CLINIC_NAME" for="clinic-name" [control]="form.controls.clinicName">
+    <input pInputText id="clinic-name" formControlName="clinicName" />
+  </app-form-field>
+  <app-form-field label="AUTH.ADDRESS" for="clinic-address" [control]="form.controls.address">
+    <input pInputText id="clinic-address" formControlName="address" />
+  </app-form-field>
+  <div class="grid grid-cols-2 gap-3">
+    <app-form-field label="AUTH.CITY" for="clinic-city">
+      <p-select
+        inputId="clinic-city"
+        formControlName="cityId"
+        [options]="governorates"
+        [group]="true"
+        [optionGroupLabel]="nameField"
+        optionGroupChildren="cities"
+        [optionLabel]="nameField"
+        optionValue="id"
+        [filter]="true"
+        [filterBy]="nameField"
+        [filterPlaceholder]="'AUTH.SEARCH_CITY' | translate"
+        [placeholder]="'AUTH.CHOOSE_CITY' | translate"
+        [virtualScroll]="false"
+        appendTo="body"
+      />
+      @if (citiesFailed) {
+        <p class="field-hint">{{ 'AUTH.CITIES_FAILED' | translate }}</p>
+      }
+    </app-form-field>
+    <app-form-field label="AUTH.YEARS_EXPERIENCE" for="clinic-experience" [control]="form.controls.yearsOfExperience">
+      <input pInputText id="clinic-experience" type="number" inputmode="numeric" min="0" max="80" formControlName="yearsOfExperience" />
+    </app-form-field>
+    <app-form-field label="AUTH.CONSULTATION_FEE" for="clinic-consultation-fee" [control]="form.controls.consultationFee">
+      <input pInputText id="clinic-consultation-fee" type="number" inputmode="decimal" min="0" formControlName="consultationFee" />
+    </app-form-field>
+    <app-form-field label="AUTH.FOLLOWUP_FEE" for="clinic-followup-fee" [control]="form.controls.followupFee">
+      <input pInputText id="clinic-followup-fee" type="number" inputmode="decimal" min="0" formControlName="followupFee" />
+    </app-form-field>
+  </div>
+
+  <app-working-hours [days]="workingDays" />
+
+  <div class="flex gap-2">
+    <button type="button" class="btn btn-lg secondary-btn" (click)="goBack.emit(value)">{{ 'COMMON.BACK' | translate }}</button>
+    <button type="submit" class="btn btn-lg primary-btn flex-1">{{ 'COMMON.NEXT' | translate }}</button>
+  </div>
+</form>

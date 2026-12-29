@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+
+.avatar,
+.key {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.avatar {
+  border-radius: var(--radius-full);
+  background: var(--color-sunken);
+  color: var(--color-heading);
+  font-weight: 700;
+}
+
+.key {
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}

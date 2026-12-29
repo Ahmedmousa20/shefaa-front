@@ -1,0 +1,84 @@
+@let page = doctor();
+<header class="bar">
+  <div class="inner">
+    <button type="button" class="name" (click)="goTo('hero')"><bdi>{{ page.displayName }}</bdi></button>
+    <nav [attr.aria-label]="'PUBLIC.MENU' | translate">
+      @for (key of menu(); track key) {
+        <button type="button" (click)="goTo(key)">{{ 'PROFILE_PAGE.SECTION_' + key.toUpperCase() | translate }}</button>
+      }
+    </nav>
+    <div class="flex items-center gap-2">
+      @if (!preview()) {
+        <app-language-switch />
+      }
+      <button type="button" class="btn book" (click)="goTo('booking')">{{ 'PUBLIC.BOOK_VISIT' | translate }}</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  @for (key of sections(); track key) {
+    @switch (key) {
+      @case ('hero') {
+        <app-page-hero [doctor]="page" [specialty]="specialty()" [headline]="headline()" (book)="goTo('booking')" />
+      }
+      @case ('services') {
+        <app-page-section key="services" eyebrow="PROFILE_PAGE.SECTION_SERVICES" [title]="'PUBLIC.SERVICES_TITLE' | translate">
+          <ul class="services">
+            @for (service of page.services; track service) {
+              <li><i class="pi pi-check" aria-hidden="true"></i><bdi>{{ service }}</bdi></li>
+            }
+          </ul>
+        </app-page-section>
+      }
+      @case ('clinics') {
+        <app-page-section key="clinics" eyebrow="PROFILE_PAGE.SECTION_CLINICS" [title]="(page.branches.length > 1 ? 'PUBLIC.CLINICS_TITLE' : 'PUBLIC.CLINIC_TITLE') | translate" deep>
+          <app-page-clinics [branches]="page.branches" (book)="bookIn($event)" />
+        </app-page-section>
+      }
+      @case ('about') {
+        <app-page-section key="about" eyebrow="PROFILE_PAGE.SECTION_ABOUT" [title]="'PUBLIC.ABOUT_TITLE' | translate: { specialty: specialty() }">
+          <app-page-about [doctor]="page" [specialty]="specialty()" [text]="text()" />
+        </app-page-section>
+      }
+      @case ('booking') {
+        <app-page-booking [doctor]="page" [slug]="slug()" [preview]="preview()" [chosenBranchId]="chosenBranchId()" />
+      }
+      @default {
+        <app-page-section [key]="key" [eyebrow]="'PROFILE_PAGE.SECTION_' + key.toUpperCase()" [title]="'PUBLIC.' + key.toUpperCase() + '_TITLE' | translate">
+          <app-page-portfolio [type]="portfolioType(key)" [items]="entries(key)" />
+        </app-page-section>
+      }
+    }
+  }
+</main>
+
+<footer>
+  <div class="inner">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-8">
+      <div class="min-w-0">
+        <p class="name"><bdi>{{ page.displayName }}</bdi></p>
+        <p class="text-muted">{{ specialty() }}</p>
+      </div>
+      <div class="flex gap-2">
+        @if (whatsapp()) {
+          <a class="social" [href]="whatsapp()" target="_blank" rel="noopener" [attr.aria-label]="'PUBLIC.CHAT' | translate"><i class="pi pi-whatsapp" aria-hidden="true"></i></a>
+        }
+        @if (page.facebookUrl) {
+          <a class="social" [href]="page.facebookUrl" target="_blank" rel="noopener" aria-label="Facebook"><i class="pi pi-facebook" aria-hidden="true"></i></a>
+        }
+        @if (page.instagramUrl) {
+          <a class="social" [href]="page.instagramUrl" target="_blank" rel="noopener" aria-label="Instagram"><i class="pi pi-instagram" aria-hidden="true"></i></a>
+        }
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-muted">
+      <p>© {{ year }} <bdi>{{ page.displayName }}</bdi></p>
+      <a [attr.href]="preview() ? null : '/'" class="flex items-center gap-2">{{ 'PUBLIC.POWERED_BY' | translate }}<app-brand-logo class="scale-90" /></a>
+    </div>
+  </div>
+</footer>
+
+@if (whatsapp()) {
+  <a class="float" [href]="whatsapp()" target="_blank" rel="noopener" [attr.aria-label]="'PUBLIC.CHAT' | translate"><i class="pi pi-whatsapp" aria-hidden="true"></i></a>
+}

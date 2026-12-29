@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+.rows {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 1280px) {
+  .rows {
+    grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  }
+
+  // Today's schedule stands beside two rows
+  .tall {
+    grid-row: span 2;
+  }
+}

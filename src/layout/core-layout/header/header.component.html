@@ -1,0 +1,45 @@
+<div class="flex flex-wrap items-center gap-2 lg:flex-nowrap lg:justify-between lg:gap-4">
+  <div class="flex items-center gap-2 lg:hidden">
+    <button type="button" class="round" (click)="toggleSideMenu()" [attr.aria-label]="'COMMON.MENU' | translate">
+      <i class="pi pi-bars" aria-hidden="true"></i>
+    </button>
+    <app-brand-logo markOnly />
+  </div>
+
+  @if (!isAdmin) {
+    <app-patient-search class="min-w-0 max-lg:order-last max-lg:basis-full lg:w-[36rem]" />
+  }
+
+  <div class="ms-auto flex shrink-0 items-center gap-2">
+    @if (isDoctor) {
+      <a routerLink="/dashboard/reminders" class="round reminders" [attr.aria-label]="'NAV.REMINDERS' | translate" [title]="'NAV.REMINDERS' | translate">
+        <i class="pi pi-stopwatch" aria-hidden="true"></i>
+      </a>
+    }
+    <button
+      type="button"
+      class="round"
+      (click)="theme.toggle()"
+      [attr.aria-label]="(theme.isDark() ? 'COMMON.LIGHT_MODE' : 'COMMON.DARK_MODE') | translate"
+      [title]="(theme.isDark() ? 'COMMON.LIGHT_MODE' : 'COMMON.DARK_MODE') | translate"
+    >
+      <i class="pi" [class]="theme.isDark() ? 'pi-sun' : 'pi-moon'" aria-hidden="true"></i>
+    </button>
+    <app-language-switch class="round" />
+    <p class="flex h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm text-heading shadow-card max-xl:hidden">
+      <i class="pi pi-calendar text-muted" aria-hidden="true"></i>
+      {{ today | localeDate: 'weekday' }}
+    </p>
+    @if (!isAdmin) {
+      <button type="button" class="btn btn-lg primary-btn shadow-action max-sm:size-11 max-sm:p-0" (click)="dialogs.newBooking()" [attr.aria-label]="'NAV.NEW_BOOKING' | translate">
+        <i class="pi pi-calendar-plus" aria-hidden="true"></i>
+        <span class="max-sm:hidden">{{ 'NAV.NEW_BOOKING' | translate }}</span>
+      </button>
+    }
+    @if (isDoctor) {
+      <a routerLink="/dashboard/account" class="avatar" [attr.aria-label]="'NAV.ACCOUNT' | translate" [title]="'NAV.ACCOUNT' | translate">
+        {{ user()?.displayName | initials }}
+      </a>
+    }
+  </div>
+</div>

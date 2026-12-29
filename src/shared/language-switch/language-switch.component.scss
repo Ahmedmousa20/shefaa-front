@@ -1,0 +1,41 @@
+:host {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.short {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: var(--control-md);
+  height: 100%;
+  min-height: var(--control-md);
+  border-radius: var(--radius-full);
+  font-weight: 700;
+}
+
+.language-pill {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: var(--radius-full);
+  background: var(--color-sunken);
+
+  button {
+    min-width: 2.75rem;
+    min-height: 2rem;
+    border-radius: var(--radius-full);
+    color: var(--color-body);
+    font-size: 0.875rem;
+    font-weight: 700;
+
+    &[aria-pressed='true'] {
+      background: var(--color-surface);
+      color: var(--color-heading);
+      box-shadow: var(--shadow-raised);
+    }
+  }
+}
+
+:host-context(.dark) .language-pill button[aria-pressed='true'] {
+  background: var(--color-line-strong);
+}

@@ -1,0 +1,15 @@
+@if (segmented()) {
+  <div class="language-pill" role="group" aria-label="Language / اللغة" dir="ltr">
+    <button type="button" lang="ar" aria-label="العربية"
+      [attr.aria-pressed]="language.getCurrentLanguage() === languages.ARABIC"
+      (click)="language.setLanguage(languages.ARABIC)">ع</button>
+    <button type="button" lang="en" aria-label="English"
+      [attr.aria-pressed]="language.getCurrentLanguage() === languages.ENGLISH"
+      (click)="language.setLanguage(languages.ENGLISH)">EN</button>
+  </div>
+} @else {
+  <button type="button" class="short" [attr.lang]="nextLanguage" [title]="nextLanguage === languages.ENGLISH ? 'English' : 'العربية'"
+    [attr.aria-label]="nextLanguage === languages.ENGLISH ? 'English' : 'العربية'" (click)="language.setLanguage(nextLanguage)">
+    {{ nextLanguage === languages.ENGLISH ? 'EN' : 'ع' }}
+  </button>
+}

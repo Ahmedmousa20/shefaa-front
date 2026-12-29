@@ -1,0 +1,43 @@
+<div class="grid items-start gap-4 lg:grid-cols-2">
+  <section class="card" aria-labelledby="page-link">
+    <h2 id="page-link" class="flex items-center gap-2 text-base">
+      <i class="pi pi-link text-primary" aria-hidden="true"></i>{{ 'SETTINGS.YOUR_LINK' | translate }}
+    </h2>
+    <p class="text-[0.8125rem] text-muted">{{ 'SETTINGS.YOUR_LINK_HINT' | translate }}</p>
+
+    <div class="my-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sunken px-4 py-3" dir="ltr">
+      <a class="min-w-0 break-all font-semibold text-heading hover:underline" [href]="pageUrl()" target="_blank" rel="noopener">{{ pageUrl() }}</a>
+      <app-copy-button [text]="pageUrl()" />
+    </div>
+
+    <form (ngSubmit)="saveSlug()" novalidate>
+      <app-form-field label="SETTINGS.SLUG_LABEL" for="link-slug" hint="SETTINGS.SLUG_HINT" [control]="slug">
+        <div class="flex items-center gap-2">
+          <input pInputText id="link-slug" class="min-w-0 flex-1" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" [formControl]="slug" (input)="onSlugInput()" />
+          <button type="submit" class="btn secondary-btn" [disabled]="slug.invalid || slug.value === savedSlug() || savingSlug()">{{ 'COMMON.SAVE' | translate }}</button>
+        </div>
+      </app-form-field>
+    </form>
+    @if (urls.subdomainsEnabled) {
+      <p class="field-hint mt-3">{{ 'SETTINGS.SUBDOMAIN_AVAILABLE' | translate }} <strong class="ltr-text">{{ savedSlug() }}.{{ urls.domain }}</strong></p>
+    }
+  </section>
+
+  <section class="card" aria-labelledby="custom-domain-title">
+    <h2 id="custom-domain-title" class="flex items-center gap-2 text-base">
+      <i class="pi pi-globe text-primary" aria-hidden="true"></i>{{ 'SETTINGS.CUSTOM_DOMAIN' | translate }}
+    </h2>
+    <p class="mb-4 text-[0.8125rem] text-muted">{{ 'SETTINGS.CUSTOM_DOMAIN_HINT' | translate }}</p>
+    <form (ngSubmit)="saveDomain()" novalidate>
+      <app-form-field label="SETTINGS.DOMAIN_FIELD" for="custom-domain" [control]="domain">
+        <div class="flex items-center gap-2">
+          <input pInputText id="custom-domain" class="min-w-0 flex-1" dir="ltr" placeholder="www.dr-example.com" autocomplete="off" autocapitalize="none" spellcheck="false" [formControl]="domain" />
+          <button type="submit" class="btn primary-btn" [disabled]="domain.value.trim() === savedDomain() || savingDomain()">{{ 'COMMON.SAVE' | translate }}</button>
+        </div>
+      </app-form-field>
+    </form>
+    <p class="notice warning mt-4 text-[0.8125rem]">
+      <i class="pi pi-info-circle mt-1" aria-hidden="true"></i>{{ (savedDomain() ? 'SETTINGS.DOMAIN_SAVED_NOT_LINKED' : 'SETTINGS.DOMAIN_NOT_LINKED') | translate }}
+    </p>
+  </section>
+</div>

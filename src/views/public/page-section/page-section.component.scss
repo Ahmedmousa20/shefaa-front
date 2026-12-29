@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+section {
+  padding-block: 4rem;
+  scroll-margin-block-start: 4rem;
+  outline: none;
+
+  @media (min-width: 64rem) {
+    padding-block: 6rem;
+  }
+}
+
+.inner {
+  width: min(71rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+header {
+  margin-block-end: 2.5rem;
+  text-align: center;
+}
+
+.eyebrow {
+  color: var(--page-accent-text);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+h2 {
+  color: var(--page-deep);
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.deep {
+  background: var(--page-deep);
+
+  .eyebrow {
+    color: var(--page-accent);
+  }
+
+  h2 {
+    color: #fff;
+  }
+}

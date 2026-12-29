@@ -1,0 +1,9 @@
+@if (value() !== null) {
+  <span class="status-badge" [class.success]="value()! > 0" [class.danger]="value()! < 0">
+    @if (value() !== 0) {
+      <i class="pi text-[0.625rem]" [class]="value()! > 0 ? 'pi-arrow-up' : 'pi-arrow-down'" aria-hidden="true"></i>
+      <span class="sr-only">{{ (value()! > 0 ? 'DASHBOARD.GROWTH_UP' : 'DASHBOARD.GROWTH_DOWN') | translate }}</span>
+    }
+    {{ magnitude() | localeNumber: 'percent' }}
+  </span>
+}

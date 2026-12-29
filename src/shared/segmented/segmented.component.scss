@@ -1,0 +1,76 @@
+:host {
+  display: block;
+  max-width: 100%;
+}
+
+.track {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 0.25rem;
+  overflow-x: auto;
+  border-radius: var(--radius-full);
+  background: var(--color-sunken);
+  scrollbar-width: none;
+
+  :host(.fill) & {
+    display: flex;
+  }
+
+  // A second line, so no option is hidden past the edge of a phone
+  @media (max-width: 639px) {
+    flex-wrap: wrap;
+    border-radius: var(--radius-xl);
+  }
+
+  // The same on every screen, for a group whose options can be many
+  :host(.wrap) & {
+    flex-wrap: wrap;
+    border-radius: var(--radius-xl);
+  }
+}
+
+.option {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.125rem 1rem;
+  border-radius: var(--radius-full);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+
+  :host(.fill) & {
+    flex: 1;
+  }
+
+  &:hover {
+    color: var(--color-heading);
+  }
+
+  // Drawn inside, because the track clips what goes past its edge
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &[aria-checked='true'] {
+    background: var(--color-surface);
+    color: var(--color-heading);
+    box-shadow: var(--shadow-raised);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+:host-context(.dark) .option[aria-checked='true'] {
+  background: var(--color-line-strong);
+}

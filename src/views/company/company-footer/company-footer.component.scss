@@ -1,0 +1,36 @@
+footer {
+  padding-block: 3.5rem 2rem;
+  border-block-start: 1px solid var(--color-line);
+  background: var(--color-sunken);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 2.5rem;
+  padding-block-end: 2.5rem;
+
+  @media (max-width: 56rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 30rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+li a {
+  display: inline-block;
+  padding-block: 0.25rem;
+  color: var(--color-muted);
+
+  &:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+}
+
+// The switch has the colour of this band, so it takes the next one
+app-language-switch {
+  --color-sunken: var(--color-line);
+}

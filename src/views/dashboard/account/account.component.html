@@ -1,0 +1,46 @@
+<div class="mx-auto max-w-3xl">
+  <app-page-header title="NAV.ACCOUNT" subtitle="ACCOUNT.SUBTITLE" />
+
+  <section class="card mb-4 flex flex-wrap items-center gap-3 !py-4" [attr.aria-label]="'ACCOUNT.TITLE' | translate">
+    <span class="avatar" aria-hidden="true">{{ user()?.displayName | initials }}</span>
+    <div class="me-auto min-w-0">
+      <strong class="block text-base text-heading"><bdi>{{ user()?.displayName }}</bdi></strong>
+      <span class="ltr-text break-all text-[0.8125rem] text-muted">{{ email() }}</span>
+    </div>
+    <span class="status-badge success">{{ 'ACCOUNT.ROLE_DOCTOR' | translate }}</span>
+  </section>
+
+  <form class="card !p-0" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <header class="flex items-center gap-3 border-b border-line px-6 py-4">
+      <span class="key" aria-hidden="true"><i class="pi pi-key"></i></span>
+      <div>
+        <h2 class="text-base">{{ 'ACCOUNT.CHANGE_PASSWORD' | translate }}</h2>
+        <p class="text-[0.8125rem] text-muted">{{ 'ACCOUNT.CHANGE_PASSWORD_HINT' | translate }}</p>
+      </div>
+    </header>
+    <div class="grid gap-5 p-6">
+      <!-- Tells password managers whose password this is -->
+      <input type="email" class="hidden" autocomplete="username" [value]="email()" readonly />
+      <app-form-field label="ACCOUNT.CURRENT_PASSWORD" for="current-password" [control]="form.controls.currentPassword">
+        <input pInputText id="current-password" [type]="inputType()" dir="ltr" autocomplete="current-password" formControlName="currentPassword" />
+      </app-form-field>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <app-form-field label="ACCOUNT.NEW_PASSWORD" for="new-password" hint="ACCOUNT.PASSWORD_RULES" [control]="form.controls.newPassword">
+          <input pInputText id="new-password" [type]="inputType()" dir="ltr" autocomplete="new-password" formControlName="newPassword" />
+        </app-form-field>
+        <app-form-field label="ACCOUNT.CONFIRM_PASSWORD" for="confirm-password" [control]="form.controls.confirmPassword">
+          <input pInputText id="confirm-password" [type]="inputType()" dir="ltr" autocomplete="new-password" formControlName="confirmPassword" />
+        </app-form-field>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <label class="flex cursor-pointer items-center gap-2" for="show-passwords">
+          <p-checkbox inputId="show-passwords" [binary]="true" [ngModel]="showPasswords()" (ngModelChange)="showPasswords.set($event)" [ngModelOptions]="{ standalone: true }" />
+          {{ 'ACCOUNT.SHOW_PASSWORDS' | translate }}
+        </label>
+        <button type="submit" class="btn primary-btn" [disabled]="saving()">
+          <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-shield'" aria-hidden="true"></i>{{ 'ACCOUNT.SAVE_PASSWORD' | translate }}
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

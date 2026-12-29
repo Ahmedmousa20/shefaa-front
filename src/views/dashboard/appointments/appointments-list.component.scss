@@ -1,0 +1,49 @@
+// Tighter cells while the table is narrow, so the actions stay inside the panel
+@media (min-width: 768px) and (max-width: 1279px) {
+  :is(th, td) {
+    padding-inline: 0.5rem;
+  }
+}
+
+.clock {
+  white-space: nowrap;
+}
+
+// Each row becomes a short block on a phone
+@media (max-width: 767px) {
+  tbody tr {
+    grid-template: 'patient status' 'time payment' 'type actions' / 1fr auto;
+  }
+
+  .patient {
+    grid-area: patient;
+  }
+
+  .time {
+    grid-area: time;
+  }
+
+  .type {
+    grid-area: type;
+    align-self: center;
+  }
+
+  .status,
+  .payment,
+  .actions {
+    justify-self: end;
+  }
+
+  .status {
+    grid-area: status;
+  }
+
+  .payment {
+    grid-area: payment;
+    text-align: end;
+  }
+
+  .actions {
+    grid-area: actions;
+  }
+}

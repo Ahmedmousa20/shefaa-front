@@ -1,0 +1,71 @@
+<div class="workspace-page">
+  <app-breed-crumb title="ADMIN.DEMO_REQUESTS" [breadcrumbs]="breadcrumbs" homeTitle="ADMIN.TITLE"></app-breed-crumb>
+  <div class="workspace-panel">
+    <div class="workspace-filters">
+      <h2 class="text-lg font-semibold text-surface-900">{{ 'COMMON.SEARCH_FILTERS' | translate }}</h2>
+      <form class="pt-4" (ngSubmit)="search()">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="label" for="filter-search">{{ 'ADMIN.DEMO_SEARCH' | translate }}</label>
+            <input id="filter-search" [(ngModel)]="filterModel.search" name="search" pInputText fluid="true" />
+          </div>
+          <div>
+            <label class="label" for="filter-status">{{ 'COMMON.STATUS' | translate }}</label>
+            <p-select inputId="filter-status" [(ngModel)]="filterModel.isContacted" name="status" [options]="stateOptions" optionValue="value"
+                      optionLabel="label" [showClear]="true" appendTo="body" class="w-full"></p-select>
+          </div>
+        </div>
+        <div class="actions flex flex-wrap items-center gap-3 pt-4">
+          <button type="submit" class="btn black-btn">{{ 'COMMON.SEARCH' | translate }}</button>
+          <button type="button" (click)="resetSearch()" class="btn gray-btn">{{ 'COMMON.RESET_SEARCH' | translate }}</button>
+        </div>
+      </form>
+    </div>
+    <div class="min-w-0">
+      <div class="workspace-list-header">
+        <h2 class="text-lg font-semibold text-surface-900">{{ 'ADMIN.DEMO_REQUESTS' | translate }}</h2>
+      </div>
+      @if (list.length > 0) {
+        <div class="workspace-table" tabindex="0" role="region" [attr.aria-label]="'ADMIN.DEMO_REQUESTS' | translate">
+          <p-table [value]="list" size="small" [stripedRows]="true">
+            <ng-template #header>
+              <tr>
+                <th>{{ 'DEMO.NAME' | translate }}</th>
+                <th>{{ 'ADMIN.CLINIC_TYPE' | translate }}</th>
+                <th>{{ 'ADMIN.CALL_TIME' | translate }}</th>
+                <th>{{ 'ADMIN.REQUESTED_AT' | translate }}</th>
+                <th>{{ 'COMMON.STATUS' | translate }}</th>
+                <th class="actions-col">{{ 'COMMON.ACTION' | translate }}</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-item>
+              <tr>
+                <td>
+                  <bdi>{{ item.name }}</bdi>
+                  <div><a class="ltr-text text-primary underline" [href]="'tel:' + item.mobile">{{ item.mobile }}</a></div>
+                  @if (item.note) {
+                    <p class="max-w-80 whitespace-pre-line text-xs text-surface-500"><bdi>{{ item.note }}</bdi></p>
+                  }
+                </td>
+                <td>{{ clinicTypeKey(item) | translate }}</td>
+                <td>{{ timeKey(item) | translate }}</td>
+                <td>{{ item.creationDate | localeDate }}</td>
+                <td><span class="status-badge" [class.success]="item.contactedAt" [class.warning]="!item.contactedAt">{{ (item.contactedAt ? 'ADMIN.CONTACTED' : 'ADMIN.WAITING_CALL') | translate }}</span></td>
+                <td class="actions-col">
+                  <button type="button" class="btn btn-sm secondary-btn" (click)="toggle(item)">{{ (item.contactedAt ? 'ADMIN.REOPEN' : 'ADMIN.MARK_CONTACTED') | translate }}</button>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows" [locale]="langService.getLocale()"
+                     [totalRecords]="paginationInfo.totalItems" [rowsPerPageOptions]="[10, 20, 50]" />
+      } @else {
+        <div class="workspace-state" role="status">
+          <i class="pi pi-inbox empty-icon" aria-hidden="true"></i>
+          <p>{{ (listLoadFailed ? 'COMMON.ERROR_OCCURRED' : 'COMMON.NO_DATA') | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

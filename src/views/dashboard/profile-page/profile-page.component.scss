@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+
+  // In the reference the form takes a little over a third
+  @media (min-width: 75rem) {
+    grid-template-columns: minmax(20rem, 7fr) minmax(0, 13fr);
+  }
+}
+
+.preview {
+  @media (min-width: 75rem) {
+    position: sticky;
+    inset-block-start: 1rem;
+  }
+}

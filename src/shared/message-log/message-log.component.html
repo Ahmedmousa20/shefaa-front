@@ -1,0 +1,39 @@
+<section class="card">
+  @if (usage(); as current) {
+    @if (!current.isConnected) {
+      <app-empty-state icon="pi-comments" [title]="'NOT_READY.' + name()" [hint]="'NOT_READY.' + name() + '_HINT'">
+        <a class="btn secondary-btn" routerLink="/dashboard/whatsapp">{{ 'NAV.WHATSAPP' | translate }}</a>
+      </app-empty-state>
+    } @else {
+      <p class="notice info"><i class="pi pi-info-circle mt-1" aria-hidden="true"></i>{{ 'MESSAGES.' + name() + '_HINT' | translate }}</p>
+    }
+    @if (messages().length) {
+      <ul class="mt-5 grid gap-3">
+        @for (message of messages(); track message.id) {
+          <li class="rounded-lg border border-line p-4">
+            <p class="flex flex-wrap items-center justify-between gap-2">
+              <strong class="text-heading"><bdi>{{ message.patientName }}</bdi></strong>
+              <span class="status-badge" [class]="statusOf[message.status].badge">{{ statusOf[message.status].label | translate }}</span>
+            </p>
+            <p class="mt-1 text-xs text-muted">{{ message.automationRuleName ?? (typeLabel(message.messageType) | translate) }} · {{ message.sentAt ?? message.creationDate | localeDate: 'dateTime' }}</p>
+            <p class="mt-2" dir="auto">{{ message.content }}</p>
+          </li>
+        }
+      </ul>
+    } @else if (current.isConnected) {
+      <app-empty-state icon="pi-comments" title="MESSAGES.EMPTY" hint="MESSAGES.EMPTY_HINT" />
+    }
+    <p class="mt-5 border-t border-line pt-5 text-center text-muted">
+      {{ 'NOT_READY.WHATSAPP_SENT' | translate: { count: current.sent | localeNumber } }}
+      @if (current.limit) {
+        {{ 'MESSAGES.OF_LIMIT' | translate: { limit: current.limit | localeNumber } }}
+      }
+    </p>
+  } @else if (failed()) {
+    <app-empty-state error title="COMMON.ERROR_OCCURRED">
+      <button type="button" class="btn secondary-btn" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  } @else {
+    <app-list-skeleton />
+  }
+</section>

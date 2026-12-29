@@ -1,0 +1,34 @@
+<app-overview-panel title="DASHBOARD.PENDING_CONFIRMATION" subtitle="DASHBOARD.PENDING_ONLINE_BOOKINGS">
+  <span panelAction class="status-badge warning">
+    <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>{{ count() | localeNumber }}
+  </span>
+  @if (appointments().length) {
+    <ul class="mt-4 divide-y divide-line">
+      @for (appointment of appointments(); track appointment.id) {
+        <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+          <div class="min-w-0">
+            <p class="truncate font-semibold text-heading">{{ appointment.patientName }}</p>
+            <p class="flex flex-wrap gap-x-3 text-sm text-muted">
+              <span>{{ appointment.appointmentDate | localeDate: 'weekday' }}</span>
+              <span>{{ appointment.timeSlot | localeTime }}</span>
+              <span>{{ (appointment.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</span>
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-sm primary-btn" [disabled]="busyId() === appointment.id" (click)="change(appointment, 'confirm')">
+              {{ 'COMMON.CONFIRM' | translate }}<span class="sr-only">: {{ appointment.patientName }}</span>
+            </button>
+            <button type="button" class="btn btn-sm secondary-btn" [disabled]="busyId() === appointment.id" (click)="askToDecline(appointment)">
+              {{ 'APPOINTMENTS.DECLINE' | translate }}<span class="sr-only">: {{ appointment.patientName }}</span>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+    @if (count() > appointments().length) {
+      <a class="mt-2 font-semibold text-primary underline" routerLink="/dashboard/appointments">{{ 'DASHBOARD.VIEW_ALL_APPOINTMENTS' | translate }}</a>
+    }
+  } @else {
+    <app-empty-state icon="pi-calendar" title="DASHBOARD.ALL_CONFIRMED" hint="DASHBOARD.NO_PENDING" />
+  }
+</app-overview-panel>

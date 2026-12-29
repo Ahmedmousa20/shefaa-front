@@ -1,0 +1,9 @@
+<section [id]="key()" [class.deep]="deep()" [attr.aria-labelledby]="key() + '-title'" tabindex="-1">
+  <div class="inner">
+    <header>
+      <p class="eyebrow">{{ eyebrow() | translate }}</p>
+      <h2 [id]="key() + '-title'">{{ title() }}</h2>
+    </header>
+    <ng-content />
+  </div>
+</section>

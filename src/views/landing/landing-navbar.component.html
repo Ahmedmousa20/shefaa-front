@@ -1,0 +1,20 @@
+<nav class="landing-nav" [attr.aria-label]="'LANDING.NAVIGATION' | translate">
+  <div class="nav-inner">
+    <a class="nav-brand" routerLink="/">
+      <img src="assets/brand/shefaa-mark.svg" alt="" width="39" height="39" />
+      {{ 'APP_NAME' | translate }}
+    </a>
+    <div class="nav-links">
+      <a href="#features">{{ 'LANDING.FEATURES' | translate }}</a>
+      <a routerLink="/">{{ 'LANDING.NAV_TEMPLATES' | translate }}</a>
+      <a href="#solutions">{{ 'LANDING.NAV_SOLUTIONS' | translate }}</a>
+      <a href="#about">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
+      <a routerLink="/">{{ 'LANDING.NAV_CONTACT' | translate }}</a>
+    </div>
+    <div class="nav-actions">
+      <app-language-switch segmented />
+      <a routerLink="/login" class="dashboard-link">{{ 'SIDE_MENU.DASHBOARD' | translate }}</a>
+      <a routerLink="/" class="btn-cta">{{ 'LANDING.NAV_REQUEST_OFFER' | translate }}</a>
+    </div>
+  </div>
+</nav>

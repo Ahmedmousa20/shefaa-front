@@ -1,0 +1,18 @@
+<app-editor-card key="page-template" icon="pi-palette" title="PROFILE_PAGE.TEMPLATE" hint="PROFILE_PAGE.TEMPLATE_HINT">
+  <div class="grid gap-3 p-4" role="radiogroup" aria-labelledby="page-template">
+    @for (template of templates; track template.value) {
+      <label class="template">
+        <input type="radio" name="page-template" class="sr-only" [checked]="template.value === value()" (change)="value.set(template.value)" />
+        <strong class="text-heading">{{ template.name | translate }}</strong>
+        <span class="block text-[0.8125rem] text-body">{{ template.description | translate }}</span>
+        <em class="block text-[0.8125rem] text-muted">{{ template.details | translate }}</em>
+        <span class="mt-2 flex gap-1.5" aria-hidden="true">
+          @for (color of template.colors; track $index) {
+            <span class="color" [style.background]="color"></span>
+          }
+        </span>
+        <i class="mark pi pi-check" aria-hidden="true"></i>
+      </label>
+    }
+  </div>
+</app-editor-card>

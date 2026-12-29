@@ -1,0 +1,68 @@
+<app-dialog-layout title="VISITS.EDITOR_TITLE" subtitle="VISITS.EDITOR_SUBTITLE" (closed)="close()">
+  <form id="visit-form" class="grid gap-5" [formGroup]="form" (ngSubmit)="save$.next()" novalidate>
+    <app-form-field label="VISITS.NOTES" for="visit-notes" [control]="form.get('notes')">
+      <textarea pTextarea id="visit-notes" formControlName="notes" rows="5" [placeholder]="'VISITS.NOTES_PLACEHOLDER' | translate"></textarea>
+    </app-form-field>
+    <app-form-field label="VISITS.PRESCRIPTION" for="visit-prescription" hint="VISITS.PRESCRIPTION_HINT" [control]="form.get('prescription')">
+      <textarea pTextarea id="visit-prescription" formControlName="prescription" rows="6" dir="auto"></textarea>
+    </app-form-field>
+    <app-form-field label="SETTINGS.PRESCRIPTION_BRANDING">
+      <app-segmented label="SETTINGS.PRESCRIPTION_BRANDING" formControlName="brandingType" [options]="brandings" />
+    </app-form-field>
+
+    <section class="grid gap-5 rounded-lg bg-hover p-5" aria-labelledby="visit-consultation">
+      @if (lockedFollowUp; as followUp) {
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 id="visit-consultation" class="text-base">{{ 'VISITS.CONSULTATION' | translate }}</h3>
+            <p class="mt-1">{{ followUp.appointmentDate | localeDate: 'weekday' }} <span class="whitespace-nowrap">{{ followUp.timeSlot | localeTime }}</span></p>
+          </div>
+          <app-status-badge [status]="followUp.status" />
+        </div>
+      } @else {
+        <label class="toggle">
+          <span>
+            <strong id="visit-consultation">{{ 'VISITS.SET_CONSULTATION' | translate }}</strong>
+            <span class="text-[0.8125rem] text-muted">{{ 'VISITS.CONSULTATION_HINT' | translate }}</span>
+          </span>
+          <p-toggleswitch formControlName="hasFollowUp" ariaLabelledBy="visit-consultation" />
+        </label>
+        @if (form.get('hasFollowUp')!.value) {
+          <div class="grid gap-5" formGroupName="followUp">
+            @if (branches().length > 1) {
+              <app-form-field label="BOOKING.BRANCH" for="consultation-branch" [control]="form.get('followUp.fkBranchId')">
+                <p-select inputId="consultation-branch" formControlName="fkBranchId" [options]="branches()" optionValue="id" optionLabel="name" appendTo="body" />
+              </app-form-field>
+            }
+            <app-form-field label="BOOKING.DAY">
+              <app-day-picker otherDays label="BOOKING.DAY" formControlName="appointmentDate" [days]="days" />
+            </app-form-field>
+            @if (form.get('followUp.appointmentDate')!.value) {
+              <div>
+                <p class="label">{{ 'BOOKING.TIME_SLOT' | translate }}</p>
+                <app-slot-picker label="BOOKING.TIME_SLOT" formControlName="timeSlot" [slots]="freeSlots.slots()" [loading]="freeSlots.loading()"
+                  [emptyText]="freeSlots.failed() ? 'BOOKING.SLOTS_FAILED' : 'BOOKING.NO_SLOTS'" />
+              </div>
+            }
+            @if (isTimeMissing()) {
+              <p class="field-error" role="alert">{{ 'VISITS.CONSULTATION_TIME_REQUIRED' | translate }}</p>
+            }
+          </div>
+        } @else if (model.followUp) {
+          <p class="text-[0.8125rem] text-danger" role="status">{{ 'VISITS.CONSULTATION_CANCELLED' | translate }}</p>
+        }
+      }
+    </section>
+
+    @if (isEmpty()) {
+      <p class="field-error" role="alert">{{ 'VISIT.EMPTY' | translate }}</p>
+    }
+  </form>
+
+  <ng-container dialogActions>
+    <button type="button" class="btn btn-lg ghost-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" form="visit-form" class="btn btn-lg primary-btn" [disabled]="saving()">
+      <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>{{ 'COMMON.SAVE' | translate }}
+    </button>
+  </ng-container>
+</app-dialog-layout>

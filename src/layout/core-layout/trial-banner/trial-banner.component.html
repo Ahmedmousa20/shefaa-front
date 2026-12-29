@@ -1,0 +1,24 @@
+@if (visible()) {
+  <section class="card mb-6 flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-4" role="status">
+    <div class="flex min-w-60 flex-1 items-center gap-3">
+      <span class="grid size-11 shrink-0 place-items-center rounded-full" [class]="plan.isExpired() ? 'bg-danger-light text-danger-text' : 'bg-primary-light text-primary'">
+        <i class="pi text-lg" [class]="plan.isExpired() ? 'pi-exclamation-circle' : 'pi-clock'" aria-hidden="true"></i>
+      </span>
+      <div>
+        @if (plan.isExpired()) {
+          <p class="font-bold text-heading">{{ (plan.isTrial() ? 'SHELL.TRIAL_ENDED' : 'SHELL.PLAN_ENDED') | translate }}</p>
+          <p class="text-[0.8125rem] text-muted">{{ 'SHELL.ENDED_HINT' | translate }}</p>
+        } @else {
+          <p class="font-bold text-heading">{{ 'SHELL.TRIAL_LEFT' | translate: { days: daysText } }}</p>
+        }
+      </div>
+    </div>
+    @if (plan.isTrial()) {
+      <div class="grid flex-[2] grid-cols-2 gap-4 max-sm:basis-full">
+        <app-usage-meter label="SHELL.PATIENTS" [used]="plan.usage()!.patients.used" [limit]="plan.usage()!.patients.limit" />
+        <app-usage-meter label="SHELL.WHATSAPP" [used]="plan.usage()!.whatsAppMessages.used" [limit]="plan.usage()!.whatsAppMessages.limit" />
+      </div>
+    }
+    <a routerLink="/dashboard/upgrade" class="btn primary-btn max-sm:w-full">{{ 'COMMON.SUBSCRIBE_NOW' | translate }}</a>
+  </section>
+}

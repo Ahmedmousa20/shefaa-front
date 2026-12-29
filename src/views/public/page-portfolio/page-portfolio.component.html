@@ -1,0 +1,54 @@
+@switch (type()) {
+  @case (types.Video) {
+    <div class="videos" [class.several]="videos().length > 1">
+      @for (video of videos(); track $index) {
+        <figure>
+          <iframe [src]="video.player" [title]="video.title || ('PUBLIC.VIDEO' | translate)" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen"></iframe>
+          @if (video.title) {
+            <figcaption>{{ video.title }}</figcaption>
+          }
+        </figure>
+      }
+    </div>
+  }
+  @case (types.Achievement) {
+    <dl class="achievements">
+      @for (item of items(); track $index) {
+        <div><dt>{{ item.title }}</dt><dd><bdi>{{ item.text }}</bdi></dd></div>
+      }
+    </dl>
+  }
+  @case (types.Photo) {
+    <div class="photos">
+      @for (item of items(); track item.url) {
+        <figure>
+          <img [src]="item.url" [alt]="item.title || ''" loading="lazy" />
+          @if (item.title) {
+            <figcaption>{{ item.title }}</figcaption>
+          }
+        </figure>
+      }
+    </div>
+  }
+  @case (types.Review) {
+    <div class="reviews">
+      @for (item of items(); track $index) {
+        <blockquote>
+          <span class="quote" aria-hidden="true">”</span>
+          <p>{{ item.text }}</p>
+          <footer><bdi>{{ item.title }}</bdi></footer>
+        </blockquote>
+      }
+    </div>
+  }
+  @case (types.Faq) {
+    <div class="questions">
+      @for (item of items(); track $index) {
+        <details>
+          <summary><span>{{ item.title }}</span><i class="pi pi-plus" aria-hidden="true"></i></summary>
+          <p>{{ item.text }}</p>
+        </details>
+      }
+    </div>
+  }
+}

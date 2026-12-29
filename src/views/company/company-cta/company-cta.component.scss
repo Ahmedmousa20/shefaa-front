@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+
+section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 2rem;
+  border-radius: var(--radius-2xl);
+  background: var(--color-sunken);
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+p {
+  margin-block-start: 0.25rem;
+  color: var(--color-muted);
+}
+
+:host(.stack) section {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+:host(.night) {
+  // Dark in both themes
+  section {
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(3rem, 7vw, 5rem) 1.5rem;
+    background: var(--color-night);
+    text-align: center;
+  }
+
+  h2 {
+    color: #fff;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  p {
+    color: #cbd5e1;
+  }
+}

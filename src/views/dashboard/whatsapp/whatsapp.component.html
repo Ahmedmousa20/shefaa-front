@@ -1,0 +1,127 @@
+<app-page-header title="NAV.WHATSAPP" subtitle="MESSAGES.SUBTITLE">
+  <button type="button" class="btn ghost-btn clear" [disabled]="!total()" (click)="clear()">
+    <i class="pi pi-trash" aria-hidden="true"></i>{{ 'MESSAGES.CLEAR' | translate }}
+  </button>
+</app-page-header>
+
+<div class="grid grid-cols-[minmax(0,1fr)] gap-5">
+  <section class="card number" aria-labelledby="number-title" [attr.aria-busy]="!account() && !accountFailed()">
+    <span class="grid size-12 shrink-0 place-items-center rounded-lg border border-line bg-hover text-muted" aria-hidden="true"><i class="pi pi-whatsapp text-xl"></i></span>
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 id="number-title" class="text-lg">{{ 'WHATSAPP.CLINIC_NUMBER' | translate }}</h2>
+        @if (account(); as current) {
+          @if (problem(); as issue) {
+            <span class="status-badge" [class]="issue.badge">{{ issue.label | translate }}</span>
+          } @else if (current.displayNumber && current.isAvailable) {
+            <span class="status-badge success"><i class="pi pi-check" aria-hidden="true"></i>{{ 'WHATSAPP.CONNECTED' | translate }}</span>
+          } @else {
+            <span class="status-badge" [class.danger]="current.isAvailable">{{ (current.isAvailable ? 'WHATSAPP.NOT_CONNECTED' : 'WHATSAPP.NOT_READY') | translate }}</span>
+          }
+        }
+      </div>
+      @if (account(); as current) {
+        @if (current.displayNumber) {
+          <p class="mt-1 text-heading"><strong class="ltr-text">{{ current.displayNumber }}</strong>@if (current.verifiedName) { · <bdi>{{ current.verifiedName }}</bdi> }</p>
+        }
+        <p class="mt-1 text-muted">
+          @if (!current.isAvailable) {
+            {{ 'WHATSAPP.NOT_READY_HINT' | translate }}
+          } @else if (problem()) {
+            {{ problem()!.hint | translate }}
+          } @else if (!current.displayNumber) {
+            {{ 'WHATSAPP.NOT_CONNECTED_HINT' | translate }}
+          } @else if (endsSoon()) {
+            {{ 'WHATSAPP.ENDS_SOON' | translate: { date: current.tokenExpiresAt | localeDate } }}
+          } @else {
+            {{ 'WHATSAPP.CONNECTED_HINT' | translate }}
+          }
+        </p>
+      } @else if (accountFailed()) {
+        <p class="mt-1 text-muted" role="alert">{{ 'COMMON.LOAD_FAILED' | translate }}</p>
+      }
+    </div>
+    <div class="flex flex-wrap items-center gap-2 empty:hidden max-sm:w-full">
+      @if (account(); as current) {
+        @if (canLink()) {
+          <button type="button" class="btn primary-btn" (click)="dialogs.linkWhatsAppNumber(current)">
+            <i class="pi pi-link" aria-hidden="true"></i>{{ (current.displayNumber ? 'WHATSAPP.LINK_AGAIN' : 'WHATSAPP.LINK') | translate }}
+          </button>
+        }
+        @if (current.displayNumber) {
+          <a class="btn secondary-btn" href="https://business.facebook.com/wa/manage/home/" target="_blank" rel="noopener">
+            <i class="pi pi-external-link" aria-hidden="true"></i>{{ 'WHATSAPP.MANAGE' | translate }}
+          </a>
+          <button type="button" class="btn ghost-btn clear" (click)="unlink()"><i class="pi pi-times" aria-hidden="true"></i>{{ 'WHATSAPP.UNLINK' | translate }}</button>
+        }
+      } @else if (accountFailed()) {
+        <button type="button" class="btn secondary-btn" (click)="loadAccount()">{{ 'COMMON.RETRY' | translate }}</button>
+      }
+    </div>
+  </section>
+
+  <section class="workspace-panel" [attr.aria-label]="'MESSAGES.LOG' | translate" [attr.aria-busy]="loading">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-3 px-5 py-4">
+      <app-segmented class="wrap" label="MESSAGES.TYPE_COL" [options]="types()" [(value)]="type" (selected)="applyFilters()" />
+      <app-segmented label="MESSAGES.STATUS_COL" [options]="statuses" [(value)]="status" (selected)="applyFilters()" />
+      @if (total() && account() && !account()!.tracksDelivery) {
+        <p class="notice info"><i class="pi pi-info-circle mt-1" aria-hidden="true"></i>{{ 'MESSAGES.NOT_TRACKED' | translate }}</p>
+      }
+    </div>
+
+    @if (listLoadFailed) {
+      <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+        <button type="button" class="btn secondary-btn" (click)="reloadLog()">{{ 'COMMON.RETRY' | translate }}</button>
+      </app-empty-state>
+    } @else {
+      <table class="data-table" [class.opacity-60]="loading">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'MESSAGES.TO_COL' | translate }}</th>
+            <th scope="col">{{ 'MESSAGES.TYPE_COL' | translate }}</th>
+            <th scope="col">{{ 'MESSAGES.TEXT_COL' | translate }}</th>
+            <th scope="col">{{ 'MESSAGES.STATUS_COL' | translate }}</th>
+            <th scope="col">{{ 'MESSAGES.CHANNEL_COL' | translate }}</th>
+            <th scope="col">{{ 'MESSAGES.TIME_COL' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (message of list; track message.id) {
+            @let status = statusOf[message.status];
+            <tr>
+              <td class="to">
+                <strong class="text-heading"><bdi>{{ message.patientName ?? '—' }}</bdi></strong>
+                <span class="secondary"><span class="ltr-text">{{ message.patientMobile }}</span></span>
+              </td>
+              <td class="type">
+                {{ typeLabel(message.messageType) | translate }}
+                @if (message.automationRuleName) {
+                  <span class="secondary"><bdi>{{ message.automationRuleName }}</bdi></span>
+                }
+              </td>
+              <td class="text" dir="auto">{{ message.content }}</td>
+              <td class="status"><span class="status-badge" [class]="status.badge"><i class="pi" [class]="status.icon" aria-hidden="true"></i>{{ status.label | translate }}</span></td>
+              <td class="channel"><i class="pi pi-whatsapp me-1" aria-hidden="true"></i>{{ 'SIDE_MENU.WHATSAPP' | translate }}</td>
+              <td class="time">{{ message.sentAt ?? message.creationDate | localeDate: 'dateTime' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (!list.length && !loading) {
+        <app-empty-state icon="pi-comments" [title]="isFiltered ? 'MESSAGES.NO_MATCH' : 'MESSAGES.EMPTY'" [hint]="isFiltered ? 'MESSAGES.NO_MATCH_HINT' : 'MESSAGES.EMPTY_HINT'" />
+      }
+      @if (paginationInfo.totalItems > 10) {
+        <p-paginator class="block border-t border-line" [first]="first" [rows]="rows" [totalRecords]="paginationInfo.totalItems"
+                     [rowsPerPageOptions]="[10, 20, 50]" [locale]="langService.getLocale()" (onPageChange)="onPageChange($event)" />
+      }
+    }
+    @if (usage(); as month) {
+      <p class="border-t border-line px-5 py-4 text-center text-muted">
+        {{ 'NOT_READY.WHATSAPP_SENT' | translate: { count: month.sent | localeNumber } }}
+        @if (month.limit) {
+          {{ 'MESSAGES.OF_LIMIT' | translate: { limit: month.limit | localeNumber } }}
+        }
+      </p>
+    }
+  </section>
+</div>

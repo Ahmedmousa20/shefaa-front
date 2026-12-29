@@ -1,0 +1,15 @@
+<app-page-header title="SETTINGS.TITLE" subtitle="SETTINGS.SUBTITLE" />
+<app-segmented class="mb-6" label="SETTINGS.TITLE" [options]="options" [value]="active()" (selected)="open($event)" />
+
+@if (opened().has(tabs.Profile)) {
+  <app-tab-profile [hidden]="active() !== tabs.Profile" />
+}
+@if (opened().has(tabs.Booking)) {
+  <app-tab-booking-payment [hidden]="active() !== tabs.Booking" />
+}
+@if (opened().has(tabs.Link)) {
+  <app-tab-link-domain [hidden]="active() !== tabs.Link" />
+}
+@if (opened().has(tabs.Plan)) {
+  <app-tab-plan [hidden]="active() !== tabs.Plan" />
+}

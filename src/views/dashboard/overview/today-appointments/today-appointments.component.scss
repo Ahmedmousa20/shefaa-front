@@ -1,0 +1,40 @@
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+// Each row becomes a short block on a phone
+@media (max-width: 767px) {
+  tbody tr {
+    grid-template: 'position patient status' 'position time payment' / auto 1fr auto;
+  }
+
+  .position {
+    grid-area: position;
+  }
+
+  .patient {
+    grid-area: patient;
+  }
+
+  .time {
+    grid-area: time;
+    color: var(--color-muted);
+  }
+
+  .status {
+    grid-area: status;
+    justify-self: end;
+  }
+
+  .payment {
+    grid-area: payment;
+    justify-self: end;
+    color: var(--color-muted);
+  }
+
+  .type {
+    display: none;
+  }
+}
