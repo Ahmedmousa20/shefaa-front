@@ -88,16 +88,50 @@ dl {
 }
 
 h2 {
-  padding: 6mm 10mm 0;
   color: inherit;
   font-size: 1.75rem;
 }
 
 .content {
   flex: 1;
-  padding: 2mm 10mm 8mm;
+  padding: 6mm 10mm 8mm;
   overflow-wrap: anywhere;
+
+  h3 {
+    color: inherit;
+    font-size: 1rem;
+  }
+
+  .small {
+    color: var(--sheet-muted);
+    font-size: 0.8125rem;
+  }
+}
+
+.old-text {
   white-space: pre-line;
+}
+
+.items {
+  padding-inline-start: 1.25rem;
+  list-style: decimal;
+
+  li {
+    margin-block-start: 3mm;
+    break-inside: avoid;
+  }
+}
+
+.requests {
+  margin-block-start: 6mm;
+  padding-block-start: 4mm;
+  border-block-start: 1px solid var(--sheet-line);
+  break-inside: avoid;
+
+  ul {
+    padding-inline-start: 1.25rem;
+    list-style: disc;
+  }
 }
 
 footer {

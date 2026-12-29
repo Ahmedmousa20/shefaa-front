@@ -7,6 +7,7 @@ import { PaginatedList } from '@/models/shared/response/paginated-list';
 import { AdminCityService } from '@/services/admin/admin-city.service';
 import { AdminDemoRequestService } from '@/services/admin/admin-demo-request.service';
 import { AdminDoctorService } from '@/services/admin/admin-doctor.service';
+import { AdminDrugService } from '@/services/admin/admin-drug.service';
 import { AdminSpecialtyService } from '@/services/admin/admin-specialty.service';
 import { AdminSubscriptionService } from '@/services/admin/admin-subscription.service';
 
@@ -23,3 +24,4 @@ export const adminSubscriptionResolver = firstPageOf(AdminSubscriptionService);
 export const adminDemoRequestResolver = firstPageOf(AdminDemoRequestService);
 export const adminCityResolver = firstPageOf(AdminCityService);
 export const adminSpecialtyResolver = firstPageOf(AdminSpecialtyService);
+export const adminDrugResolver = firstPageOf(AdminDrugService);

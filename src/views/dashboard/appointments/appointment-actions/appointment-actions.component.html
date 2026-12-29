@@ -1,7 +1,13 @@
-@if (nextStep(); as step) {
-  <button type="button" class="btn btn-sm secondary-btn" [disabled]="busy()" (click)="run(step.action)">
-    {{ step.label | translate }}<span class="sr-only">: {{ appointment().patientName }}</span>
+@if (isDoctor && isWithDoctor()) {
+  <button type="button" class="btn btn-sm secondary-btn" (click)="openVisit()">
+    {{ 'VISITS.CONTINUE' | translate }}<span class="sr-only">: {{ appointment().patientName }}</span>
   </button>
+} @else {
+  @if (nextStep(); as step) {
+    <button type="button" class="btn btn-sm secondary-btn" [disabled]="busy()" (click)="run(step.action)">
+      {{ step.label | translate }}<span class="sr-only">: {{ appointment().patientName }}</span>
+    </button>
+  }
 }
 @if (menu().length) {
   <button type="button" class="table-action-gray-btn" aria-haspopup="menu" [disabled]="busy()" (click)="more.toggle($event)" [attr.aria-label]="('APPOINTMENTS.MORE_ACTIONS' | translate) + ': ' + appointment().patientName">

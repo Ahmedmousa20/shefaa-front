@@ -13,7 +13,7 @@
   <app-empty-state error title="VISITS.PRESCRIPTION_NOT_FOUND" />
 }
 @if (visit(); as visit) {
-  @let isPlatform = visit.prescription!.brandingType === branding.Platform;
+  @let isPlatform = visit.prescription?.brandingType === branding.Platform;
   <main class="sheet">
     <header [class.platform]="isPlatform">
       <div>
@@ -33,8 +33,29 @@
       <div><dt>{{ 'COMMON.DATE' | translate }}</dt><dd>{{ visit.visitDate | localeDate }}</dd></div>
     </dl>
 
-    <h2><span aria-hidden="true">℞</span><span class="sr-only">{{ 'VISITS.PRESCRIPTION' | translate }}</span></h2>
-    <p class="content" dir="auto">{{ visit.prescription!.content }}</p>
+    <div class="content">
+      @if (visit.prescription; as prescription) {
+        <h2><span aria-hidden="true">℞</span><span class="sr-only">{{ 'VISITS.PRESCRIPTION' | translate }}</span></h2>
+        @if (prescription.content) { <p class="old-text" dir="auto">{{ prescription.content }}</p> }
+        <ol class="items">
+          @for (item of prescription.items; track $index) {
+            <li>
+              <h3><bdi>{{ item.drugName }}</bdi></h3>
+              @if (item.instructions) { <p dir="auto">{{ item.instructions }}</p> }
+              @if (item.notes) { <p class="small" dir="auto">{{ item.notes }}</p> }
+            </li>
+          }
+        </ol>
+      }
+      @for (group of requestGroups(); track group.title) {
+        <section class="requests">
+          <h3>{{ group.title | translate }}</h3>
+          <ul>
+            @for (request of group.requests; track $index) { <li><bdi>{{ request.name }}</bdi></li> }
+          </ul>
+        </section>
+      }
+    </div>
 
     <footer>
       <bdi>{{ visit.branchName }}</bdi>@if (visit.branchAddress) { · <bdi>{{ visit.branchAddress }}</bdi> }

@@ -10,6 +10,7 @@ import {
   adminCityResolver,
   adminDoctorResolver,
   adminSpecialtyResolver,
+  adminDrugResolver,
   adminDemoRequestResolver, adminSubscriptionResolver,
 } from '@/resolvers/admin/admin.resolvers';
 
@@ -162,6 +163,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'visits/:appointmentId',
+        canActivate: [doctorGuard],
+        canDeactivate: [unsavedChangesGuard],
+        data: { title: 'VISITS.TITLE' },
+        loadComponent: () => import('../views/dashboard/visit/visit.component').then((m) => m.VisitComponent),
+      },
+      {
         path: 'whatsapp',
         canActivate: [doctorGuard],
         data: { title: 'NAV.WHATSAPP' },
@@ -297,6 +305,13 @@ export const routes: Routes = [
         resolve: { list: adminSpecialtyResolver },
         loadComponent: () =>
           import('../views/admin/admin-specialties/admin-specialties-list.component').then((m) => m.AdminSpecialtiesListComponent),
+      },
+      {
+        path: 'drugs',
+        data: { title: 'ADMIN.DRUGS' },
+        resolve: { list: adminDrugResolver },
+        loadComponent: () =>
+          import('../views/admin/admin-drugs/admin-drugs-list.component').then((m) => m.AdminDrugsListComponent),
       },
     ],
   },

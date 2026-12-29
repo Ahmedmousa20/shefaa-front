@@ -1,0 +1,36 @@
+@if (lastItems().length) {
+  <button type="button" class="btn btn-sm ghost-btn mb-4" [disabled]="editedIndex() !== null" (click)="repeatLast()">
+    <i class="pi pi-replay" aria-hidden="true"></i>{{ 'PRESCRIPTION.REPEAT_LAST' | translate }}
+  </button>
+}
+<ol class="grid gap-3">
+  @for (item of items(); track item; let i = $index) {
+    <li>
+      @if (editedIndex() === i) {
+        <app-drug-editor [editedItem]="item" (saved)="replace(i, $event)" (cancelled)="editedIndex.set(null)" />
+      } @else {
+        <div class="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-hover p-4">
+          <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary-light font-bold text-primary" aria-hidden="true">{{ i + 1 | localeNumber }}</span>
+          <div class="min-w-0 flex-1">
+            <p class="font-bold break-words text-heading"><bdi>{{ item.drugName }}</bdi></p>
+            @if (item.instructions) { <p dir="auto">{{ item.instructions }}</p> }
+            @if (item.notes) { <p class="text-[0.8125rem] text-muted" dir="auto">{{ item.notes }}</p> }
+          </div>
+          @if (editedIndex() === null) {
+            <div class="flex gap-1">
+              <button type="button" class="table-action-gray-btn" (click)="edit(i)" [attr.aria-label]="('COMMON.EDIT' | translate) + ': ' + item.drugName" [title]="'COMMON.EDIT' | translate">
+                <i class="pi pi-pencil" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="table-action-gray-btn" (click)="remove(i)" [attr.aria-label]="('COMMON.DELETE' | translate) + ': ' + item.drugName" [title]="'COMMON.DELETE' | translate">
+                <i class="pi pi-trash" aria-hidden="true"></i>
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </li>
+  }
+</ol>
+@if (editedIndex() === null) {
+  <app-drug-editor [class.mt-3]="items().length" (saved)="add($event)" />
+}

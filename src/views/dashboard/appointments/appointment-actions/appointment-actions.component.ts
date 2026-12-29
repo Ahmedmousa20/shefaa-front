@@ -4,11 +4,12 @@ import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
-import { filter, Observable } from 'rxjs';
+import { filter, Observable, tap } from 'rxjs';
 import { AppointmentStatus } from '@/enums/appointment-status.enum';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
 import { PaymentStatus } from '@/enums/payment-status.enum';
 import { Appointment } from '@/models/clinic/appointment';
+import { AuthService } from '@/services/auth/auth.service';
 import { AppointmentAction, AppointmentService } from '@/services/clinic/appointment.service';
 import { ClinicDialogsService } from '@/services/clinic/clinic-dialogs.service';
 import { ConfirmationService } from '@/services/shared/confirmation.service';
@@ -16,7 +17,7 @@ import { ToastService } from '@/services/shared/toast-service.service';
 import { getApiErrorKey } from '@/utils/api-response';
 import { clinicToday } from '@/utils/clinic-day';
 
-const { Pending, Confirmed, CheckedIn, WithDoctor, Cancelled, NoShow } = AppointmentStatus;
+const { Pending, Confirmed, CheckedIn, WithDoctor, Completed, Cancelled, NoShow } = AppointmentStatus;
 
 const NEXT_STEPS: Partial<Record<AppointmentStatus, { action: AppointmentAction; label: string }>> = {
   [Pending]: { action: 'confirm', label: 'COMMON.CONFIRM' },
@@ -43,11 +44,14 @@ export class AppointmentActionsComponent {
   private router = inject(Router);
   private toast = inject(ToastService);
   private translate = inject(TranslateService);
+  protected readonly isDoctor = inject(AuthService).isDoctor();
   private readonly language = toSignal(this.translate.onLangChange);
 
   protected readonly busy = signal(false);
 
   private readonly isFuture = computed(() => this.appointment().appointmentDate.slice(0, 10) > clinicToday());
+
+  protected readonly isWithDoctor = computed(() => this.appointment().status === WithDoctor);
 
   protected readonly nextStep = computed(() => {
     const step = NEXT_STEPS[this.appointment().status as AppointmentStatus];
@@ -63,6 +67,8 @@ export class AppointmentActionsComponent {
     const isOpen = isBefore || status === CheckedIn;
 
     return [
+      ...item(this.isDoctor && status === Completed, 'VISITS.EDIT', 'pi-file-edit', () => this.openVisit()),
+      ...item(this.isDoctor && status === WithDoctor, 'APPOINTMENTS.COMPLETE', 'pi-check', () => this.run('complete')),
       ...item(true, 'PATIENTS.OPEN_FILE', 'pi-folder-open', () => this.router.navigate(['/dashboard/patients', fkPatientId])),
       ...item(paymentStatus === PaymentStatus.Unpaid && status !== Cancelled && status !== NoShow, 'APPOINTMENTS.COLLECT_FEE', 'pi-wallet',
         () => this.send(this.appointmentService.collectFee(id), 'APPOINTMENTS.FEE_COLLECTED')),
@@ -77,7 +83,14 @@ export class AppointmentActionsComponent {
   });
 
   protected run(action: AppointmentAction): void {
-    this.send(this.appointmentService.changeStatus(this.appointment().id, action));
+    const request = this.appointmentService.changeStatus(this.appointment().id, action);
+    // Starting the examination opens the page that it is written in
+    if (action === 'start-exam' && this.isDoctor) this.send(request.pipe(tap(() => this.openVisit())));
+    else this.send(request);
+  }
+
+  protected openVisit(): void {
+    this.router.navigate(['/dashboard/visits', this.appointment().id]);
   }
 
   private ask(message: string, confirmText: string, action: AppointmentAction): void {
