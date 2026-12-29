@@ -73,14 +73,54 @@ header {
   border-radius: var(--radius-lg);
 }
 
+// Each specialty starts on a new page, with its name on top of all its pages
+section + section {
+  margin-block-start: 10mm;
+  break-before: page;
+}
+
+.section-head > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 2mm;
+  padding: 2mm 4mm;
+  border-radius: var(--radius-lg);
+  background: #eaf0f6;
+}
+
 h2 {
-  margin-block: 7mm 3mm;
   font-size: 1.25rem;
 }
 
 article {
   padding-block: 4mm;
-  border-block-start: 1px solid var(--sheet-line);
+
+  + article {
+    border-block-start: 1px solid var(--sheet-line);
+  }
+}
+
+// Stays in one piece on the paper
+.block {
+  break-inside: avoid;
+}
+
+// The drugs next to the photo
+.prescription {
+  display: flex;
+  align-items: flex-start;
+  gap: 6mm;
+
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  img {
+    max-height: 120mm;
+  }
 }
 
 h3 {
@@ -112,7 +152,8 @@ img {
 
 img {
   max-width: 100%;
-  max-height: 200mm;
+  // Large enough to read a scanned page, and fits under the headings
+  max-height: 210mm;
   margin-block-start: 3mm;
   border: 1px solid var(--sheet-line);
 }
@@ -147,6 +188,10 @@ img {
     text-align: start;
   }
 
+  .prescription {
+    flex-direction: column;
+  }
+
   .qr {
     order: 1;
     width: 40mm;
@@ -163,6 +208,26 @@ img {
 
   .toolbar {
     display: none;
+  }
+
+  // The browser repeats the head of a table on every page
+  section {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  section + section {
+    margin-block-start: 0;
+  }
+
+  .section-head {
+    display: table-header-group;
+    break-inside: avoid;
+  }
+
+  .section-body {
+    display: table-row-group;
   }
 
   .sheet {

@@ -48,7 +48,11 @@ export class RecordPrintComponent {
   protected readonly link = signal('');
   protected readonly failed = signal(false);
   private readonly allSections = computed(() => buildSections(this.record()!, this.filter.value));
-  protected readonly sections = computed(() => (this.allSpecialties ? this.allSections() : this.allSections().slice(0, 1)));
+  protected readonly sections = computed(() => {
+    const filled = this.allSections().filter(({ groups }) => groups.length);
+    // An empty specialty would take a page of its own
+    return this.allSpecialties && filled.length ? filled : this.allSections().slice(0, 1);
+  });
   protected readonly otherCount = computed(() =>
     this.allSpecialties ? 0 : this.allSections().slice(1).reduce((count, { groups }) => count + groups.length, 0)
   );
