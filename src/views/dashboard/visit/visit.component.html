@@ -46,6 +46,11 @@
               <p class="mt-1 whitespace-pre-line break-words" dir="auto">{{ text }}</p>
             </div>
           }
+          <div class="mb-5 rounded-lg border border-line p-4">
+            <h3 class="text-base">{{ 'PRESCRIPTION.PHOTO' | translate }}</h3>
+            <p class="mb-3 text-[0.8125rem] text-muted">{{ 'PRESCRIPTION.PHOTO_HINT' | translate }}</p>
+            <app-medical-files editable path="prescriptions/photos" label="PRESCRIPTION.PHOTO" [(files)]="photos" />
+          </div>
           <app-prescription-editor [(items)]="items" [lastItems]="lastItems()" />
         </section>
       </div>
@@ -76,6 +81,9 @@
               <li class="border-b border-line py-3 last:border-0">
                 <p class="font-bold text-heading">{{ other.visitDate | localeDate }}</p>
                 @if (other.notes) { <p class="line-clamp-2" dir="auto">{{ other.notes }}</p> }
+                @if (other.prescription?.photos?.length) {
+                  <app-medical-files class="my-2" path="prescriptions/photos" label="PRESCRIPTION.PHOTO" [files]="other.prescription!.photos" />
+                }
                 @for (item of other.prescription?.items; track $index) {
                   <p class="truncate text-[0.8125rem] text-muted"><bdi>{{ item.drugName }}</bdi></p>
                 }

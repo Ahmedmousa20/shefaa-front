@@ -9,6 +9,7 @@ import { VisitRequestType } from '@/enums/visit-request-type.enum';
 import { VisitType } from '@/enums/visit-type.enum';
 import { Appointment } from '@/models/clinic/appointment';
 import { Patient } from '@/models/clinic/patient';
+import { isPrintable } from '@/models/clinic/prescription';
 import { Visit } from '@/models/clinic/visit';
 import { PaginationParams } from '@/models/shared/pagination-params';
 import { AgePipe } from '@/pipes/age.pipe';
@@ -25,6 +26,7 @@ import { VisitService } from '@/services/clinic/visit.service';
 import { SharedService } from '@/services/shared.service';
 import { EmptyStateComponent } from '@/shared/empty-state/empty-state.component';
 import { ListSkeletonComponent } from '@/shared/list-skeleton/list-skeleton.component';
+import { MedicalFilesComponent } from '@/shared/medical-files/medical-files.component';
 import { StatusBadgeComponent } from '@/shared/status-badge/status-badge.component';
 
 const PAGE_SIZE = 20;
@@ -35,7 +37,7 @@ const PAGE_SIZE = 20;
   selector: 'app-patient-file',
   imports: [
     RouterLink, TranslatePipe, AgePipe, InitialsPipe, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe,
-    EmptyStateComponent, ListSkeletonComponent, StatusBadgeComponent,
+    EmptyStateComponent, ListSkeletonComponent, MedicalFilesComponent, StatusBadgeComponent,
   ],
   templateUrl: './patient-file.component.html',
   styleUrl: './patient-file.component.scss',
@@ -57,6 +59,7 @@ export class PatientFileComponent {
   private readonly visitByAppointment = computed(() => new Map(this.visits().map((visit) => [visit.fkAppointmentId, visit])));
 
   protected readonly gender = Gender;
+  protected readonly isPrintable = isPrintable;
   protected readonly requestType = VisitRequestType;
   protected readonly visitType = VisitType;
   protected readonly retry$ = new Subject<void>();

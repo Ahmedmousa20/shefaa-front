@@ -1605,7 +1605,7 @@
     "FINISHED": "The examination has ended",
     "SAVE_ONLY": "Save only",
     "SAVE_AND_PRINT": "Save and print",
-    "NOTHING_TO_PRINT": "Saved. There is no prescription or request to print.",
+    "NOTHING_TO_PRINT": "Saved. There are no written drugs or requests to print.",
     "ENDED_NOTICE": "This examination has ended. You can still edit it, and every change in the prescription is logged with the version before it.",
     "NOT_STARTED_HINT": "Start the examination from the queue first.",
     "NOT_FOUND": "This appointment doesn't exist"
@@ -1829,11 +1829,14 @@
     "UPDATE_DRUG": "Save the change",
     "REPEAT_LAST": "Repeat the last prescription",
     "OLD_TEXT": "An older prescription, written as text",
-    "EMPTY": "Add at least one drug.",
+    "EMPTY": "Add at least one drug or one photo.",
     "DRUG_REQUIRED": "Write the drug's name.",
     "TOO_MANY": "A prescription takes up to 30 drugs.",
     "TEXT_TOO_LONG": "A text in the prescription is too long. Shorten it and try again.",
-    "CANNOT_REMOVE": "A prescription can't be removed after the examination has ended. You can edit it."
+    "CANNOT_REMOVE": "A prescription can't be removed after the examination has ended. You can edit it.",
+    "PHOTO": "Photo of the prescription",
+    "PHOTO_HINT": "If you wrote it on paper, take a photo or upload it. It is enough on its own, without adding drugs.",
+    "TOO_MANY_PHOTOS": "A prescription takes up to 10 photos."
   },
   "DRUG": {
     "FORM_0": "Other",
@@ -1924,5 +1927,17 @@
         "بختين"
       ]
     }
+  },
+  "FILES": {
+    "TAKE_PHOTO": "Take a photo",
+    "UPLOAD": "Upload a picture or PDF",
+    "HINT": "JPG, PNG or PDF, up to 10 MB",
+    "UPLOADING": "Uploading",
+    "UPLOAD_FAILED": "The file wasn't uploaded. Try again.",
+    "WAIT": "Wait for the upload to finish.",
+    "OPEN": "Open file {{number}}",
+    "REMOVE": "Remove file {{number}}",
+    "LOAD_FAILED": "The file can't be opened",
+    "PDF": "PDF file"
   }
 }

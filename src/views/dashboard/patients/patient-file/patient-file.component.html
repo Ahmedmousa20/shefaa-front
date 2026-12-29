@@ -97,10 +97,15 @@
               <div class="mt-4 rounded-lg bg-hover p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h4 class="text-sm">{{ 'VISITS.PRESCRIPTION' | translate }}</h4>
-                  <a class="btn btn-sm secondary-btn" [routerLink]="['/dashboard/prescription', visit!.id]">
-                    <i class="pi pi-print" aria-hidden="true"></i>{{ 'VISITS.PRINT' | translate }}
-                  </a>
+                  @if (isPrintable(visit!)) {
+                    <a class="btn btn-sm secondary-btn" [routerLink]="['/dashboard/prescription', visit!.id]">
+                      <i class="pi pi-print" aria-hidden="true"></i>{{ 'VISITS.PRINT' | translate }}
+                    </a>
+                  }
                 </div>
+                @if (prescription.photos.length) {
+                  <app-medical-files class="mt-3" path="prescriptions/photos" label="PRESCRIPTION.PHOTO" [files]="prescription.photos" />
+                }
                 @if (prescription.content) { <p class="text-block" dir="auto">{{ prescription.content }}</p> }
                 <ol class="mt-2 grid gap-2">
                   @for (item of prescription.items; track $index) {

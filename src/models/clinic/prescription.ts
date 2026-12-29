@@ -16,11 +16,18 @@ export interface PrescriptionItem {
   form?: DrugForm;
 }
 
+// There is something to print. A photo is of a paper that the patient already has.
+export function isPrintable({ prescription, requests }: { prescription?: Prescription | null; requests: unknown[] }): boolean {
+  return !!prescription?.items.length || !!prescription?.content || !!requests.length;
+}
+
 // Written and saved together with its visit
 export class Prescription {
   id?: number;
   // The text of a prescription from before the items. It can only be read.
   content?: string | null;
   items!: PrescriptionItem[];
+  // The files of a prescription written on paper
+  photos!: string[];
   brandingType!: PrescriptionBranding;
 }

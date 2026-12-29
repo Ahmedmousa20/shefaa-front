@@ -6,6 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { PrescriptionBranding } from '@/enums/prescription-branding.enum';
 import { VisitRequestType } from '@/enums/visit-request-type.enum';
+import { isPrintable } from '@/models/clinic/prescription';
 import { Visit } from '@/models/clinic/visit';
 import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
 import { AuthService } from '@/services/auth/auth.service';
@@ -50,7 +51,7 @@ export class PrescriptionPrintComponent {
       ),
     })
       .pipe(
-        map((loaded) => (loaded.visit.prescription || loaded.visit.requests.length ? loaded : null)),
+        map((loaded) => (isPrintable(loaded.visit) ? loaded : null)),
         catchError(() => of(null)),
         takeUntilDestroyed()
       )
