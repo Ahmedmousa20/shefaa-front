@@ -26,7 +26,8 @@ import { VisitService } from '@/services/clinic/visit.service';
 import { SharedService } from '@/services/shared.service';
 import { EmptyStateComponent } from '@/shared/empty-state/empty-state.component';
 import { ListSkeletonComponent } from '@/shared/list-skeleton/list-skeleton.component';
-import { MedicalFilesComponent } from '@/shared/medical-files/medical-files.component';
+import { PatientDocumentsComponent } from '@/shared/documents/patient-documents/patient-documents.component';
+import { PrescriptionViewComponent } from '@/shared/prescription-view/prescription-view.component';
 import { StatusBadgeComponent } from '@/shared/status-badge/status-badge.component';
 
 const PAGE_SIZE = 20;
@@ -37,7 +38,7 @@ const PAGE_SIZE = 20;
   selector: 'app-patient-file',
   imports: [
     RouterLink, TranslatePipe, AgePipe, InitialsPipe, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe,
-    EmptyStateComponent, ListSkeletonComponent, MedicalFilesComponent, StatusBadgeComponent,
+    EmptyStateComponent, ListSkeletonComponent, PatientDocumentsComponent, PrescriptionViewComponent, StatusBadgeComponent,
   ],
   templateUrl: './patient-file.component.html',
   styleUrl: './patient-file.component.scss',

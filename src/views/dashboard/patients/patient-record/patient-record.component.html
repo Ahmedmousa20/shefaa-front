@@ -1,0 +1,90 @@
+@switch (state()) {
+  @case ('loading') {
+    <div class="workspace-panel p-6"><app-list-skeleton [rows]="5" /></div>
+  }
+  @case ('missing') {
+    <div class="workspace-panel">
+      <app-empty-state icon="pi-user" title="PATIENTS.NOT_FOUND">
+        <a class="btn secondary-btn" routerLink="/dashboard/patients">{{ 'PATIENTS.ALL_PATIENTS' | translate }}</a>
+      </app-empty-state>
+    </div>
+  }
+  @case ('failed') {
+    <div class="workspace-panel">
+      <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+        <button type="button" class="btn secondary-btn" (click)="retry$.next()">{{ 'COMMON.RETRY' | translate }}</button>
+      </app-empty-state>
+    </div>
+  }
+  @default {
+    @let person = patient()!;
+    <div class="mx-auto max-w-4xl">
+      <header class="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h1 class="text-2xl"><bdi>{{ person.name }}</bdi></h1>
+          <p class="mt-1 flex flex-wrap gap-x-3 text-muted">
+            <span>{{ 'RECORD.TITLE' | translate }}</span>
+            @if (person.birthDate) { <span>{{ person.birthDate | age }}</span> }
+            <span class="ltr-text">{{ person.patientCode }}</span>
+          </p>
+          @if (person.chronicDiseases?.length) {
+            <p class="mt-2 flex flex-wrap gap-1.5">
+              @for (disease of person.chronicDiseases; track disease) { <span class="status-badge warning"><bdi>{{ disease }}</bdi></span> }
+            </p>
+          }
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a class="btn secondary-btn" [routerLink]="['/dashboard/patients', person.id]"><i class="pi pi-folder-open" aria-hidden="true"></i>{{ 'PATIENTS.FILE' | translate }}</a>
+          <button type="button" class="btn primary-btn" (click)="addDocument()"><i class="pi pi-plus" aria-hidden="true"></i>{{ 'DOCUMENT.ADD' | translate }}</button>
+        </div>
+      </header>
+
+      <app-segmented class="mb-5" label="RECORD.FILTER" [options]="filters" [(value)]="filter" />
+
+      @for (group of groups(); track group.key) {
+        <section class="mb-6">
+          <h2 class="mb-2 text-base">
+            {{ group.date | localeDate }}
+            @if (group.visit; as visit) {
+              <span class="font-normal text-muted">· {{ (visit.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</span>
+            }
+          </h2>
+          <div class="grid gap-3">
+            @if (group.visit?.notes && filter() === 'all') {
+              <article class="card">
+                <h3 class="text-sm">{{ 'VISITS.DIAGNOSIS' | translate }}</h3>
+                <p class="mt-1.5 whitespace-pre-line break-words" dir="auto">{{ group.visit!.notes }}</p>
+              </article>
+            }
+            @if (group.showPrescription) {
+              <article class="card">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-sm">{{ 'VISITS.PRESCRIPTION' | translate }}</h3>
+                  @if (isPrintable(group.visit!)) {
+                    <a class="btn btn-sm secondary-btn" [routerLink]="['/dashboard/prescription', group.visit!.id]"><i class="pi pi-print" aria-hidden="true"></i>{{ 'VISITS.PRINT' | translate }}</a>
+                  }
+                </div>
+                <app-prescription-view [prescription]="group.visit!.prescription!" />
+              </article>
+            }
+            @if (group.requests.length) {
+              <article class="card">
+                <h3 class="text-sm">{{ 'VISITS.REQUESTS' | translate }}</h3>
+                <p class="mt-2 flex flex-wrap gap-2">
+                  @for (request of group.requests; track $index) {
+                    <span class="status-badge" [class]="request.requestType === requestType.Lab ? 'info' : 'warning'"><bdi>{{ request.name }}</bdi></span>
+                  }
+                </p>
+              </article>
+            }
+            @for (document of group.documents; track document.id) {
+              <article class="card"><app-document-card [document]="document" [patient]="person" /></article>
+            }
+          </div>
+        </section>
+      } @empty {
+        <div class="card"><app-empty-state icon="pi-folder-open" [title]="filter() === 'all' ? 'RECORD.EMPTY' : 'RECORD.EMPTY_FILTER'" /></div>
+      }
+    </div>
+  }
+}

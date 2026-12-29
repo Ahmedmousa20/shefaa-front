@@ -74,6 +74,10 @@
           }
         </section>
 
+        <section class="card">
+          <app-patient-documents [patient]="person" [appointmentId]="appointment()!.id" />
+        </section>
+
         <section class="card" aria-labelledby="last-visits">
           <h2 id="last-visits" class="text-lg">{{ 'VISITS.LAST_VISITS' | translate }}</h2>
           <ul>
@@ -93,7 +97,7 @@
             }
           </ul>
           @if (lastVisits().length) {
-            <a class="mt-2 inline-block font-semibold text-primary hover:underline" [routerLink]="['/dashboard/patients', person.id]">{{ 'VISITS.ALL_VISITS' | translate }}</a>
+            <a class="mt-2 inline-block font-semibold text-primary hover:underline" [routerLink]="['/dashboard/patients', person.id, 'record']">{{ 'VISITS.ALL_VISITS' | translate }}</a>
           }
         </section>
       </div>

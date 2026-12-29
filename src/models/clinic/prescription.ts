@@ -30,4 +30,13 @@ export class Prescription {
   // The files of a prescription written on paper
   photos!: string[];
   brandingType!: PrescriptionBranding;
+  // Changes made after the end of the visit
+  changesCount?: number;
+}
+
+// How a prescription was before one of its changes
+export interface PrescriptionChange {
+  changedAt: string;
+  items: PrescriptionItem[];
+  photos: string[];
 }

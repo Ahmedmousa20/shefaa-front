@@ -27,6 +27,11 @@
         </div>
       </div>
       <div class="flex flex-wrap gap-2">
+        @if (isDoctor) {
+          <a class="btn secondary-btn" [routerLink]="['/dashboard/patients', person.id, 'record']">
+            <i class="pi pi-history" aria-hidden="true"></i>{{ 'RECORD.TITLE' | translate }}
+          </a>
+        }
         @if (!accountsLocked()) {
           <a class="btn secondary-btn" [routerLink]="['/dashboard/accounts/patients', person.id]">
             <i class="pi pi-wallet" aria-hidden="true"></i>{{ 'ACCOUNTS.OPEN' | translate }}
@@ -42,28 +47,31 @@
     </header>
 
     <div class="grid items-start gap-5 xl:grid-cols-[1fr_20rem]">
-      <section class="card xl:order-last" aria-labelledby="patient-details-title">
-        <h2 id="patient-details-title" class="text-lg">{{ 'PATIENTS.DETAILS' | translate }}</h2>
-        <dl class="details">
-          <div><dt>{{ 'PATIENTS.MOBILE_COL' | translate }}</dt><dd><a class="ltr-text text-primary hover:underline" [href]="'tel:' + person.mobile">{{ person.mobile }}</a></dd></div>
-          <div>
-            <dt>{{ 'PATIENTS.GENDER' | translate }}</dt>
-            <dd>{{ (person.gender === gender.Male ? 'PATIENTS.MALE' : person.gender === gender.Female ? 'PATIENTS.FEMALE' : 'PATIENTS.GENDER_UNKNOWN') | translate }}</dd>
-          </div>
-          <div><dt>{{ 'PATIENTS.AGE_COL' | translate }}</dt><dd>{{ person.birthDate ? (person.birthDate | age) : '—' }}</dd></div>
-          <div><dt>{{ 'PATIENTS.VISITS_COL' | translate }}</dt><dd>{{ person.visitsCount ?? 0 | localeNumber }}</dd></div>
-          <div><dt>{{ 'PATIENTS.LAST_BOOKING_COL' | translate }}</dt><dd>{{ person.lastBookingDate ? (person.lastBookingDate | localeDate) : '—' }}</dd></div>
-          <div><dt>{{ 'PATIENTS.REGISTERED_COL' | translate }}</dt><dd>{{ person.creationDate | localeDate }}</dd></div>
-          <div class="diseases">
-            <dt>{{ 'PATIENTS.CHRONIC_COL' | translate }}</dt>
-            <dd>
-              @for (disease of person.chronicDiseases; track disease) {
-                <span class="status-badge warning"><bdi>{{ disease }}</bdi></span>
-              } @empty { {{ 'PATIENTS.NO_CHRONIC' | translate }} }
-            </dd>
-          </div>
-        </dl>
-      </section>
+      <div class="grid min-w-0 gap-5 xl:order-last">
+        <section class="card" aria-labelledby="patient-details-title">
+          <h2 id="patient-details-title" class="text-lg">{{ 'PATIENTS.DETAILS' | translate }}</h2>
+          <dl class="details">
+            <div><dt>{{ 'PATIENTS.MOBILE_COL' | translate }}</dt><dd><a class="ltr-text text-primary hover:underline" [href]="'tel:' + person.mobile">{{ person.mobile }}</a></dd></div>
+            <div>
+              <dt>{{ 'PATIENTS.GENDER' | translate }}</dt>
+              <dd>{{ (person.gender === gender.Male ? 'PATIENTS.MALE' : person.gender === gender.Female ? 'PATIENTS.FEMALE' : 'PATIENTS.GENDER_UNKNOWN') | translate }}</dd>
+            </div>
+            <div><dt>{{ 'PATIENTS.AGE_COL' | translate }}</dt><dd>{{ person.birthDate ? (person.birthDate | age) : '—' }}</dd></div>
+            <div><dt>{{ 'PATIENTS.VISITS_COL' | translate }}</dt><dd>{{ person.visitsCount ?? 0 | localeNumber }}</dd></div>
+            <div><dt>{{ 'PATIENTS.LAST_BOOKING_COL' | translate }}</dt><dd>{{ person.lastBookingDate ? (person.lastBookingDate | localeDate) : '—' }}</dd></div>
+            <div><dt>{{ 'PATIENTS.REGISTERED_COL' | translate }}</dt><dd>{{ person.creationDate | localeDate }}</dd></div>
+            <div class="diseases">
+              <dt>{{ 'PATIENTS.CHRONIC_COL' | translate }}</dt>
+              <dd>
+                @for (disease of person.chronicDiseases; track disease) {
+                  <span class="status-badge warning"><bdi>{{ disease }}</bdi></span>
+                } @empty { {{ 'PATIENTS.NO_CHRONIC' | translate }} }
+              </dd>
+            </div>
+          </dl>
+        </section>
+        <section class="card"><app-patient-documents [patient]="person" /></section>
+      </div>
 
       <section class="workspace-panel" aria-labelledby="patient-history-title">
         <div class="workspace-list-header">
@@ -103,19 +111,7 @@
                     </a>
                   }
                 </div>
-                @if (prescription.photos.length) {
-                  <app-medical-files class="mt-3" path="prescriptions/photos" label="PRESCRIPTION.PHOTO" [files]="prescription.photos" />
-                }
-                @if (prescription.content) { <p class="text-block" dir="auto">{{ prescription.content }}</p> }
-                <ol class="mt-2 grid gap-2">
-                  @for (item of prescription.items; track $index) {
-                    <li>
-                      <p class="font-semibold text-heading"><bdi>{{ item.drugName }}</bdi></p>
-                      @if (item.instructions) { <p dir="auto">{{ item.instructions }}</p> }
-                      @if (item.notes) { <p class="text-[0.8125rem] text-muted" dir="auto">{{ item.notes }}</p> }
-                    </li>
-                  }
-                </ol>
+                <app-prescription-view [prescription]="prescription" />
               </div>
             }
             @if (visit?.requests?.length) {

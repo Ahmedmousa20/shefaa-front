@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEventType, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { from, map, Observable, switchMap } from 'rxjs';
+import { filter, from, map, Observable, switchMap, tap } from 'rxjs';
 import { ResponseData } from '@/models/shared/response/response-data';
 import { UrlService } from '@/services/url.service';
 import { unwrapResponse } from '@/utils/api-response';
@@ -14,15 +14,19 @@ export class MedicalFileService {
   private http = inject(HttpClient);
   private mainUrl = inject(UrlService).URLS.MAIN_URL;
 
-  // The answer is the name to save
-  upload(path: string, file: File): Observable<string> {
+  // The answer is the name to save. onProgress gets the uploaded percentage.
+  upload(path: string, file: File, onProgress: (percent: number) => void): Observable<string> {
     return from(shrinkImage(file)).pipe(
       switchMap((smaller) => {
         const formData = new FormData();
         formData.append('file', smaller, file.name);
-        return this.http.post<ResponseData<string>>(this.mainUrl + path, formData, { headers: HEADERS });
+        return this.http.post<ResponseData<string>>(this.mainUrl + path, formData, { headers: HEADERS, reportProgress: true, observe: 'events' });
       }),
-      map((response) => unwrapResponse<string>(response))
+      tap((event) => {
+        if (event.type === HttpEventType.UploadProgress && event.total) onProgress(Math.round((event.loaded / event.total) * 100));
+      }),
+      filter((event) => event instanceof HttpResponse),
+      map((response) => unwrapResponse<string>(response.body!))
     );
   }
 

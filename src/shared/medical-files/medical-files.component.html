@@ -23,7 +23,7 @@
     }
     @if (uploading()) {
       <li class="thumbnail text-xs" role="status">
-        <span class="grid justify-items-center gap-2"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i>{{ 'FILES.UPLOADING' | translate }}</span>
+        <span class="grid justify-items-center gap-2"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i>{{ 'FILES.UPLOADING' | translate }}<progress [value]="progress()" max="100" [attr.aria-label]="'FILES.UPLOADING' | translate"></progress></span>
       </li>
     }
   </ul>
@@ -31,7 +31,7 @@
 
 @if (editable()) {
   @if (files().length < maxFiles) {
-    <div class="flex flex-wrap items-center gap-2" [class.mt-3]="files().length || uploading()">
+    <div class="flex flex-wrap items-center gap-2" [class.mt-3]="files().length || uploading()" (dragover)="$event.preventDefault()" (drop)="drop($event)">
       <input #camera type="file" hidden accept="image/*" capture="environment" (change)="choose(camera)" />
       <button type="button" class="btn secondary-btn camera" [disabled]="uploading() > 0" (click)="camera.click()">
         <i class="pi pi-camera" aria-hidden="true"></i>{{ 'FILES.TAKE_PHOTO' | translate }}
@@ -40,7 +40,7 @@
       <button type="button" class="btn secondary-btn" [disabled]="uploading() > 0" (click)="picker.click()">
         <i class="pi pi-upload" aria-hidden="true"></i>{{ 'FILES.UPLOAD' | translate }}
       </button>
-      <span class="text-[0.8125rem] text-muted">{{ 'FILES.HINT' | translate }}</span>
+      <span class="text-[0.8125rem] text-muted">{{ 'FILES.HINT' | translate }} <span class="drop-hint">{{ 'FILES.DROP_HINT' | translate }}</span></span>
     </div>
   }
   <p class="field-error empty:hidden" role="alert">{{ errorKey() ? (errorKey() | translate) : '' }}</p>

@@ -23,6 +23,7 @@ import { DoctorSettingService } from '@/services/clinic/doctor-setting.service';
 import { PatientService } from '@/services/clinic/patient.service';
 import { VisitService } from '@/services/clinic/visit.service';
 import { ToastService } from '@/services/shared/toast-service.service';
+import { PatientDocumentsComponent } from '@/shared/documents/patient-documents/patient-documents.component';
 import { EmptyStateComponent } from '@/shared/empty-state/empty-state.component';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
 import { ListSkeletonComponent } from '@/shared/list-skeleton/list-skeleton.component';
@@ -42,7 +43,7 @@ const LAST_VISITS_SHOWN = 3;
   imports: [
     ReactiveFormsModule, RouterLink, TranslatePipe, Textarea, AgePipe, InitialsPipe, LocaleDatePipe, LocaleTimePipe,
     EmptyStateComponent, FormFieldComponent, ListSkeletonComponent, MedicalFilesComponent, SegmentedComponent, TagInputComponent,
-    ConsultationCardComponent, PrescriptionEditorComponent,
+    ConsultationCardComponent, PatientDocumentsComponent, PrescriptionEditorComponent,
   ],
   templateUrl: './visit.component.html',
   styleUrl: './visit.component.scss',

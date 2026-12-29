@@ -35,6 +35,8 @@ export class MedicalFilesComponent {
 
   // How many files are still to be uploaded
   readonly uploading = signal(0);
+  // The percentage of the file that is being uploaded
+  protected readonly progress = signal(0);
   protected readonly maxFiles = MAX_FILES;
   protected readonly errorKey = signal('');
   protected readonly opened = signal<string | null>(null);
@@ -52,18 +54,28 @@ export class MedicalFilesComponent {
   }
 
   protected choose(field: HTMLInputElement): void {
-    const chosen = Array.from(field.files ?? []);
+    this.add(Array.from(field.files ?? []));
     // So that choosing the same file again is noticed
     field.value = '';
+  }
+
+  protected drop(event: DragEvent): void {
+    // Or the browser leaves the page to show the file
+    event.preventDefault();
+    if (!this.uploading()) this.add(Array.from(event.dataTransfer?.files ?? []));
+  }
+
+  private add(chosen: File[]): void {
     const files = chosen.slice(0, MAX_FILES - this.files().length);
     const error = files.map(medicalFileError).find((key) => key) ?? '';
     this.errorKey.set(error);
     if (error || !files.length) return;
 
     this.uploading.set(files.length);
+    this.progress.set(0);
     from(files)
       .pipe(
-        concatMap((file) => this.service.upload(this.path(), file)),
+        concatMap((file) => this.service.upload(this.path(), file, (percent) => this.progress.set(percent))),
         // The files after one that failed are not sent
         finalize(() => this.uploading.set(0)),
         takeUntilDestroyed(this.destroyRef)
@@ -71,6 +83,7 @@ export class MedicalFilesComponent {
       .subscribe({
         next: (name) => {
           this.files.update((names) => [...names, name]);
+          this.progress.set(0);
           this.uploading.update((count) => count - 1);
         },
         error: (error) => this.errorKey.set(getApiErrorKey(error, 'FILES.UPLOAD_FAILED')),

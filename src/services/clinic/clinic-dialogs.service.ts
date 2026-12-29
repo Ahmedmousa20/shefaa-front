@@ -9,6 +9,7 @@ import { Assistant } from '@/models/clinic/assistant/assistant';
 import { AutomationRule } from '@/models/clinic/automation-rule';
 import { Branch } from '@/models/clinic/branch';
 import { Appointment } from '@/models/clinic/appointment';
+import { DocumentFormData } from '@/models/clinic/medical-document';
 import { Patient } from '@/models/clinic/patient';
 import { WhatsAppAccount } from '@/models/clinic/whatsapp/whatsapp-account';
 import { PlanUsageService } from '@/services/clinic/plan-usage.service';
@@ -101,11 +102,25 @@ export class ClinicDialogsService {
     await this.open(CollectFeeModalComponent, fee, ViewModeEnum.EDIT, '480px');
   }
 
+  addDocument(model: DocumentFormData): Promise<void> {
+    return this.openDocument(model, ViewModeEnum.CREATE);
+  }
+
+  editDocument(model: DocumentFormData): Promise<void> {
+    return this.openDocument(model, ViewModeEnum.EDIT);
+  }
+
+  private async openDocument(model: DocumentFormData, viewMode: ViewModeEnum): Promise<void> {
+    const { DocumentModalComponent } = await import('@/shared/documents/document-modal/document-modal.component');
+    await this.open(DocumentModalComponent, model, viewMode, '720px', 'phone-full-screen');
+  }
+
   private async open(
     component: ComponentType<unknown>,
-    model: Appointment | Patient | Branch | Assistant | AutomationRule | WhatsAppAccount | AccountCharge | ChargeFormData | VisitFee,
+    model: Appointment | Patient | Branch | Assistant | AutomationRule | WhatsAppAccount | AccountCharge | ChargeFormData | VisitFee | DocumentFormData,
     viewMode: ViewModeEnum,
-    maxWidth: string
+    maxWidth: string,
+    panelClass = ''
   ): Promise<void> {
     const result = await firstValueFrom(
       this.dialog
@@ -113,6 +128,7 @@ export class ClinicDialogsService {
           data: { model, viewMode },
           width: '100%',
           maxWidth: `min(${maxWidth}, calc(100vw - 24px))`,
+          panelClass,
           disableClose: true,
           direction: this.language.getDirection(),
           ariaLabelledBy: 'editor-dialog-title',

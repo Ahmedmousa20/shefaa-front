@@ -1,5 +1,6 @@
 import { InterceptModel } from 'cast-response';
 import { BaseCrudModel } from '@/abstracts/base-crud-model';
+import { VisitType } from '@/enums/visit-type.enum';
 import { VisitInterceptor } from '@/model-interceptors/clinic/visit.interceptor';
 import { Appointment } from '@/models/clinic/appointment';
 import { Prescription } from '@/models/clinic/prescription';
@@ -17,6 +18,7 @@ export class Visit extends BaseCrudModel<Visit, any, number> {
   notes?: string | null;
   prescription?: Prescription | null;
   requests!: VisitRequest[];
+  visitType?: VisitType;
   // The appointment that the doctor set for the patient to come back. Saving without it cancels it.
   followUp?: Appointment | null;
   // joined, only when one visit is loaded

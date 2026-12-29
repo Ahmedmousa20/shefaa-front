@@ -1836,7 +1836,9 @@
     "CANNOT_REMOVE": "A prescription can't be removed after the examination has ended. You can edit it.",
     "PHOTO": "Photo of the prescription",
     "PHOTO_HINT": "If you wrote it on paper, take a photo or upload it. It is enough on its own, without adding drugs.",
-    "TOO_MANY_PHOTOS": "A prescription takes up to 10 photos."
+    "TOO_MANY_PHOTOS": "A prescription takes up to 10 photos.",
+    "CHANGES": "Changed after the visit. See earlier versions",
+    "BEFORE_CHANGE": "Before the change of"
   },
   "DRUG": {
     "FORM_0": "Other",
@@ -1938,6 +1940,40 @@
     "OPEN": "Open file {{number}}",
     "REMOVE": "Remove file {{number}}",
     "LOAD_FAILED": "The file can't be opened",
-    "PDF": "PDF file"
+    "PDF": "PDF file",
+    "DROP_HINT": "· or drop files here"
+  },
+  "DOCUMENT": {
+    "LIST": "Documents",
+    "ADD": "Add document",
+    "EDIT": "Edit document",
+    "SAVE": "Save to patient record",
+    "TYPE": "Document type",
+    "PRESCRIPTION": "Prescription",
+    "LAB": "Lab result",
+    "RADIOLOGY": "Scan",
+    "REPORT": "Report",
+    "OTHER": "Other",
+    "TITLE": "Document title",
+    "TITLE_PLACEHOLDER": "Example: complete blood count result",
+    "DATE": "Document date",
+    "VISIT": "Belongs to visit",
+    "NO_VISIT": "No visit",
+    "FILES": "Pictures and files",
+    "FILES_COUNT": "Add at least one file, and 10 at most.",
+    "INVALID_TEXT": "Write a title of up to 200 characters, and notes of up to 500.",
+    "ADDED_BY": "Added by",
+    "EMPTY": "No documents yet. Add a lab result, a scan or a report.",
+    "SHOW_ALL": "Show all ({{count}})",
+    "CONFIRM_DELETE": "The document will disappear from the patient record. Delete it?"
+  },
+  "RECORD": {
+    "TITLE": "Medical record",
+    "FILTER": "Show",
+    "PRESCRIPTIONS": "Prescriptions",
+    "LABS": "Lab tests",
+    "RADIOLOGY": "Scans",
+    "EMPTY": "No visits or documents yet",
+    "EMPTY_FILTER": "Nothing of this kind"
   }
 }

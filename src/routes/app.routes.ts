@@ -155,6 +155,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'patients/:id/record',
+        data: { title: 'RECORD.TITLE' },
+        canActivate: [doctorGuard],
+        loadComponent: () =>
+          import('../views/dashboard/patients/patient-record/patient-record.component').then(
+            (m) => m.PatientRecordComponent
+          ),
+      },
+      {
         path: 'patients/:id',
         data: { title: 'PATIENTS.FILE' },
         loadComponent: () =>

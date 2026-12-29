@@ -22,7 +22,7 @@ export function unwrapResponse<T>(response: ResponseData<T> | T): T {
 }
 
 // The messageKey groups of the API. Every key in them has a text in assets/i18n.
-const TRANSLATED_ERROR_GROUPS = /^(AUTH|BOOKING|PLAN|BRANCH|PATIENT|VISIT|PRESCRIPTION|DRUG|TEAM|FILE|SETTINGS|REFERRAL|PROFILE_PAGE|DEMO|AUTOMATION|WHATSAPP|ACCOUNTS|COMMON)\./;
+const TRANSLATED_ERROR_GROUPS = /^(AUTH|BOOKING|PLAN|BRANCH|PATIENT|VISIT|PRESCRIPTION|DOCUMENT|DRUG|TEAM|FILE|SETTINGS|REFERRAL|PROFILE_PAGE|DEMO|AUTOMATION|WHATSAPP|ACCOUNTS|COMMON)\./;
 
 function getErrorInfo(error: unknown): ErrorInfo | undefined {
   if (error instanceof ApiResponseError) return error.info;
