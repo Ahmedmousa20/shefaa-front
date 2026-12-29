@@ -8,6 +8,7 @@ import { AccountDayDetails, AccountDebt } from '@/models/clinic/account';
 import { ChargeNamePipe } from '@/pipes/charge-name.pipe';
 import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
 import { AccountService } from '@/services/clinic/account.service';
+import { PaymentAttachmentService } from '@/services/clinic/payment-attachment.service';
 import { SharedService } from '@/services/shared.service';
 import { DayStepperComponent } from '@/shared/day-stepper/day-stepper.component';
 import { EmptyStateComponent } from '@/shared/empty-state/empty-state.component';
@@ -22,6 +23,8 @@ import { KpiCardComponent } from '@/shared/kpi-card/kpi-card.component';
 })
 export class AccountsDayComponent {
   private accountService = inject(AccountService);
+
+  protected readonly attachments = inject(PaymentAttachmentService);
 
   readonly day = input.required<string>();
   readonly dayPicked = output<string>();

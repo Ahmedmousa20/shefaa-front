@@ -78,6 +78,11 @@
                     <span class="text-muted">· {{ (payment.paymentMethod === paymentMethod.Cash ? 'BOOKING.CASH' : 'BOOKING.ELECTRONIC') | translate }}</span>
                     @if (payment.notes) { <span class="block text-[0.8125rem] text-muted" dir="auto">{{ payment.notes }}</span> }
                   </span>
+                  @if (payment.hasAttachment) {
+                    <button type="button" class="attachment" (click)="attachments.open(payment)" [attr.aria-label]="'ACCOUNTS.OPEN_ATTACHMENT' | translate" [title]="'ACCOUNTS.OPEN_ATTACHMENT' | translate">
+                      <i class="pi pi-paperclip" aria-hidden="true"></i>
+                    </button>
+                  }
                   <strong class="whitespace-nowrap text-heading">{{ payment.amount | localeNumber }} {{ 'COMMON.EGP' | translate }}</strong>
                   @if (isDoctor && payment.paymentId) {
                     <button type="button" class="delete" (click)="deletePayment(payment)" [attr.aria-label]="'ACCOUNTS.DELETE_PAYMENT' | translate" [title]="'ACCOUNTS.DELETE_PAYMENT' | translate">
@@ -96,7 +101,7 @@
                   <i class="pi pi-wallet" aria-hidden="true"></i>{{ 'ACCOUNTS.ADD_PAYMENT' | translate }}
                 </button>
               } @else {
-                <button type="button" class="btn btn-sm primary-btn" [disabled]="collecting()" (click)="collectFee(charge)">
+                <button type="button" class="btn btn-sm primary-btn" (click)="collectFee(charge)">
                   <i class="pi pi-wallet" aria-hidden="true"></i>{{ 'APPOINTMENTS.COLLECT_FEE' | translate }}
                 </button>
               }

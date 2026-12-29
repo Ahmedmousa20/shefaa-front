@@ -20,6 +20,9 @@
     <app-form-field label="ACCOUNTS.METHOD">
       <app-segmented fill label="ACCOUNTS.METHOD" [options]="methods" formControlName="paymentMethod" />
     </app-form-field>
+    @if (form.value.paymentMethod === paymentMethod.Electronic) {
+      <app-attachment-picker [(file)]="attachment" />
+    }
     <app-form-field optional label="COMMON.NOTES" for="payment-notes" [control]="form.controls.notes">
       <input pInputText id="payment-notes" formControlName="notes" autocomplete="off" />
     </app-form-field>

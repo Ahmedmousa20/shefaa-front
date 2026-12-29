@@ -81,7 +81,7 @@ export class AppointmentActionsComponent {
       ...item(this.isDoctor && status === WithDoctor, 'APPOINTMENTS.COMPLETE', 'pi-check', () => this.run('complete')),
       ...item(true, 'PATIENTS.OPEN_FILE', 'pi-folder-open', () => this.router.navigate(['/dashboard/patients', fkPatientId])),
       ...item(paymentStatus === PaymentStatus.Unpaid && status !== Cancelled && status !== NoShow, 'APPOINTMENTS.COLLECT_FEE', 'pi-wallet',
-        () => this.send(this.appointmentService.collectFee(id), 'APPOINTMENTS.FEE_COLLECTED')),
+        () => this.collectFee()),
       ...item(isOpen, isUrgent ? 'APPOINTMENTS.NOT_URGENT' : 'APPOINTMENTS.MAKE_URGENT', 'pi-bolt',
         () => this.send(this.appointmentService.setUrgent(id, !isUrgent))),
       ...item(isBefore, 'COMMON.EDIT', 'pi-pencil', () => this.dialogs.editBooking(this.appointment())),
@@ -103,6 +103,11 @@ export class AppointmentActionsComponent {
     this.router.navigate(['/dashboard/visits', this.appointment().id]);
   }
 
+  private collectFee(): void {
+    const { id, patientName, feeAmount, paymentMethod } = this.appointment();
+    this.dialogs.collectFee({ appointmentId: id, patientName: patientName ?? '', amount: feeAmount ?? 0, paymentMethod });
+  }
+
   private ask(message: string, confirmText: string, action: AppointmentAction): void {
     this.confirmation
       .open({ messages: [message], confirmText, cancelText: 'COMMON.BACK', danger: true })
@@ -112,10 +117,10 @@ export class AppointmentActionsComponent {
   }
 
   // The list is loaded again after a refusal too: someone else may have changed the appointment
-  private send(request: Observable<unknown>, doneText = 'APPOINTMENTS.UPDATED'): void {
+  private send(request: Observable<unknown>): void {
     this.busy.set(true);
     request.subscribe({
-      next: () => this.finish('success', doneText),
+      next: () => this.finish('success', 'APPOINTMENTS.UPDATED'),
       error: (error) => this.finish('error', getApiErrorKey(error, 'COMMON.ERROR_OCCURRED'), getPatientInExam(error)),
     });
   }

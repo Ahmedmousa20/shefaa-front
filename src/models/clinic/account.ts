@@ -13,6 +13,8 @@ export interface AccountCharge {
   amount: number;
   paid: number;
   remaining: number;
+  // Only for a visit fee: the method chosen when booking
+  paymentMethod?: PaymentMethod;
   notes?: string;
   payments: AccountPayment[];
 }
@@ -20,6 +22,8 @@ export interface AccountCharge {
 export interface AccountPayment {
   // Left out for a visit fee
   paymentId?: number;
+  // Only for a visit fee
+  appointmentId?: number;
   patientId: number;
   patientName: string;
   title?: string;
@@ -27,6 +31,7 @@ export interface AccountPayment {
   date: string;
   amount: number;
   paymentMethod: PaymentMethod;
+  hasAttachment: boolean;
   notes?: string;
 }
 
@@ -73,13 +78,24 @@ export interface SaveCharge {
   notes?: string | null;
   paidNow?: number;
   paymentMethod?: PaymentMethod;
+  // The name of the uploaded transfer file
+  attachment?: string;
 }
 
 export interface SavePayment {
   amount: number;
   date: string;
   paymentMethod: PaymentMethod;
+  attachment?: string;
   notes?: string | null;
+}
+
+// A visit fee that is about to be collected
+export interface VisitFee {
+  appointmentId: number;
+  patientName: string;
+  amount: number;
+  paymentMethod: PaymentMethod;
 }
 
 // What the charge form starts with: a charge to edit, or the patient of a new one

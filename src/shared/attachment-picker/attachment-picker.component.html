@@ -1,0 +1,20 @@
+<app-form-field optional label="ACCOUNTS.ATTACHMENT" for="payment-attachment">
+  <div class="picker">
+    <label class="choose" for="payment-attachment">
+      <i class="pi" [class]="file() ? 'pi-file' : 'pi-paperclip'" aria-hidden="true"></i>
+      @if (file(); as chosen) {
+        <bdi class="min-w-0 truncate text-heading">{{ chosen.name }}</bdi>
+      } @else {
+        <span class="font-semibold text-primary">{{ 'ACCOUNTS.ATTACH' | translate }}</span>
+        <span class="text-[0.8125rem] text-muted" dir="ltr">{{ 'ACCOUNTS.ATTACHMENT_HINT' | translate }}</span>
+      }
+      <input #field id="payment-attachment" type="file" class="sr-only" accept="image/jpeg,image/png,application/pdf" aria-describedby="payment-attachment-error" (change)="choose(field)" />
+    </label>
+    @if (file()) {
+      <button type="button" class="remove" (click)="file.set(null)" [attr.aria-label]="'ACCOUNTS.REMOVE_ATTACHMENT' | translate" [title]="'ACCOUNTS.REMOVE_ATTACHMENT' | translate">
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+    }
+  </div>
+  <p id="payment-attachment-error" class="field-error empty:hidden" role="alert">{{ errorKey() ? (errorKey() | translate) : '' }}</p>
+</app-form-field>

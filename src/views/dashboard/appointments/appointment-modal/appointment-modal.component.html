@@ -71,6 +71,16 @@
         </span>
         <p-toggleswitch formControlName="isUrgent" />
       </label>
+      @if (canAttach) {
+        <div class="sm:col-span-2">
+          <app-attachment-picker [(file)]="attachment" />
+          @if (model.hasPaymentAttachment && !attachment()) {
+            <button type="button" class="mt-2 font-semibold text-primary hover:underline" (click)="attachments.open({ appointmentId: model.id })">
+              <i class="pi pi-paperclip" aria-hidden="true"></i> {{ 'ACCOUNTS.OPEN_ATTACHMENT' | translate }}
+            </button>
+          }
+        </div>
+      }
       @if (isCreateMode) {
         <label class="toggle sm:col-span-2">
           <span>

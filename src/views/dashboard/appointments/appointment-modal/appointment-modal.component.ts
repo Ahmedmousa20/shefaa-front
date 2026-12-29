@@ -20,7 +20,9 @@ import { Patient } from '@/models/clinic/patient';
 import { DoctorSettingService } from '@/services/clinic/doctor-setting.service';
 import { BranchService } from '@/services/clinic/branch.service';
 import { FreeSlotsService } from '@/services/clinic/free-slots.service';
+import { PaymentAttachmentService } from '@/services/clinic/payment-attachment.service';
 import { PatientService } from '@/services/clinic/patient.service';
+import { AttachmentPickerComponent } from '@/shared/attachment-picker/attachment-picker.component';
 import { DayPickerComponent } from '@/shared/day-picker/day-picker.component';
 import { DialogLayoutComponent } from '@/shared/dialog-layout/dialog-layout.component';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
@@ -38,7 +40,7 @@ const DAYS_SHOWN = 7;
   selector: 'app-appointment-modal',
   imports: [
     ReactiveFormsModule, TranslatePipe, InputText, Select, Textarea, ToggleSwitch,
-    DayPickerComponent, DialogLayoutComponent, FormFieldComponent, PatientSearchComponent, SegmentedComponent,
+    AttachmentPickerComponent, DayPickerComponent, DialogLayoutComponent, FormFieldComponent, PatientSearchComponent, SegmentedComponent,
     SlotPickerComponent,
   ],
   templateUrl: './appointment-modal.component.html',
@@ -54,6 +56,7 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
   private branchService = inject(BranchService);
   private patientService = inject(PatientService);
   private settingService = inject(DoctorSettingService);
+  protected readonly attachments = inject(PaymentAttachmentService);
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -67,6 +70,9 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
   protected readonly saving = signal(false);
   // The booking is for a patient chosen from the clinic's files
   protected readonly isRegistered = signal(false);
+
+  // The transfer, when the fee is paid now electronically
+  protected readonly attachment = signal<File | null>(null);
 
   protected readonly paymentStatus = PaymentStatus;
   protected readonly visitTypes = [
@@ -154,7 +160,28 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
       setTimeout(() => focusFirstInvalid(this.host.nativeElement));
       return false;
     }
-    return this.isRegistered() || this.checkMobile();
+    const isPatientKnown$ = this.isRegistered() ? of(true) : this.checkMobile();
+    return isPatientKnown$.pipe(switchMap((isKnown) => (isKnown ? this.uploadAttachment() : of(false))));
+  }
+
+  protected get canAttach(): boolean {
+    const { paymentStatus, paymentMethod } = this.form.value;
+    return paymentStatus === PaymentStatus.Paid && paymentMethod === PaymentMethod.Electronic;
+  }
+
+  // False stops the save, so a booking isn't saved without the file that was attached to it
+  private uploadAttachment(): Observable<boolean> {
+    this.saving.set(true);
+    return this.attachments.upload(this.canAttach ? this.attachment() : null).pipe(
+      map((name) => {
+        this.model.paymentAttachment = name;
+        return true;
+      }),
+      catchError((error) => {
+        this.saveFail(error);
+        return of(false);
+      })
+    );
   }
 
   // Asks when the mobile belongs to a patient with another name. False stops the save.

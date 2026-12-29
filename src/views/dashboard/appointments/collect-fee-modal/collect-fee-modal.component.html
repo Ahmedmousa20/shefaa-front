@@ -1,0 +1,21 @@
+<app-dialog-layout title="APPOINTMENTS.COLLECT_FEE" (closed)="close()">
+  <form id="collect-fee-form" class="grid gap-5" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <p class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-hover px-4 py-3">
+      <strong class="min-w-0 text-heading"><bdi>{{ fee.patientName }}</bdi></strong>
+      <strong class="text-lg text-heading">{{ fee.amount | localeNumber }} {{ 'COMMON.EGP' | translate }}</strong>
+    </p>
+    <app-form-field label="ACCOUNTS.METHOD">
+      <app-segmented fill label="ACCOUNTS.METHOD" [options]="methods()" formControlName="paymentMethod" />
+    </app-form-field>
+    @if (form.value.paymentMethod === paymentMethod.Electronic) {
+      <app-attachment-picker [(file)]="attachment" />
+    }
+  </form>
+
+  <ng-container dialogActions>
+    <button type="button" class="btn btn-lg ghost-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" form="collect-fee-form" class="btn btn-lg primary-btn" [disabled]="saving()">
+      <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>{{ 'APPOINTMENTS.COLLECT_FEE' | translate }}
+    </button>
+  </ng-container>
+</app-dialog-layout>

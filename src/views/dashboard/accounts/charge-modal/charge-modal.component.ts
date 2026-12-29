@@ -5,13 +5,15 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
-import { catchError, of } from 'rxjs';
+import { catchError, of, switchMap } from 'rxjs';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
 import { PaymentMethod } from '@/enums/payment-method.enum';
 import { ChargeFormData } from '@/models/clinic/account';
 import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
 import { AccountService } from '@/services/clinic/account.service';
+import { PaymentAttachmentService } from '@/services/clinic/payment-attachment.service';
 import { ToastService } from '@/services/shared/toast-service.service';
+import { AttachmentPickerComponent } from '@/shared/attachment-picker/attachment-picker.component';
 import { DialogLayoutComponent } from '@/shared/dialog-layout/dialog-layout.component';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
 import { PatientSearchComponent } from '@/shared/patient-search/patient-search.component';
@@ -26,7 +28,7 @@ import { notBlank } from '@/utils/validators';
   selector: 'app-charge-modal',
   imports: [
     ReactiveFormsModule, TranslatePipe, InputText, Textarea, LocaleNumberPipe,
-    DialogLayoutComponent, FormFieldComponent, PatientSearchComponent, SegmentedComponent,
+    AttachmentPickerComponent, DialogLayoutComponent, FormFieldComponent, PatientSearchComponent, SegmentedComponent,
   ],
   templateUrl: './charge-modal.component.html',
   styleUrl: './charge-modal.component.scss',
@@ -35,6 +37,7 @@ export class ChargeModalComponent {
   private data = inject<{ model: ChargeFormData }>(MAT_DIALOG_DATA).model;
   private dialogRef = inject(MatDialogRef);
   private accountService = inject(AccountService);
+  private attachmentService = inject(PaymentAttachmentService);
   private toast = inject(ToastService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -44,6 +47,7 @@ export class ChargeModalComponent {
   protected readonly canChoosePatient = !this.data.charge && !this.data.patient;
   protected readonly patientMissing = signal(false);
   protected readonly saving = signal(false);
+  protected readonly attachment = signal<File | null>(null);
   protected readonly today = clinicToday();
   // Only suggestions, so the form works without them
   protected readonly titles = toSignal(this.accountService.getChargeTitles().pipe(catchError(() => of([]))), { initialValue: [] });
@@ -66,6 +70,12 @@ export class ChargeModalComponent {
     return (amount ?? 0) - (paidNow ?? 0);
   }
 
+  // Only for money that is paid now, by a transfer
+  protected get canAttach(): boolean {
+    const { paidNow, paymentMethod } = this.form.value;
+    return !this.charge && !!paidNow && paymentMethod === PaymentMethod.Electronic;
+  }
+
   protected choosePatient(patient: { id: number; name: string } | undefined): void {
     this.patient.set(patient);
     this.patientMissing.set(false);
@@ -83,7 +93,11 @@ export class ChargeModalComponent {
     const details = { title: title!, amount: amount!, date: date!, notes };
     const request = this.charge
       ? this.accountService.updateCharge(this.charge.chargeId!, details)
-      : this.accountService.addCharge({ ...details, patientId: this.patient()!.id, paidNow: paidNow ?? 0, paymentMethod: paymentMethod! });
+      : this.attachmentService.upload(this.canAttach ? this.attachment() : null).pipe(
+          switchMap((attachment) => this.accountService.addCharge({
+            ...details, patientId: this.patient()!.id, paidNow: paidNow ?? 0, paymentMethod: paymentMethod!, attachment,
+          }))
+        );
 
     this.saving.set(true);
     request.subscribe({

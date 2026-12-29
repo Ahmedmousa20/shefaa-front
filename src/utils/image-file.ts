@@ -1,5 +1,7 @@
 const DOCTOR_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const RECEIPT_TYPES = ['image/jpeg', 'image/png'];
+const TRANSFER_TYPES = [...RECEIPT_TYPES, 'application/pdf'];
+const TRANSFER_MAX_BYTES = 10 * 1024 * 1024;
 const RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
 const DOCTOR_PHOTO_MAX_BYTES = 4 * 1024 * 1024;
 
@@ -13,4 +15,10 @@ export function doctorPhotoError(file: File): string {
 export function receiptError(file: File): string {
   if (!RECEIPT_TYPES.includes(file.type)) return 'SUBSCRIPTION.RECEIPT_TYPE';
   return file.size > RECEIPT_MAX_BYTES ? 'SUBSCRIPTION.RECEIPT_SIZE' : '';
+}
+
+// The same for the picture or PDF of a transfer that a patient made to the clinic
+export function transferFileError(file: File): string {
+  if (!TRANSFER_TYPES.includes(file.type)) return 'FILE.INVALID_IMAGE_OR_PDF';
+  return file.size > TRANSFER_MAX_BYTES ? 'ACCOUNTS.ATTACHMENT_SIZE' : '';
 }

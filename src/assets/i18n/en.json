@@ -1112,6 +1112,13 @@
     "REMINDERS_HINT": "No reminder is sent before an appointment. Reminders need WhatsApp to be connected first."
   },
   "ACCOUNTS": {
+    "ATTACHMENT": "Transfer picture or file",
+    "ATTACH": "Attach a picture or file",
+    "ATTACHMENT_HINT": "JPG / PNG / PDF, 10 MB",
+    "ATTACHMENT_SIZE": "The file is larger than 10 MB",
+    "REMOVE_ATTACHMENT": "Remove the file",
+    "OPEN_ATTACHMENT": "Open the transfer",
+    "ATTACHMENT_FAILED": "The transfer file could not be opened",
     "SUBTITLE": "What you earned, what was paid, and what each patient still owes",
     "SUBTITLE_ASSISTANT": "Each patient's charges, what they paid and what is left",
     "LOCKED_MESSAGE": "Record fillings, braces and any other work, and see what you earned each day and what each patient owes. Unlocked with subscription.",
@@ -1523,6 +1530,8 @@
     "INVALID_BIRTH_DATE": "Enter a valid birth date"
   },
   "FILE": {
+    "INVALID_IMAGE_OR_PDF": "The file must be a JPG or PNG picture, or a PDF",
+    "NOT_FOUND": "The file isn't there. Attach it again.",
     "REQUIRED": "Choose a file",
     "TOO_LARGE": "The file is too large",
     "INVALID_TYPE": "This image type isn't allowed"

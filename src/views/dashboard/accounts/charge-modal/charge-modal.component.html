@@ -40,6 +40,9 @@
         </app-form-field>
       }
     </div>
+    @if (canAttach) {
+      <app-attachment-picker [(file)]="attachment" />
+    }
     @if (!charge && form.value.amount) {
       @if (remaining < 0) {
         <p class="notice" role="alert"><i class="pi pi-times-circle mt-1" aria-hidden="true"></i>{{ 'ACCOUNTS.MORE_THAN_REMAINING' | translate }}</p>

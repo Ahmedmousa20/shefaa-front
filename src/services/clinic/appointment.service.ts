@@ -4,6 +4,7 @@ import { Appointment } from '@/models/clinic/appointment';
 import { PaginatedList } from '@/models/shared/response/paginated-list';
 import { CastResponseContainer } from 'cast-response';
 import { map, Observable } from 'rxjs';
+import { PaymentMethod } from '@/enums/payment-method.enum';
 import { VisitType } from '@/enums/visit-type.enum';
 import { TodayQueue, WaitingScreen } from '@/models/clinic/queue';
 import { ResponseData } from '@/models/shared/response/response-data';
@@ -33,8 +34,8 @@ export class AppointmentService extends BaseCrudService<Appointment> {
     return this.http.post(`${this.getUrlSegment()}/prioritize/${id}`, null, { params: { urgent } });
   }
 
-  collectFee(id: number): Observable<unknown> {
-    return this.http.post(`${this.getUrlSegment()}/collect-fee/${id}`, null);
+  collectFee(id: number, payment: { paymentMethod: PaymentMethod; attachment?: string }): Observable<unknown> {
+    return this.http.post(`${this.getUrlSegment()}/collect-fee/${id}`, payment);
   }
 
   getTodayQueue(): Observable<TodayQueue> {

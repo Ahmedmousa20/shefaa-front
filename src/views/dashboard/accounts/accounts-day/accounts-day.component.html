@@ -69,6 +69,11 @@
               <div class="amount">
                 <p class="font-bold text-heading">{{ payment.amount | localeNumber }} {{ 'COMMON.EGP' | translate }}</p>
                 <span class="text-[0.8125rem] text-muted">{{ (payment.paymentMethod === paymentMethod.Cash ? 'BOOKING.CASH' : 'BOOKING.ELECTRONIC') | translate }}</span>
+                @if (payment.hasAttachment) {
+                  <button type="button" class="block text-[0.8125rem] font-semibold text-primary hover:underline" (click)="attachments.open(payment)">
+                    <i class="pi pi-paperclip" aria-hidden="true"></i> {{ 'ACCOUNTS.OPEN_ATTACHMENT' | translate }}
+                  </button>
+                }
               </div>
             </li>
           } @empty {

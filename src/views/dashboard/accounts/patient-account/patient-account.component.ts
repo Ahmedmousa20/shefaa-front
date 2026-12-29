@@ -11,8 +11,8 @@ import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
 import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
 import { AuthService } from '@/services/auth/auth.service';
 import { AccountService } from '@/services/clinic/account.service';
-import { AppointmentService } from '@/services/clinic/appointment.service';
 import { ClinicDialogsService } from '@/services/clinic/clinic-dialogs.service';
+import { PaymentAttachmentService } from '@/services/clinic/payment-attachment.service';
 import { SharedService } from '@/services/shared.service';
 import { ConfirmationService } from '@/services/shared/confirmation.service';
 import { ToastService } from '@/services/shared/toast-service.service';
@@ -29,16 +29,15 @@ import { getApiErrorKey } from '@/utils/api-response';
 })
 export class PatientAccountComponent {
   private accountService = inject(AccountService);
-  private appointmentService = inject(AppointmentService);
   private confirmation = inject(ConfirmationService);
   private sharedService = inject(SharedService);
   private toast = inject(ToastService);
+  protected readonly attachments = inject(PaymentAttachmentService);
   protected readonly dialogs = inject(ClinicDialogsService);
   protected readonly isDoctor = inject(AuthService).isDoctor();
 
   protected readonly account = signal<PatientAccount | null>(null);
   protected readonly state = signal<'loading' | 'ready' | 'missing' | 'failed'>('loading');
-  protected readonly collecting = signal(false);
   protected readonly retry$ = new Subject<void>();
   protected readonly paymentMethod = PaymentMethod;
 
@@ -68,18 +67,8 @@ export class PatientAccountComponent {
   }
 
   // A visit fee is paid in one go, the same as from the appointments page
-  protected collectFee(charge: AccountCharge): void {
-    this.collecting.set(true);
-    this.appointmentService.collectFee(charge.appointmentId!).subscribe({
-      next: () => {
-        this.collecting.set(false);
-        this.saved('APPOINTMENTS.FEE_COLLECTED');
-      },
-      error: (error) => {
-        this.collecting.set(false);
-        this.showError(error);
-      },
-    });
+  protected collectFee({ appointmentId, patientName, amount, paymentMethod }: AccountCharge): void {
+    this.dialogs.collectFee({ appointmentId: appointmentId!, patientName, amount, paymentMethod: paymentMethod! });
   }
 
   protected deleteCharge(charge: AccountCharge): void {

@@ -4,7 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
 import { ViewModeEnum } from '@/enums/view-mode-enum';
-import { AccountCharge, ChargeFormData } from '@/models/clinic/account';
+import { AccountCharge, ChargeFormData, VisitFee } from '@/models/clinic/account';
 import { Assistant } from '@/models/clinic/assistant/assistant';
 import { AutomationRule } from '@/models/clinic/automation-rule';
 import { Branch } from '@/models/clinic/branch';
@@ -96,9 +96,14 @@ export class ClinicDialogsService {
     await this.open(PaymentModalComponent, charge, ViewModeEnum.CREATE, '560px');
   }
 
+  async collectFee(fee: VisitFee): Promise<void> {
+    const { CollectFeeModalComponent } = await import('@/views/dashboard/appointments/collect-fee-modal/collect-fee-modal.component');
+    await this.open(CollectFeeModalComponent, fee, ViewModeEnum.EDIT, '480px');
+  }
+
   private async open(
     component: ComponentType<unknown>,
-    model: Appointment | Patient | Branch | Assistant | AutomationRule | WhatsAppAccount | AccountCharge | ChargeFormData,
+    model: Appointment | Patient | Branch | Assistant | AutomationRule | WhatsAppAccount | AccountCharge | ChargeFormData | VisitFee,
     viewMode: ViewModeEnum,
     maxWidth: string
   ): Promise<void> {

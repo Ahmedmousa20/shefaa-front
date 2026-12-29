@@ -29,6 +29,9 @@ export class Appointment extends BaseCrudModel<Appointment, any, number> {
   queueNumber?: number;
   notes?: string;
   feeAmount?: number;
+  // Only when saving: the name of the uploaded transfer file
+  paymentAttachment?: string;
+  hasPaymentAttachment?: boolean;
   creationDate!: string;
   // On create without fkPatientId, the API finds the patient or adds a new one from these two
   patientName?: string;
