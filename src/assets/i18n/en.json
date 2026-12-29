@@ -1185,6 +1185,7 @@
   "NAV": {
     "DAILY_WORK": "Daily Work",
     "DASHBOARD": "Dashboard",
+    "CURRENT_VISIT": "Current Visit",
     "QUEUE": "Today's Queue",
     "APPOINTMENTS": "Appointments",
     "PATIENTS": "Patients & Visits",
@@ -1554,6 +1555,15 @@
     "NOT_STARTED": "The examination hasn't started yet.",
     "TEXT_TOO_LONG": "The text is too long. Use up to 5000 characters.",
     "REQUESTS_TOO_LONG": "Up to 50 requests of 200 characters each."
+  },
+  "CURRENT_VISIT": {
+    "ANOTHER_INSIDE": "{{patientName}} is with you now. This page is still for the patient before.",
+    "ENDED": "This examination was ended. You can keep writing and save, or see the next patient.",
+    "OPEN": "Open their visit",
+    "SHOW_NEXT": "Next patient",
+    "NOBODY_INSIDE": "Nobody is with you right now",
+    "NOBODY_INSIDE_HINT": "As soon as a patient goes in, their prescription opens here by itself.",
+    "NEXT": "Next in the queue:"
   },
   "VISITS": {
     "NOTES": "Visit notes",
