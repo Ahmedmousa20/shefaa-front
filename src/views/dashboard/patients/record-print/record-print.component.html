@@ -30,6 +30,12 @@
           <p>{{ 'PATIENTS.CHRONIC_COL' | translate }}: <bdi>{{ person.chronicDiseases!.join(isArabic ? '، ' : ', ') }}</bdi></p>
         }
       </div>
+      @if (link()) {
+        <div class="qr">
+          <app-qr-code [text]="link()" [label]="'QR.TITLE' | translate" />
+          <p class="small">{{ 'QR.SCAN' | translate }}</p>
+        </div>
+      }
       <div class="printed-by">
         <p><bdi>{{ user()?.displayName }}</bdi></p>
         <p class="small">{{ 'RECORD.PRINTED_ON' | translate }} {{ today | localeDate }}</p>
@@ -52,7 +58,7 @@
             <h3>
               {{ group.date | localeDate }}
               &ngsp;@if (group.visit; as visit) { · {{ (visit.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }} }
-              &ngsp;@if (group.source.isShared) { · {{ 'RECORD.OTHER_DOCTOR' | translate }} }
+              &ngsp;@if (group.source.isOtherDoctor) { · {{ 'RECORD.OTHER_DOCTOR' | translate }} }
             </h3>
             @if (group.showNotes) {
               <h4>{{ 'VISITS.DIAGNOSIS' | translate }}</h4>

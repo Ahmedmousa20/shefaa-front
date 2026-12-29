@@ -1,0 +1,78 @@
+@page {
+  // A6, which has no name in CSS
+  size: 105mm 148mm;
+  margin: 0;
+}
+
+:host {
+  display: block;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  background: var(--color-page);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  max-width: 640px;
+  margin: 0 auto 1rem;
+}
+
+.warning-text {
+  max-width: 640px;
+  margin: 0 auto 1rem;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+// Paper is light, whatever the theme of the screen
+.sheet {
+  width: 105mm;
+  max-width: 100%;
+  min-height: 147mm;
+  margin: 0 auto;
+  padding: 9mm;
+  background: #fff;
+  color: #16243a;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  h1 {
+    color: inherit;
+    font-size: 1.25rem;
+  }
+
+  app-qr-code {
+    width: 68mm;
+    max-width: 100%;
+    margin: 3mm auto;
+  }
+}
+
+.doctor {
+  font-weight: 700;
+}
+
+.muted {
+  color: #5a6779;
+}
+
+@media print {
+  :host {
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .toolbar,
+  .warning-text {
+    display: none;
+  }
+
+  .sheet {
+    box-shadow: none;
+  }
+}

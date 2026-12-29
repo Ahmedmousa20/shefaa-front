@@ -28,6 +28,7 @@
       </div>
       <div class="flex flex-wrap gap-2">
         @if (isDoctor) {
+          <a class="btn secondary-btn" [routerLink]="['/dashboard/qr-print', person.id]"><i class="pi pi-qrcode" aria-hidden="true"></i>{{ 'QR.TITLE' | translate }}</a>
           <a class="btn secondary-btn" [routerLink]="['/dashboard/patients', person.id, 'record']">
             <i class="pi pi-history" aria-hidden="true"></i>{{ 'RECORD.TITLE' | translate }}
           </a>

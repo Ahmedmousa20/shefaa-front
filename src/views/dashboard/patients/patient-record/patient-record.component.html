@@ -35,6 +35,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <a class="btn secondary-btn" [routerLink]="['/dashboard/patients', person.id]"><i class="pi pi-folder-open" aria-hidden="true"></i>{{ 'PATIENTS.FILE' | translate }}</a>
+          <a class="btn secondary-btn" [routerLink]="['/dashboard/qr-print', person.id]"><i class="pi pi-qrcode" aria-hidden="true"></i>{{ 'QR.TITLE' | translate }}</a>
           <a class="btn secondary-btn" [routerLink]="['/dashboard/record-print', person.id]" [queryParams]="{ type: filter(), all: allSpecialties() }"><i class="pi pi-print" aria-hidden="true"></i>{{ 'RECORD.PRINT' | translate }}</a>
           <button type="button" class="btn primary-btn" (click)="addDocument()"><i class="pi pi-plus" aria-hidden="true"></i>{{ 'DOCUMENT.ADD' | translate }}</button>
         </div>

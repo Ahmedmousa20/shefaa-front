@@ -88,6 +88,13 @@ export const routes: Routes = [
       import('../views/public/public-page.component').then((m) => m.PublicPageComponent),
   },
 
+  // The record of a patient, from the QR code
+  {
+    path: 'r/:token',
+    loadComponent: () =>
+      import('../views/public/patient-record-page/patient-record-page.component').then((m) => m.PatientRecordPageComponent),
+  },
+
   // The draft of a page, inside the page editor
   {
     path: 'page-preview',
@@ -111,6 +118,14 @@ export const routes: Routes = [
     loadComponent: () =>
       import('../views/dashboard/patients/prescription-print/prescription-print.component').then(
         (m) => m.PrescriptionPrintComponent
+      ),
+  },
+  {
+    path: 'dashboard/qr-print/:id',
+    canActivate: [authGuard, doctorGuard],
+    loadComponent: () =>
+      import('../views/dashboard/patients/qr-print/qr-print.component').then(
+        (m) => m.QrPrintComponent
       ),
   },
   {

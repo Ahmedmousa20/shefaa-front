@@ -15,7 +15,15 @@ export class PublicUrlService {
   }
 
   pageUrl(slug: string): string {
-    const origin = this.config.CONFIG.PUBLIC_DOMAIN ? `https://${this.domain}` : location.origin;
-    return `${origin}/d/${slug}`;
+    return `${this.origin}/d/${slug}`;
+  }
+
+  // The record of a patient, as their QR code opens it
+  recordUrl(token: string): string {
+    return `${this.origin}/r/${token}`;
+  }
+
+  private get origin(): string {
+    return this.config.CONFIG.PUBLIC_DOMAIN ? `https://${this.domain}` : location.origin;
   }
 }

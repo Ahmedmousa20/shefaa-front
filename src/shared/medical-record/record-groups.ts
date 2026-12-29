@@ -13,10 +13,14 @@ export const RECORD_FILTERS: { label: string; value: RecordFilter }[] = [
   { label: 'RECORD.RADIOLOGY', value: MedicalDocumentType.Radiology },
 ];
 
-// Where the files of a group are read from. A shared group belongs to another doctor and can only be read.
+// Whose part of the record a group is, and how it can be used
 export interface RecordSource {
   key: string;
-  isShared: boolean;
+  // Off where the record can only be read
+  canEdit: boolean;
+  // Marks a group that another doctor wrote, for a doctor who must not see the name
+  isOtherDoctor: boolean;
+  // The end points that keep the files
   photosPath: string;
   documentsPath: string;
 }
@@ -40,7 +44,7 @@ export interface RecordSection {
 }
 
 const OWN_SOURCE: RecordSource = {
-  key: 'own', isShared: false, photosPath: 'prescriptions/photos', documentsPath: 'medical-documents/files',
+  key: 'own', canEdit: true, isOtherDoctor: false, photosPath: 'prescriptions/photos', documentsPath: 'medical-documents/files',
 };
 const REQUEST_TYPES: Partial<Record<RecordFilter, VisitRequestType>> = {
   [MedicalDocumentType.Lab]: VisitRequestType.Lab,
@@ -50,7 +54,9 @@ const REQUEST_TYPES: Partial<Record<RecordFilter, VisitRequestType>> = {
 // The record by specialty: the doctor's own specialty first, even when it is empty, then the one with the newest entry
 export function buildSections({ patient, visits, documents, shared }: PatientRecord, filter: RecordFilter): RecordSection[] {
   const path = `patients/${patient.id}/shared-record`;
-  const source: RecordSource = { key: 'other', isShared: true, photosPath: `${path}/photos`, documentsPath: `${path}/documents` };
+  const source: RecordSource = {
+    key: 'other', canEdit: false, isOtherDoctor: true, photosPath: `${path}/photos`, documentsPath: `${path}/documents`,
+  };
   const specialties = new Map([...shared.visits, ...shared.documents].map(({ specialty }) => [specialty.id, specialty]));
   const own = shared.ownSpecialty;
   const sharedGroups = (id: number) => buildGroups(
@@ -66,7 +72,7 @@ export function buildSections({ patient, visits, documents, shared }: PatientRec
 }
 
 // Newest first. Groups with nothing of the chosen kind are left out.
-function buildGroups(visits: RecordVisit[], documents: RecordDocument[], filter: RecordFilter, source: RecordSource): RecordGroup[] {
+export function buildGroups(visits: RecordVisit[], documents: RecordDocument[], filter: RecordFilter, source: RecordSource): RecordGroup[] {
   const isAll = filter === 'all';
   const groups = new Map<string, RecordGroup>();
   const empty = { source, showNotes: false, showPrescription: false, requests: [], documents: [] };

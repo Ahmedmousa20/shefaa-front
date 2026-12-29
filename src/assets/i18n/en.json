@@ -1992,6 +1992,20 @@
     "PARTIAL": "This is a part of the record, not all of it.",
     "HIDDEN_PRINT": "{{count}} from other specialties are not printed.",
     "PDF_NOT_PRINTED": "A PDF file is attached. Open it from the record to print it.",
-    "PICTURE_MISSING": "A picture could not be loaded."
+    "PICTURE_MISSING": "A picture could not be loaded.",
+    "DOCTOR": "Doctor",
+    "ALL_DOCTORS": "All doctors"
+  },
+  "QR": {
+    "TITLE": "Patient QR",
+    "PRINT": "Print the QR",
+    "NEW": "New link",
+    "CONFIRM_NEW": "Every QR printed for this patient before will stop working. Make a new link?",
+    "CHANGED": "The link changed. Print the new QR.",
+    "WARNING": "Anyone with the code can see the prescriptions and documents of the patient without signing in. If the paper is lost, make a new link.",
+    "SCAN": "Scan the code to see your medical record",
+    "READ_ONLY": "View only",
+    "INVALID": "The link is not valid",
+    "INVALID_HINT": "The code may have changed. Ask the clinic for a new one."
   }
 }

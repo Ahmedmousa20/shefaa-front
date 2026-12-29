@@ -55,6 +55,13 @@ header {
   }
 }
 
+.qr {
+  flex: none;
+  width: 34mm;
+  margin-inline-start: auto;
+  text-align: center;
+}
+
 .printed-by {
   text-align: end;
 }
