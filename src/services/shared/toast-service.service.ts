@@ -14,7 +14,8 @@ export class ToastService {
     severity: 'success' | 'info' | 'warn' | 'error',
     detail?: string,
     summary?: string,
-    life = severity === 'error' ? 8000 : 4000 // an error needs time to be read
+    life = severity === 'error' ? 8000 : 4000, // an error needs time to be read
+    detailParams?: Record<string, string>
   ) {
     const defaultSummary = 'COMMON.' + `${severity.toUpperCase()}_SUMMARY`;
     const defaultDetail = 'COMMON.' + `${severity.toUpperCase()}_DETAIL`;
@@ -22,7 +23,7 @@ export class ToastService {
     this.messageService.add({
       severity,
       summary: this.translate.instant(summary ?? defaultSummary),
-      detail: this.translate.instant(detail ?? defaultDetail),
+      detail: this.translate.instant(detail ?? defaultDetail, detailParams),
       life,
     });
   }

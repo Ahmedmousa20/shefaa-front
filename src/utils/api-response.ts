@@ -24,14 +24,19 @@ export function unwrapResponse<T>(response: ResponseData<T> | T): T {
 // The messageKey groups of the API. Every key in them has a text in assets/i18n.
 const TRANSLATED_ERROR_GROUPS = /^(AUTH|BOOKING|PLAN|BRANCH|PATIENT|VISIT|PRESCRIPTION|DRUG|TEAM|FILE|SETTINGS|REFERRAL|PROFILE_PAGE|DEMO|AUTOMATION|WHATSAPP|COMMON)\./;
 
-export function getApiErrorKey(error: unknown, fallbackKey: string): string {
-  const info: ErrorInfo | undefined =
-    error instanceof ApiResponseError
-      ? error.info
-      : error instanceof HttpErrorResponse
-        ? error.error?.error
-        : undefined;
+function getErrorInfo(error: unknown): ErrorInfo | undefined {
+  if (error instanceof ApiResponseError) return error.info;
+  if (error instanceof HttpErrorResponse) return error.error?.error;
+  return undefined;
+}
 
+// The patient that BOOKING.PATIENT_IN_EXAM is about
+export function getPatientInExam(error: unknown): string {
+  return getErrorInfo(error)?.details?.['patientName']?.[0] ?? '';
+}
+
+export function getApiErrorKey(error: unknown, fallbackKey: string): string {
+  const info = getErrorInfo(error);
   if (info?.messageKey && TRANSLATED_ERROR_GROUPS.test(info.messageKey)) return info.messageKey;
   // No answer at all: the connection dropped or the server is down
   if (error instanceof HttpErrorResponse && error.status === 0) return 'COMMON.NO_CONNECTION';

@@ -1222,7 +1222,8 @@
     "SAME_MOBILE_NEW": "مريض جديد بنفس الرقم",
     "SAME_MOBILE_NEW_HINT": "هيتفتح ملف جديد باسم «{{name}}»",
     "SAME_MOBILE_BACK": "رجوع للحجز",
-    "MOBILE_OF_ANOTHER_PATIENT": "الرقم ده متسجّل باسم مريض تاني. احفظ تاني عشان تختار المريض."
+    "MOBILE_OF_ANOTHER_PATIENT": "الرقم ده متسجّل باسم مريض تاني. احفظ تاني عشان تختار المريض.",
+    "PATIENT_IN_EXAM": "«{{patientName}}» لسه داخل الكشف. لازم الكشف ده يخلص الأول."
   },
   "PUBLIC_PAGE": {
     "NAVBAR_SERVICES": "الخدمات",

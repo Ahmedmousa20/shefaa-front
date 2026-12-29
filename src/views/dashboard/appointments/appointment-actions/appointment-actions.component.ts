@@ -14,7 +14,7 @@ import { AppointmentAction, AppointmentService } from '@/services/clinic/appoint
 import { ClinicDialogsService } from '@/services/clinic/clinic-dialogs.service';
 import { ConfirmationService } from '@/services/shared/confirmation.service';
 import { ToastService } from '@/services/shared/toast-service.service';
-import { getApiErrorKey } from '@/utils/api-response';
+import { getApiErrorKey, getPatientInExam } from '@/utils/api-response';
 import { clinicToday } from '@/utils/clinic-day';
 
 const { Pending, Confirmed, CheckedIn, WithDoctor, Completed, Cancelled, NoShow } = AppointmentStatus;
@@ -106,13 +106,13 @@ export class AppointmentActionsComponent {
     this.busy.set(true);
     request.subscribe({
       next: () => this.finish('success', doneText),
-      error: (error) => this.finish('error', getApiErrorKey(error, 'COMMON.ERROR_OCCURRED')),
+      error: (error) => this.finish('error', getApiErrorKey(error, 'COMMON.ERROR_OCCURRED'), getPatientInExam(error)),
     });
   }
 
-  private finish(severity: 'success' | 'error', text: string): void {
+  private finish(severity: 'success' | 'error', text: string, patientName = ''): void {
     this.busy.set(false);
-    this.toast.show(severity, text);
+    this.toast.show(severity, text, undefined, undefined, { patientName });
     this.changed.emit();
   }
 }
