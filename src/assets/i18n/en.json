@@ -1606,7 +1606,7 @@
     "FINISHED": "The examination has ended",
     "SAVE_ONLY": "Save only",
     "SAVE_AND_PRINT": "Save and print",
-    "NOTHING_TO_PRINT": "Saved. There are no written drugs or requests to print.",
+    "NOTHING_TO_PRINT": "Saved. There is no prescription and no requests to print.",
     "ENDED_NOTICE": "This examination has ended. You can still edit it, and every change in the prescription is logged with the version before it.",
     "NOT_STARTED_HINT": "Start the examination from the queue first.",
     "NOT_FOUND": "This appointment doesn't exist"

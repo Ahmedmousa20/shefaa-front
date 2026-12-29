@@ -16,9 +16,18 @@ export interface PrescriptionItem {
   form?: DrugForm;
 }
 
-// There is something to print. A photo is of a paper that the patient already has.
-export function isPrintable({ prescription, requests }: { prescription?: ReadPrescription | null; requests: unknown[] }): boolean {
+interface PrintedVisit {
+  prescription?: ReadPrescription | null;
+  requests: unknown[];
+}
+
+// Something was typed in the system, next to or instead of a photo
+export function hasWrittenPart({ prescription, requests }: PrintedVisit): boolean {
   return !!prescription?.items.length || !!prescription?.content || !!requests.length;
+}
+
+export function isPrintable(visit: PrintedVisit): boolean {
+  return hasWrittenPart(visit) || !!visit.prescription?.photos.length;
 }
 
 // Written and saved together with its visit

@@ -3,7 +3,7 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, forkJoin, map, Observable, of, switchMap } from 'rxjs';
+import { forkJoin, Observable, switchMap } from 'rxjs';
 import { Gender } from '@/enums/gender.enum';
 import { VisitRequestType } from '@/enums/visit-request-type.enum';
 import { VisitType } from '@/enums/visit-type.enum';
@@ -13,7 +13,7 @@ import { AgePipe } from '@/pipes/age.pipe';
 import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
 import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
 import { AuthService } from '@/services/auth/auth.service';
-import { MedicalFileService } from '@/services/clinic/medical-file.service';
+import { isPdf, MedicalFileService } from '@/services/clinic/medical-file.service';
 import { PatientLinkService } from '@/services/clinic/patient-link.service';
 import { PatientRecordService } from '@/services/clinic/patient-record.service';
 import { LanguageService } from '@/services/shared/language.service';
@@ -59,6 +59,7 @@ export class RecordPrintComponent {
   protected readonly gender = Gender;
   protected readonly requestType = VisitRequestType;
   protected readonly visitType = VisitType;
+  protected readonly isPdf = isPdf;
 
   constructor() {
     this.destroyRef.onDestroy(() => Object.values(this.pictures() ?? {}).forEach((url) => URL.revokeObjectURL(url)));
@@ -82,15 +83,11 @@ export class RecordPrintComponent {
     return DOCUMENT_TYPES.find(({ value }) => value === type)!.label;
   }
 
-  protected isPdf(name: string): boolean {
-    return name.endsWith('.pdf');
-  }
-
   protected print(): void {
     window.print();
   }
 
-  // A browser can't put the pages of a PDF inside the sheet, so those are only mentioned
+  // PDFs are only mentioned on the sheet
   private loadPictures(sections: RecordSection[]): Observable<Record<string, string>> {
     const files = sections
       .flatMap(({ groups }) => groups)
@@ -98,17 +95,7 @@ export class RecordPrintComponent {
         ...(showPrescription ? visit!.prescription!.photos : []).map((name) => ({ name, path: source.photosPath })),
         ...documents.flatMap((document) => document.files).map((name) => ({ name, path: source.documentsPath })),
       ])
-      .filter(({ name }) => !this.isPdf(name));
-    if (!files.length) return of({});
-
-    return forkJoin(
-      files.map(({ name, path }) =>
-        this.files.load(path, name).pipe(
-          map((blob) => [name, URL.createObjectURL(blob)]),
-          // The sheet says which one is missing
-          catchError(() => of([name, '']))
-        )
-      )
-    ).pipe(map((loaded) => Object.fromEntries(loaded)));
+      .filter(({ name }) => !isPdf(name));
+    return this.files.loadPictures(files);
   }
 }

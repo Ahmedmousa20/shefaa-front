@@ -1,12 +1,15 @@
 import { HttpClient, HttpEventType, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { filter, from, map, Observable, switchMap, tap } from 'rxjs';
+import { catchError, filter, forkJoin, from, map, Observable, of, switchMap, tap } from 'rxjs';
 import { ResponseData } from '@/models/shared/response/response-data';
 import { UrlService } from '@/services/url.service';
 import { unwrapResponse } from '@/utils/api-response';
 import { shrinkImage } from '@/utils/image-file';
 
 const HEADERS = { 'X-Skip-Loading': 'true' };
+
+// A browser can't put the pages of a PDF inside a printed sheet
+export const isPdf = (name: string): boolean => name.endsWith('.pdf');
 
 // Private pictures and PDFs of patients. The path says which end point keeps them.
 @Injectable({ providedIn: 'root' })
@@ -34,5 +37,19 @@ export class MedicalFileService {
   // because the token isn't sent to addresses that end like a public picture.
   load(path: string, name: string): Observable<Blob> {
     return this.http.get(this.mainUrl + path, { params: { name }, responseType: 'blob', headers: HEADERS });
+  }
+
+  // The addresses of pictures to print, by file name. One that fails has an empty address, so that the sheet can say it is missing.
+  // Whoever asks revokes the addresses.
+  loadPictures(files: { path: string; name: string }[]): Observable<Record<string, string>> {
+    if (!files.length) return of({});
+    return forkJoin(
+      files.map(({ path, name }) =>
+        this.load(path, name).pipe(
+          map((blob) => [name, URL.createObjectURL(blob)]),
+          catchError(() => of([name, '']))
+        )
+      )
+    ).pipe(map((loaded) => Object.fromEntries(loaded)));
   }
 }

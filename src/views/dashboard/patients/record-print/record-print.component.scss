@@ -127,6 +127,33 @@ img {
   font-weight: 400;
 }
 
+// A phone, or a print on narrow paper
+@media (max-width: 600px) {
+  :host {
+    padding: 0.75rem;
+  }
+
+  .sheet {
+    min-height: 0;
+    padding: 1.25rem 1rem;
+  }
+
+  header {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .printed-by {
+    text-align: start;
+  }
+
+  .qr {
+    order: 1;
+    width: 40mm;
+    margin-inline: auto;
+  }
+}
+
 @media print {
   :host {
     min-height: 0;
