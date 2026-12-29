@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+
+  dt {
+    color: var(--color-muted);
+  }
+
+  dd {
+    margin-block-start: 0.25rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 767px) {
+    gap: 0.5rem;
+
+    .card {
+      padding: 0.875rem;
+    }
+
+    dd {
+      font-size: 1rem;
+    }
+  }
+}
+
+.entry {
+  padding: 1.25rem 1.5rem;
+  border-block-start: 1px solid var(--color-line);
+}
+
+.payments {
+  margin-block-start: 0.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-hover);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 1rem;
+  }
+}
+
+.delete {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  color: var(--color-muted);
+
+  &:hover {
+    background: var(--color-danger-light);
+    color: var(--color-danger-text);
+  }
+}

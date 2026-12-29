@@ -20,6 +20,7 @@ import { AuthService } from '@/services/auth/auth.service';
 import { AppointmentService } from '@/services/clinic/appointment.service';
 import { ClinicDialogsService } from '@/services/clinic/clinic-dialogs.service';
 import { PatientService } from '@/services/clinic/patient.service';
+import { PlanUsageService } from '@/services/clinic/plan-usage.service';
 import { VisitService } from '@/services/clinic/visit.service';
 import { SharedService } from '@/services/shared.service';
 import { EmptyStateComponent } from '@/shared/empty-state/empty-state.component';
@@ -45,6 +46,7 @@ export class PatientFileComponent {
   private visitService = inject(VisitService);
   protected readonly dialogs = inject(ClinicDialogsService);
   protected readonly isDoctor = inject(AuthService).isDoctor();
+  protected readonly accountsLocked = inject(PlanUsageService).isTrial;
 
   protected readonly patient = signal<Patient | null>(null);
   protected readonly appointments = signal<Appointment[]>([]);

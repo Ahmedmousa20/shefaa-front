@@ -1,0 +1,121 @@
+@switch (state()) {
+  @case ('loading') {
+    <div class="workspace-panel p-6"><app-list-skeleton [rows]="5" /></div>
+  }
+  @case ('missing') {
+    <div class="workspace-panel">
+      <app-empty-state icon="pi-user" title="PATIENTS.NOT_FOUND">
+        <a class="btn secondary-btn" routerLink="/dashboard/accounts">{{ 'NAV.ACCOUNTS' | translate }}</a>
+      </app-empty-state>
+    </div>
+  }
+  @case ('failed') {
+    <div class="workspace-panel">
+      <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+        <button type="button" class="btn secondary-btn" (click)="state.set('loading'); retry$.next()">{{ 'COMMON.RETRY' | translate }}</button>
+      </app-empty-state>
+    </div>
+  }
+  @default {
+    @let patient = account()!;
+    <header class="mb-5 flex flex-wrap items-end justify-between gap-4">
+      <div class="min-w-0">
+        <p class="text-muted">{{ 'ACCOUNTS.PATIENT_ACCOUNT' | translate }}</p>
+        <h1 class="text-2xl"><bdi>{{ patient.patientName }}</bdi></h1>
+        <p class="mt-1 text-muted"><span class="ltr-text">{{ patient.patientMobile }}</span></p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a class="btn secondary-btn" [routerLink]="['/dashboard/patients', patient.patientId]">
+          <i class="pi pi-user" aria-hidden="true"></i>{{ 'PATIENTS.OPEN_FILE' | translate }}
+        </a>
+        <button type="button" class="btn primary-btn" (click)="addCharge(patient)">
+          <i class="pi pi-plus" aria-hidden="true"></i>{{ 'ACCOUNTS.ADD_CHARGE' | translate }}
+        </button>
+      </div>
+    </header>
+
+    <dl class="totals">
+      <div class="card">
+        <dt>{{ 'ACCOUNTS.CHARGED' | translate }}</dt>
+        <dd>{{ patient.charged | localeNumber }} {{ 'COMMON.EGP' | translate }}</dd>
+      </div>
+      <div class="card">
+        <dt>{{ 'ACCOUNTS.PAID' | translate }}</dt>
+        <dd class="text-success-text">{{ patient.paid | localeNumber }} {{ 'COMMON.EGP' | translate }}</dd>
+      </div>
+      <div class="card">
+        <dt>{{ 'ACCOUNTS.REMAINING' | translate }}</dt>
+        <dd [class.text-warning-text]="patient.remaining > 0">{{ patient.remaining | localeNumber }} {{ 'COMMON.EGP' | translate }}</dd>
+      </div>
+    </dl>
+
+    <section class="workspace-panel mt-5" aria-labelledby="charges-title">
+      <h2 id="charges-title" class="px-6 py-5 text-lg">{{ 'ACCOUNTS.CHARGES' | translate }}</h2>
+      @for (charge of patient.charges; track $index) {
+        <article class="entry">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div class="me-auto min-w-0">
+              <h3 class="text-base"><bdi>{{ charge | chargeName }}</bdi></h3>
+              <p class="text-[0.8125rem] text-muted">{{ charge.date | localeDate: 'weekday' }}</p>
+            </div>
+            <div class="text-end">
+              <p class="font-bold text-heading">{{ charge.amount | localeNumber }} {{ 'COMMON.EGP' | translate }}</p>
+              @if (charge.remaining > 0) {
+                <span class="status-badge warning">{{ 'ACCOUNTS.LEFT' | translate }} {{ charge.remaining | localeNumber }}</span>
+              } @else {
+                <span class="status-badge success">{{ 'COMMON.PAID' | translate }}</span>
+              }
+            </div>
+          </div>
+          @if (charge.notes) { <p class="mt-2 text-[0.8125rem]" dir="auto">{{ charge.notes }}</p> }
+
+          @if (charge.payments.length) {
+            <ul class="payments">
+              @for (payment of charge.payments; track $index) {
+                <li>
+                  <span class="me-auto min-w-0">
+                    {{ 'ACCOUNTS.PAID_ON' | translate }} {{ payment.date | localeDate: 'weekday' }}
+                    <span class="text-muted">· {{ (payment.paymentMethod === paymentMethod.Cash ? 'BOOKING.CASH' : 'BOOKING.ELECTRONIC') | translate }}</span>
+                    @if (payment.notes) { <span class="block text-[0.8125rem] text-muted" dir="auto">{{ payment.notes }}</span> }
+                  </span>
+                  <strong class="whitespace-nowrap text-heading">{{ payment.amount | localeNumber }} {{ 'COMMON.EGP' | translate }}</strong>
+                  @if (isDoctor && payment.paymentId) {
+                    <button type="button" class="delete" (click)="deletePayment(payment)" [attr.aria-label]="'ACCOUNTS.DELETE_PAYMENT' | translate" [title]="'ACCOUNTS.DELETE_PAYMENT' | translate">
+                      <i class="pi pi-trash" aria-hidden="true"></i>
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+
+          <div class="mt-3 flex flex-wrap gap-2 empty:hidden">
+            @if (charge.remaining > 0) {
+              @if (charge.chargeId) {
+                <button type="button" class="btn btn-sm primary-btn" (click)="dialogs.addPayment(charge)">
+                  <i class="pi pi-wallet" aria-hidden="true"></i>{{ 'ACCOUNTS.ADD_PAYMENT' | translate }}
+                </button>
+              } @else {
+                <button type="button" class="btn btn-sm primary-btn" [disabled]="collecting()" (click)="collectFee(charge)">
+                  <i class="pi pi-wallet" aria-hidden="true"></i>{{ 'APPOINTMENTS.COLLECT_FEE' | translate }}
+                </button>
+              }
+            }
+            @if (isDoctor && charge.chargeId) {
+              <button type="button" class="btn btn-sm secondary-btn" (click)="dialogs.editCharge(charge)">
+                <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'COMMON.EDIT' | translate }}
+              </button>
+              @if (!charge.payments.length) {
+                <button type="button" class="btn btn-sm danger-text-btn" (click)="deleteCharge(charge)">
+                  <i class="pi pi-trash" aria-hidden="true"></i>{{ 'COMMON.DELETE' | translate }}
+                </button>
+              }
+            }
+          </div>
+        </article>
+      } @empty {
+        <app-empty-state icon="pi-wallet" title="ACCOUNTS.NO_CHARGES" hint="ACCOUNTS.NO_CHARGES_HINT" />
+      }
+    </section>
+  }
+}

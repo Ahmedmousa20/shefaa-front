@@ -198,11 +198,18 @@ export const routes: Routes = [
       },
       {
         path: 'accounts',
-        canActivate: [doctorGuard],
         data: { title: 'NAV.ACCOUNTS' },
         loadComponent: () =>
           import('../views/dashboard/accounts/accounts.component').then(
             (m) => m.AccountsComponent
+          ),
+      },
+      {
+        path: 'accounts/patients/:id',
+        data: { title: 'ACCOUNTS.PATIENT_ACCOUNT' },
+        loadComponent: () =>
+          import('../views/dashboard/accounts/patient-account/patient-account.component').then(
+            (m) => m.PatientAccountComponent
           ),
       },
       {

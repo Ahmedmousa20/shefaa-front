@@ -1,0 +1,51 @@
+<section class="workspace-panel" [attr.aria-label]="'ACCOUNTS.PATIENTS' | translate" [attr.aria-busy]="!balances()">
+  <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <app-search-box class="w-full lg:w-96" label="PATIENTS.SEARCH_PLACEHOLDER" [value]="query().search" (valueChange)="filter({ search: $event })" />
+    <app-segmented label="PATIENTS.GROUP" [options]="groups" [value]="query().onlyOwing" (selected)="filter({ onlyOwing: $event })" />
+  </div>
+
+  @if (failed()) {
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn secondary-btn" (click)="reload$.next()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  } @else if (balances()) {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'PATIENTS.PATIENT_COL' | translate }}</th>
+          <th scope="col">{{ 'ACCOUNTS.CHARGED' | translate }}</th>
+          <th scope="col">{{ 'ACCOUNTS.PAID' | translate }}</th>
+          <th scope="col">{{ 'ACCOUNTS.REMAINING' | translate }}</th>
+          <th scope="col"><span class="sr-only">{{ 'COMMON.ACTION' | translate }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (patient of balances()!.list; track patient.patientId) {
+          <tr>
+            <td class="patient">
+              <span class="font-semibold text-heading"><bdi>{{ patient.patientName }}</bdi></span>
+              <span class="secondary"><span class="ltr-text">{{ patient.patientMobile }}</span></span>
+            </td>
+            <td><span class="cell-label">{{ 'ACCOUNTS.CHARGED' | translate }}</span> {{ patient.charged | localeNumber }}</td>
+            <td><span class="cell-label">{{ 'ACCOUNTS.PAID' | translate }}</span> {{ patient.paid | localeNumber }}</td>
+            <td class="remaining">
+              <span class="status-badge" [class]="patient.remaining > 0 ? 'warning' : 'success'">{{ patient.remaining | localeNumber }} {{ 'COMMON.EGP' | translate }}</span>
+            </td>
+            <td class="actions">
+              <a class="btn btn-sm secondary-btn" [routerLink]="['/dashboard/accounts/patients', patient.patientId]" [attr.aria-label]="('ACCOUNTS.OPEN' | translate) + ': ' + patient.patientName">
+                {{ 'ACCOUNTS.OPEN' | translate }}
+              </a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!balances()!.list.length) {
+      <app-empty-state icon="pi-users" [title]="query().search ? 'PATIENTS.NO_MATCH' : query().onlyOwing ? 'ACCOUNTS.NOBODY_OWES' : 'ACCOUNTS.NO_ACCOUNTS'" />
+    }
+    @if (balances()!.paginationInfo.totalItems > 10) {
+      <p-paginator class="block border-t border-line" [first]="first()" [rows]="query().pageSize" [totalRecords]="balances()!.paginationInfo.totalItems"
+                   [rowsPerPageOptions]="[10, 20, 50]" [locale]="language.getLocale()" (onPageChange)="turnPage($event)" />
+    }
+  }
+</section>

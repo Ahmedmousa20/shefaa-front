@@ -27,6 +27,11 @@
         </div>
       </div>
       <div class="flex flex-wrap gap-2">
+        @if (!accountsLocked()) {
+          <a class="btn secondary-btn" [routerLink]="['/dashboard/accounts/patients', person.id]">
+            <i class="pi pi-wallet" aria-hidden="true"></i>{{ 'ACCOUNTS.OPEN' | translate }}
+          </a>
+        }
         <button type="button" class="btn secondary-btn" (click)="dialogs.editPatient(person)">
           <i class="pi pi-pencil" aria-hidden="true"></i>{{ 'COMMON.EDIT' | translate }}
         </button>

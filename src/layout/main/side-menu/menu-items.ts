@@ -38,7 +38,7 @@ export const CLINIC_MENU: MenuGroup[] = [
   {
     label: 'NAV.FINANCE',
     items: [
-      { label: 'NAV.ACCOUNTS', icon: 'pi-wallet', link: '/dashboard/accounts', needsPlan: true },
+      { label: 'NAV.ACCOUNTS', icon: 'pi-wallet', link: '/dashboard/accounts', roles: STAFF, needsPlan: true },
       { label: 'NAV.TEAM', icon: 'pi-user-plus', link: '/dashboard/team', needsPlan: true },
       { label: 'NAV.BRANCHES', icon: 'pi-building', link: '/dashboard/branches' },
     ],

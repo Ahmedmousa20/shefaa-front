@@ -1,0 +1,34 @@
+<app-dialog-layout title="ACCOUNTS.ADD_PAYMENT" (closed)="close()">
+  <form id="payment-form" class="grid gap-5" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-hover px-4 py-3">
+      <div class="min-w-0">
+        <strong class="text-heading"><bdi>{{ charge.patientName }}</bdi></strong>
+        <p class="text-muted"><bdi>{{ charge | chargeName }}</bdi></p>
+      </div>
+      <button type="button" class="btn btn-sm secondary-btn" (click)="payAll()">
+        {{ 'ACCOUNTS.PAY_ALL' | translate }} ({{ charge.remaining | localeNumber }} {{ 'COMMON.EGP' | translate }})
+      </button>
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <app-form-field label="ACCOUNTS.PAYMENT_AMOUNT" for="payment-amount" [control]="form.controls.amount">
+        <input pInputText id="payment-amount" type="number" inputmode="decimal" min="0" step="any" formControlName="amount" />
+      </app-form-field>
+      <app-form-field label="ACCOUNTS.PAYMENT_DATE" for="payment-date" [control]="form.controls.date">
+        <input pInputText id="payment-date" type="date" [max]="today" formControlName="date" />
+      </app-form-field>
+    </div>
+    <app-form-field label="ACCOUNTS.METHOD">
+      <app-segmented fill label="ACCOUNTS.METHOD" [options]="methods" formControlName="paymentMethod" />
+    </app-form-field>
+    <app-form-field optional label="COMMON.NOTES" for="payment-notes" [control]="form.controls.notes">
+      <input pInputText id="payment-notes" formControlName="notes" autocomplete="off" />
+    </app-form-field>
+  </form>
+
+  <ng-container dialogActions>
+    <button type="button" class="btn btn-lg ghost-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" form="payment-form" class="btn btn-lg primary-btn" [disabled]="saving()">
+      <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>{{ 'COMMON.SAVE' | translate }}
+    </button>
+  </ng-container>
+</app-dialog-layout>

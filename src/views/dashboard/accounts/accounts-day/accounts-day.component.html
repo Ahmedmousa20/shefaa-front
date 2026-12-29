@@ -1,0 +1,81 @@
+<app-day-stepper class="mb-5 max-w-sm" [day]="day()" (dayChange)="dayPicked.emit($event)" />
+
+@if (failed()) {
+  <section class="card">
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn secondary-btn" (click)="reload$.next()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  </section>
+} @else {
+  <div class="grid gap-5 md:grid-cols-3" [attr.aria-busy]="!details()">
+    <app-kpi-card
+      title="ACCOUNTS.DAY_WORK" icon="pi-briefcase" unit="COMMON.EGP" [loading]="!details()" [value]="details()?.totals?.charged"
+      firstLabel="ACCOUNTS.VISIT_FEES" [first]="details()?.totals?.visitFees ?? 0"
+      secondLabel="ACCOUNTS.OTHER_CHARGES" [second]="details()?.totals?.otherCharges ?? 0"
+    />
+    <app-kpi-card
+      title="ACCOUNTS.DAY_RECEIVED" icon="pi-wallet" unit="COMMON.EGP" [loading]="!details()" [value]="details()?.totals?.received"
+      firstLabel="BOOKING.CASH" [first]="details()?.totals?.receivedCash ?? 0"
+      secondLabel="BOOKING.ELECTRONIC" [second]="details()?.totals?.receivedElectronic ?? 0"
+    />
+    <app-kpi-card
+      title="ACCOUNTS.TOTAL_REMAINING" icon="pi-hourglass" unit="COMMON.EGP" [loading]="!debt()" [value]="debt()?.remaining"
+      firstLabel="ACCOUNTS.FROM_DAY" [first]="dayDebt()"
+      secondLabel="ACCOUNTS.FROM_OTHER_DAYS" [second]="olderDebt()"
+    />
+  </div>
+
+  @if (details(); as details) {
+    <div class="mt-5 grid items-start gap-5 xl:grid-cols-2">
+      <section class="workspace-panel" aria-labelledby="day-work-title">
+        <div class="px-6 py-5">
+          <h2 id="day-work-title" class="text-lg">{{ 'ACCOUNTS.WORK_LIST' | translate }}</h2>
+          <p class="text-[0.8125rem] text-muted">{{ 'ACCOUNTS.WORK_LIST_HINT' | translate }}</p>
+        </div>
+        <ul>
+          @for (charge of details.charges; track $index) {
+            <li class="entry">
+              <div class="min-w-0">
+                <a class="font-semibold text-heading hover:text-primary hover:underline" [routerLink]="['/dashboard/accounts/patients', charge.patientId]"><bdi>{{ charge.patientName }}</bdi></a>
+                <p class="text-[0.8125rem] text-muted"><bdi>{{ charge | chargeName }}</bdi></p>
+              </div>
+              <div class="amount">
+                <p class="font-bold text-heading">{{ charge.amount | localeNumber }} {{ 'COMMON.EGP' | translate }}</p>
+                @if (charge.remaining > 0) {
+                  <span class="status-badge warning">{{ 'ACCOUNTS.LEFT' | translate }} {{ charge.remaining | localeNumber }}</span>
+                } @else {
+                  <span class="status-badge success">{{ 'COMMON.PAID' | translate }}</span>
+                }
+              </div>
+            </li>
+          } @empty {
+            <li><app-empty-state icon="pi-briefcase" title="ACCOUNTS.NO_WORK" /></li>
+          }
+        </ul>
+      </section>
+
+      <section class="workspace-panel" aria-labelledby="day-received-title">
+        <div class="px-6 py-5">
+          <h2 id="day-received-title" class="text-lg">{{ 'ACCOUNTS.RECEIVED_LIST' | translate }}</h2>
+          <p class="text-[0.8125rem] text-muted">{{ 'ACCOUNTS.RECEIVED_LIST_HINT' | translate }}</p>
+        </div>
+        <ul>
+          @for (payment of details.payments; track $index) {
+            <li class="entry">
+              <div class="min-w-0">
+                <a class="font-semibold text-heading hover:text-primary hover:underline" [routerLink]="['/dashboard/accounts/patients', payment.patientId]"><bdi>{{ payment.patientName }}</bdi></a>
+                <p class="text-[0.8125rem] text-muted"><bdi>{{ payment | chargeName }}</bdi></p>
+              </div>
+              <div class="amount">
+                <p class="font-bold text-heading">{{ payment.amount | localeNumber }} {{ 'COMMON.EGP' | translate }}</p>
+                <span class="text-[0.8125rem] text-muted">{{ (payment.paymentMethod === paymentMethod.Cash ? 'BOOKING.CASH' : 'BOOKING.ELECTRONIC') | translate }}</span>
+              </div>
+            </li>
+          } @empty {
+            <li><app-empty-state icon="pi-wallet" title="ACCOUNTS.NO_PAYMENTS" /></li>
+          }
+        </ul>
+      </section>
+    </div>
+  }
+}

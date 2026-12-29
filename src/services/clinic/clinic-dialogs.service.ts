@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
 import { ViewModeEnum } from '@/enums/view-mode-enum';
+import { AccountCharge, ChargeFormData } from '@/models/clinic/account';
 import { Assistant } from '@/models/clinic/assistant/assistant';
 import { AutomationRule } from '@/models/clinic/automation-rule';
 import { Branch } from '@/models/clinic/branch';
@@ -76,9 +77,28 @@ export class ClinicDialogsService {
     await this.open(LinkNumberModalComponent, account, ViewModeEnum.CREATE, '560px');
   }
 
+  // Without a patient the form asks for one
+  addCharge(patient?: { id: number; name: string }): Promise<void> {
+    return this.openCharge({ patient }, ViewModeEnum.CREATE);
+  }
+
+  editCharge(charge: AccountCharge): Promise<void> {
+    return this.openCharge({ charge, patient: { id: charge.patientId, name: charge.patientName } }, ViewModeEnum.EDIT);
+  }
+
+  private async openCharge(model: ChargeFormData, viewMode: ViewModeEnum): Promise<void> {
+    const { ChargeModalComponent } = await import('@/views/dashboard/accounts/charge-modal/charge-modal.component');
+    await this.open(ChargeModalComponent, model, viewMode, '640px');
+  }
+
+  async addPayment(charge: AccountCharge): Promise<void> {
+    const { PaymentModalComponent } = await import('@/views/dashboard/accounts/payment-modal/payment-modal.component');
+    await this.open(PaymentModalComponent, charge, ViewModeEnum.CREATE, '560px');
+  }
+
   private async open(
     component: ComponentType<unknown>,
-    model: Appointment | Patient | Branch | Assistant | AutomationRule | WhatsAppAccount,
+    model: Appointment | Patient | Branch | Assistant | AutomationRule | WhatsAppAccount | AccountCharge | ChargeFormData,
     viewMode: ViewModeEnum,
     maxWidth: string
   ): Promise<void> {
