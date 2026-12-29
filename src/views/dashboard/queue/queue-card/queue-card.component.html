@@ -19,6 +19,6 @@
   </div>
   <div class="flex flex-wrap items-center justify-between gap-2">
     <app-status-badge [status]="appointment().status" />
-    <app-appointment-actions [appointment]="appointment()" (changed)="changed.emit()" />
+    <app-appointment-actions [appointment]="appointment()" [patientInExam]="patientInExam()" (changed)="changed.emit()" />
   </div>
 </article>

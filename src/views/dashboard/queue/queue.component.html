@@ -44,7 +44,7 @@
         } @else if (column.list.length) {
           <ul class="grid gap-3">
             @for (appointment of column.list; track appointment.id) {
-              <li><app-queue-card [appointment]="appointment" (changed)="refresh()" /></li>
+              <li><app-queue-card [appointment]="appointment" [patientInExam]="patientInExam()" (changed)="refresh()" /></li>
             }
           </ul>
         } @else {

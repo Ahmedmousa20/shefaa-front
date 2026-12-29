@@ -18,6 +18,7 @@ import { AppointmentActionsComponent } from '../../appointments/appointment-acti
 })
 export class QueueCardComponent {
   readonly appointment = input.required<Appointment>();
+  readonly patientInExam = input<string>();
   readonly changed = output<void>();
 
   protected readonly visitType = VisitType;

@@ -51,7 +51,7 @@
               {{ (appointment.paymentStatus === paymentStatus.Paid ? 'COMMON.PAID' : 'COMMON.UNPAID') | translate }}
               <span class="secondary">{{ appointment.feeAmount ?? 0 | localeNumber }} {{ 'COMMON.EGP' | translate }}</span>
             </td>
-            <td class="actions"><app-appointment-actions [appointment]="appointment" (changed)="reloadList()" /></td>
+            <td class="actions"><app-appointment-actions [appointment]="appointment" [patientInExam]="patientInExam()" (changed)="reloadList()" /></td>
           </tr>
         }
       </tbody>

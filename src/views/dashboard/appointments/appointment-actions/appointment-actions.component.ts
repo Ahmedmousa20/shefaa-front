@@ -36,6 +36,8 @@ const NEXT_STEPS: Partial<Record<AppointmentStatus, { action: AppointmentAction;
 })
 export class AppointmentActionsComponent {
   readonly appointment = input.required<Appointment>();
+  // The name of the patient who is with the doctor now, if there is one
+  readonly patientInExam = input<string>();
   readonly changed = output<void>();
 
   private appointmentService = inject(AppointmentService);
@@ -56,6 +58,14 @@ export class AppointmentActionsComponent {
   protected readonly nextStep = computed(() => {
     const step = NEXT_STEPS[this.appointment().status as AppointmentStatus];
     return step?.action === 'check-in' && this.isFuture() ? undefined : step;
+  });
+
+  // Why this patient can't go in now. The button is dimmed and shows this text.
+  protected readonly blockedReason = computed(() => {
+    this.language();
+    const patientName = this.patientInExam();
+    if (this.nextStep()?.action !== 'start-exam' || !patientName) return '';
+    return this.translate.instant('BOOKING.PATIENT_IN_EXAM', { patientName });
   });
 
   protected readonly menu = computed<MenuItem[]>(() => {
