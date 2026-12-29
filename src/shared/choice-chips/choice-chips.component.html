@@ -1,0 +1,15 @@
+<p class="label" aria-hidden="true">{{ label() | translate }}</p>
+<div class="flex flex-wrap gap-2" role="radiogroup" [attr.aria-label]="label() | translate">
+  @for (option of shownOptions(); track option; let i = $index) {
+    <button
+      type="button"
+      role="radio"
+      class="chip"
+      [attr.aria-checked]="option === value()"
+      [attr.tabindex]="i === focusIndex() ? 0 : -1"
+      (click)="choose(option === value() ? null : option)"
+      (keydown)="onKeydown($event, i)"
+      (blur)="onTouched()"
+    >{{ option }}</button>
+  }
+</div>

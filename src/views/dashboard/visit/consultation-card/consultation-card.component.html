@@ -1,0 +1,44 @@
+@if (isLocked) {
+  @let booked = followUp()!;
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h2 class="text-lg">{{ 'VISITS.CONSULTATION' | translate }}</h2>
+      <p class="mt-1">{{ booked.appointmentDate | localeDate: 'weekday' }} <span class="whitespace-nowrap">{{ booked.timeSlot | localeTime }}</span></p>
+    </div>
+    <app-status-badge [status]="booked.status" />
+  </div>
+} @else {
+  <div class="grid gap-5" [formGroup]="form">
+    <label class="flex cursor-pointer items-center justify-between gap-4">
+      <span>
+        <strong id="visit-consultation" class="block text-lg text-heading">{{ 'VISITS.SET_CONSULTATION' | translate }}</strong>
+        <span class="text-[0.8125rem] text-muted">{{ 'VISITS.CONSULTATION_HINT' | translate }}</span>
+      </span>
+      <p-toggleswitch formControlName="hasFollowUp" ariaLabelledBy="visit-consultation" />
+    </label>
+    @if (form.get('hasFollowUp')!.value) {
+      <div class="grid gap-5" formGroupName="followUp">
+        @if (branches().length > 1) {
+          <app-form-field label="BOOKING.BRANCH" for="consultation-branch" [control]="form.get('followUp.fkBranchId')">
+            <p-select inputId="consultation-branch" formControlName="fkBranchId" [options]="branches()" optionValue="id" optionLabel="name" appendTo="body" />
+          </app-form-field>
+        }
+        <app-form-field label="BOOKING.DAY">
+          <app-day-picker otherDays label="BOOKING.DAY" formControlName="appointmentDate" [days]="days" />
+        </app-form-field>
+        @if (form.get('followUp.appointmentDate')!.value) {
+          <div>
+            <p class="label">{{ 'BOOKING.TIME_SLOT' | translate }}</p>
+            <app-slot-picker label="BOOKING.TIME_SLOT" formControlName="timeSlot" [slots]="freeSlots.slots()" [loading]="freeSlots.loading()"
+              [emptyText]="freeSlots.failed() ? 'BOOKING.SLOTS_FAILED' : 'BOOKING.NO_SLOTS'" />
+          </div>
+        }
+        @if (isTimeMissing()) {
+          <p class="field-error" role="alert">{{ 'VISITS.CONSULTATION_TIME_REQUIRED' | translate }}</p>
+        }
+      </div>
+    } @else if (followUp()) {
+      <p class="text-[0.8125rem] text-danger" role="status">{{ 'VISITS.CONSULTATION_CANCELLED' | translate }}</p>
+    }
+  </div>
+}

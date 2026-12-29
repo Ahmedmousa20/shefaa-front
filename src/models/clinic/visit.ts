@@ -1,10 +1,9 @@
-import { Validators } from '@angular/forms';
 import { InterceptModel } from 'cast-response';
 import { BaseCrudModel } from '@/abstracts/base-crud-model';
-import { PrescriptionBranding } from '@/enums/prescription-branding.enum';
 import { VisitInterceptor } from '@/model-interceptors/clinic/visit.interceptor';
 import { Appointment } from '@/models/clinic/appointment';
 import { Prescription } from '@/models/clinic/prescription';
+import { VisitRequest } from '@/models/clinic/visit-request';
 
 const { send, receive } = new VisitInterceptor();
 
@@ -17,6 +16,7 @@ export class Visit extends BaseCrudModel<Visit, any, number> {
   visitDate!: string;
   notes?: string | null;
   prescription?: Prescription | null;
+  requests!: VisitRequest[];
   // The appointment that the doctor set for the patient to come back. Saving without it cancels it.
   followUp?: Appointment | null;
   // joined, only when one visit is loaded
@@ -25,12 +25,4 @@ export class Visit extends BaseCrudModel<Visit, any, number> {
   doctorName?: string;
   branchName?: string;
   branchAddress?: string;
-
-  buildForm(): any {
-    return {
-      notes: [this.notes ?? '', [Validators.maxLength(5000)]],
-      prescription: [this.prescription?.content ?? '', [Validators.maxLength(5000)]],
-      brandingType: [this.prescription?.brandingType ?? PrescriptionBranding.Doctor],
-    };
-  }
 }

@@ -24,6 +24,12 @@ export class AdminSpecialtyFilter {
   isActive?: boolean;
 }
 
+export class AdminDrugFilter {
+  // The Arabic, the English or the generic name
+  name?: string;
+  isActive?: boolean;
+}
+
 export class AdminDemoRequestFilter {
   // The name or the mobile
   search?: string;
