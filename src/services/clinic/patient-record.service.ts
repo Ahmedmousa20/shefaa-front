@@ -18,12 +18,13 @@ export class PatientRecordService {
   private visitService = inject(VisitService);
   private documentService = inject(MedicalDocumentService);
 
-  load(patientId: number): Observable<PatientRecord> {
+  // The names of the other doctors come only with the record to print
+  load(patientId: number, toPrint = false): Observable<PatientRecord> {
     return forkJoin({
       patient: this.patientService.getById(patientId),
       visits: this.visitService.getByPatient(patientId),
       documents: this.documentService.getByPatient(patientId),
-      shared: this.get<SharedRecord>(patientId, ''),
+      shared: this.get<SharedRecord>(patientId, toPrint ? '/print' : ''),
     });
   }
 

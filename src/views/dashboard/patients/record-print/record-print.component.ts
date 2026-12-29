@@ -19,7 +19,7 @@ import { PatientRecordService } from '@/services/clinic/patient-record.service';
 import { LanguageService } from '@/services/shared/language.service';
 import { EmptyStateComponent } from '@/shared/empty-state/empty-state.component';
 import { ListSkeletonComponent } from '@/shared/list-skeleton/list-skeleton.component';
-import { buildSections, RECORD_FILTERS, RecordSection } from '@/shared/medical-record/record-groups';
+import { buildSections, RECORD_FILTERS, RecordGroup, RecordSection } from '@/shared/medical-record/record-groups';
 import { QrCodeComponent } from '@/shared/qr-code/qr-code.component';
 import { clinicToday } from '@/utils/clinic-day';
 
@@ -53,6 +53,25 @@ export class RecordPrintComponent {
     // An empty specialty would take a page of its own
     return this.allSpecialties && filled.length ? filled : this.allSections().slice(0, 1);
   });
+  // The sections with their visits by doctor: the signed-in doctor first
+  protected readonly parts = computed(() =>
+    this.sections().map(({ specialty, groups }) => {
+      const byDoctor = new Map<number, RecordGroup[]>();
+      for (const group of groups) {
+        const number = group.doctorNumber ?? 0;
+        byDoctor.set(number, [...(byDoctor.get(number) ?? []), group]);
+      }
+      const doctors = [...byDoctor]
+        .sort(([a], [b]) => Number(b === 0) - Number(a === 0))
+        .map(([number, doctorGroups]) => ({
+          number,
+          name: number ? this.record()!.shared.doctorNames![number - 1] : this.user()?.displayName,
+          groups: doctorGroups,
+        }));
+      return { specialty, doctors };
+    })
+  );
+  protected readonly hasIndex = computed(() => this.parts().flatMap(({ doctors }) => doctors).length > 1);
   protected readonly otherCount = computed(() =>
     this.allSpecialties ? 0 : this.allSections().slice(1).reduce((count, { groups }) => count + groups.length, 0)
   );
@@ -68,7 +87,7 @@ export class RecordPrintComponent {
   constructor() {
     this.destroyRef.onDestroy(() => Object.values(this.pictures() ?? {}).forEach((url) => URL.revokeObjectURL(url)));
     const patientId = Number(this.route.paramMap.get('id'));
-    forkJoin({ record: inject(PatientRecordService).load(patientId), link: inject(PatientLinkService).getLink(patientId) })
+    forkJoin({ record: inject(PatientRecordService).load(patientId, true), link: inject(PatientLinkService).getLink(patientId) })
       .pipe(
         switchMap(({ record, link }) => {
           this.record.set(record);
@@ -85,6 +104,12 @@ export class RecordPrintComponent {
 
   protected typeLabel(type: number): string {
     return DOCUMENT_TYPES.find(({ value }) => value === type)!.label;
+  }
+
+  // A plain "#id" link is what a saved PDF turns into a link between its pages. On the screen it would open the home page.
+  protected scrollTo(event: Event, id: string): void {
+    event.preventDefault();
+    document.getElementById(id)?.scrollIntoView();
   }
 
   protected print(): void {

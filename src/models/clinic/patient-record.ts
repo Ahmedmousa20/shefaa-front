@@ -24,11 +24,19 @@ export interface RecordVisit {
 
 export type RecordDocument = Omit<MedicalDocument, 'fkPatientId'> & { fkPatientId?: number };
 
-// What the patient has with other doctors. The API never says who they are.
+// The number tells the other doctors of one record apart
+interface SharedEntry {
+  specialty: SpecialtyName;
+  doctorNumber: number;
+}
+
+// What the patient has with other doctors. Who they are is only told for the printed file.
 export interface SharedRecord {
   ownSpecialty: SpecialtyName;
-  visits: (RecordVisit & { specialty: SpecialtyName })[];
-  documents: (RecordDocument & { specialty: SpecialtyName })[];
+  // In the order of doctorNumber, which starts at 1
+  doctorNames?: string[];
+  visits: (RecordVisit & SharedEntry)[];
+  documents: (RecordDocument & SharedEntry)[];
 }
 
 // Everything that a doctor can read about one of their patients

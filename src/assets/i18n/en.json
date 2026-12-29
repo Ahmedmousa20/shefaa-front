@@ -1994,7 +1994,8 @@
     "PDF_NOT_PRINTED": "A PDF file is attached. Open it from the record to print it.",
     "PICTURE_MISSING": "A picture could not be loaded.",
     "DOCTOR": "Doctor",
-    "ALL_DOCTORS": "All doctors"
+    "ALL_DOCTORS": "All doctors",
+    "INDEX": "Index"
   },
   "QR": {
     "TITLE": "Patient QR",

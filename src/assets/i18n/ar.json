@@ -2006,7 +2006,8 @@
     "PDF_NOT_PRINTED": "مرفق ملف PDF، بيتفتح ويتطبع لوحده من السجل.",
     "PICTURE_MISSING": "فيه صورة ماتحملتش.",
     "DOCTOR": "الدكتور",
-    "ALL_DOCTORS": "كل الدكاترة"
+    "ALL_DOCTORS": "كل الدكاترة",
+    "INDEX": "الدليل"
   },
   "QR": {
     "TITLE": "QR المريض",

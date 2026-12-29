@@ -31,12 +31,16 @@ export interface RecordGroup {
   // yyyy-MM-dd
   date: string;
   source: RecordSource;
+  // Which of the other doctors wrote it
+  doctorNumber?: number;
   visit?: RecordVisit;
   showNotes: boolean;
   showPrescription: boolean;
   requests: VisitRequest[];
   documents: RecordDocument[];
 }
+
+type Numbered = { doctorNumber?: number };
 
 export interface RecordSection {
   specialty: SpecialtyName;
@@ -72,7 +76,7 @@ export function buildSections({ patient, visits, documents, shared }: PatientRec
 }
 
 // Newest first. Groups with nothing of the chosen kind are left out.
-export function buildGroups(visits: RecordVisit[], documents: RecordDocument[], filter: RecordFilter, source: RecordSource): RecordGroup[] {
+export function buildGroups(visits: (RecordVisit & Numbered)[], documents: (RecordDocument & Numbered)[], filter: RecordFilter, source: RecordSource): RecordGroup[] {
   const isAll = filter === 'all';
   const groups = new Map<string, RecordGroup>();
   const empty = { source, showNotes: false, showPrescription: false, requests: [], documents: [] };
@@ -83,6 +87,7 @@ export function buildGroups(visits: RecordVisit[], documents: RecordDocument[], 
       ...empty,
       key,
       date: visit.visitDate.slice(0, 10),
+      doctorNumber: visit.doctorNumber,
       visit,
       showNotes: !!visit.notes && isAll,
       showPrescription: !!visit.prescription && (isAll || filter === MedicalDocumentType.Prescription),
@@ -93,11 +98,11 @@ export function buildGroups(visits: RecordVisit[], documents: RecordDocument[], 
 
   for (const document of documents) {
     if (!isAll && document.documentType !== filter) continue;
-    const dayKey = `${source.key}-day-${document.documentDate}`;
+    const dayKey = `${source.key}${document.doctorNumber ?? ''}-day-${document.documentDate}`;
     // A booking can have papers before the doctor writes its visit
     const group = groups.get(`${source.key}-visit-${document.fkAppointmentId}`)
       ?? groups.get(dayKey)
-      ?? { ...empty, key: dayKey, date: document.documentDate, documents: [] };
+      ?? { ...empty, key: dayKey, date: document.documentDate, doctorNumber: document.doctorNumber, documents: [] };
     group.documents.push(document);
     groups.set(group.key, group);
   }

@@ -57,9 +57,14 @@ header {
 
 .qr {
   flex: none;
-  width: 34mm;
+  width: 46mm;
   margin-inline-start: auto;
   text-align: center;
+
+  app-qr-code {
+    width: 32mm;
+    margin-inline: auto;
+  }
 }
 
 .printed-by {
@@ -102,6 +107,31 @@ article {
   }
 }
 
+.index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm 10mm;
+  margin-block-end: 4mm;
+  padding: 3mm 4mm;
+  border: 1px solid var(--sheet-line);
+  border-radius: var(--radius-lg);
+
+  h2 {
+    font-size: 1rem;
+  }
+
+  a {
+    color: #0f766e;
+    text-decoration: underline;
+  }
+}
+
+.doctor {
+  margin-block-start: 4mm;
+  color: #0f766e;
+  font-size: 1.0625rem;
+}
+
 // Stays in one piece on the paper
 .block {
   break-inside: avoid;
@@ -119,7 +149,7 @@ article {
   }
 
   img {
-    max-height: 120mm;
+    max-height: 102mm;
   }
 }
 
@@ -153,7 +183,7 @@ img {
 img {
   max-width: 100%;
   // Large enough to read a scanned page, and fits under the headings
-  max-height: 210mm;
+  max-height: 200mm;
   margin-block-start: 3mm;
   border: 1px solid var(--sheet-line);
 }
@@ -194,7 +224,6 @@ img {
 
   .qr {
     order: 1;
-    width: 40mm;
     margin-inline: auto;
   }
 }
