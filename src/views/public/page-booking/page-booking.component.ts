@@ -15,6 +15,7 @@ import { LocaleTimePipe } from '@/pipes/locale-time.pipe';
 import { PublicService } from '@/services/clinic/public.service';
 import { DayPickerComponent } from '@/shared/day-picker/day-picker.component';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
+import { HumanCheckComponent } from '@/shared/human-check/human-check.component';
 import { SlotPickerComponent } from '@/shared/slot-picker/slot-picker.component';
 import { getApiErrorKey } from '@/utils/api-response';
 import { addDays, clinicToday } from '@/utils/clinic-day';
@@ -22,12 +23,12 @@ import { focusFirstInvalid } from '@/utils/focus-first-invalid';
 import { mobileNumber, notBlank } from '@/utils/validators';
 
 // Errors that mean "choose another time"
-const TIME_ERRORS = /^BOOKING\.(SLOT_TAKEN|DAY_CLOSED|OUTSIDE_HOURS|DATE_NOT_ALLOWED)$/;
+const TIME_ERRORS = /^BOOKING\.(SLOT_TAKEN|DAY_FULL|DAY_CLOSED|OUTSIDE_HOURS|DATE_NOT_ALLOWED)$/;
 
 // A patient books in two steps, without an account
 @Component({
   selector: 'app-page-booking',
-  imports: [Checkbox, ReactiveFormsModule, TranslatePipe, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe, InputText, DayPickerComponent, FormFieldComponent, SlotPickerComponent],
+  imports: [Checkbox, ReactiveFormsModule, TranslatePipe, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe, InputText, DayPickerComponent, FormFieldComponent, HumanCheckComponent, SlotPickerComponent],
   templateUrl: './page-booking.component.html',
   styleUrl: './page-booking.component.scss',
 })

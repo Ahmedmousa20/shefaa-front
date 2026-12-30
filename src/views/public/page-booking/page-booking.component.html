@@ -94,6 +94,8 @@
             }
             @if (preview()) {
               <p class="notice warning"><i class="pi pi-info-circle mt-1" aria-hidden="true"></i>{{ 'PUBLIC.PREVIEW_ONLY' | translate }}</p>
+            } @else {
+              <app-human-check />
             }
             <div class="flex gap-2">
               <button type="button" class="btn btn-lg secondary-btn" [disabled]="sending()" (click)="back()">{{ 'COMMON.BACK' | translate }}</button>

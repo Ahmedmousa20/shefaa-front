@@ -8,6 +8,7 @@ import { ClinicType } from '@/enums/clinic-type.enum';
 import { ContactTime } from '@/enums/contact-time.enum';
 import { DemoRequestService } from '@/services/public/demo-request.service';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
+import { HumanCheckComponent } from '@/shared/human-check/human-check.component';
 import { getApiErrorKey } from '@/utils/api-response';
 import { focusFirstInvalid } from '@/utils/focus-first-invalid';
 import { mobileNumber, notBlank } from '@/utils/validators';
@@ -16,7 +17,7 @@ type Step = 'clinic' | 'person' | 'time';
 
 @Component({
   selector: 'app-demo-form',
-  imports: [ReactiveFormsModule, TranslatePipe, InputText, Textarea, FormFieldComponent],
+  imports: [ReactiveFormsModule, TranslatePipe, InputText, Textarea, FormFieldComponent, HumanCheckComponent],
   templateUrl: './demo-form.component.html',
   styleUrl: './demo-form.component.scss',
 })

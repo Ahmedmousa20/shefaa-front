@@ -8,12 +8,13 @@ import { RegisterModel } from '@/models/auth/register-model';
 import { AuthService } from '@/services/auth/auth.service';
 import { PublicUrlService } from '@/services/shared/public-url.service';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
+import { HumanCheckComponent } from '@/shared/human-check/human-check.component';
 import { focusFirstInvalid } from '@/utils/focus-first-invalid';
 import { pageSlug } from '@/utils/validators';
 
 @Component({
   selector: 'app-step-publish',
-  imports: [ReactiveFormsModule, TranslatePipe, RadioButton, FormFieldComponent],
+  imports: [ReactiveFormsModule, TranslatePipe, RadioButton, FormFieldComponent, HumanCheckComponent],
   templateUrl: './step-publish.component.html',
   styleUrl: './step-publish.component.scss',
 })
