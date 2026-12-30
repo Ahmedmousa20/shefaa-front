@@ -1,22 +1,22 @@
 @let shown = group();
-<h3 class="mb-2 text-base">
+<h3 class="mb-4 rounded-e-lg border-s-4 border-primary bg-sunken px-4 py-2 text-base">
   {{ shown.date | localeDate }}
   @if (shown.visit; as visit) {
     <span class="font-normal text-muted">· {{ (visit.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</span>
   }
-  &ngsp;@if (shown.source.isOtherDoctor) { <span class="font-normal text-muted">· {{ 'RECORD.OTHER_DOCTOR' | translate }}</span> }
+  @if (shown.source.isOtherDoctor) { <span class="font-normal text-muted">&ngsp;· {{ 'RECORD.OTHER_DOCTOR' | translate }}</span> }
 </h3>
-<div class="grid gap-3">
+<div class="grid gap-5">
   @if (shown.showNotes) {
     <article class="card">
-      <h4 class="text-sm">{{ 'VISITS.DIAGNOSIS' | translate }}</h4>
+      <h4 class="text-base">{{ 'VISITS.DIAGNOSIS' | translate }}</h4>
       <p class="mt-1.5 whitespace-pre-line break-words" dir="auto">{{ shown.visit!.notes }}</p>
     </article>
   }
   @if (shown.showPrescription) {
     <article class="card">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h4 class="text-sm">{{ 'VISITS.PRESCRIPTION' | translate }}</h4>
+        <h4 class="text-base">{{ 'VISITS.PRESCRIPTION' | translate }}</h4>
         @if (shown.source.canEdit && isPrintable(shown.visit!)) {
           <a class="btn btn-sm secondary-btn" [routerLink]="['/dashboard/prescription', shown.visit!.id]"><i class="pi pi-print" aria-hidden="true"></i>{{ 'VISITS.PRINT' | translate }}</a>
         }
@@ -26,7 +26,7 @@
   }
   @if (shown.requests.length) {
     <article class="card">
-      <h4 class="text-sm">{{ 'VISITS.REQUESTS' | translate }}</h4>
+      <h4 class="text-base">{{ 'VISITS.REQUESTS' | translate }}</h4>
       <p class="mt-2 flex flex-wrap gap-2">
         @for (request of shown.requests; track $index) {
           <span class="status-badge" [class]="request.requestType === requestType.Lab ? 'info' : 'warning'"><bdi>{{ request.name }}</bdi></span>
@@ -34,9 +34,12 @@
       </p>
     </article>
   }
-  @for (document of shown.documents; track document.id) {
+  @if (shown.documents.length) {
     <article class="card">
-      <app-document-card [document]="document" [patient]="patient()" [filesPath]="shown.source.documentsPath" [editable]="shown.source.canEdit" />
+      <h4 class="text-base">{{ 'DOCUMENT.LIST' | translate }}</h4>
+      @for (document of shown.documents; track document.id) {
+        <app-document-card class="mt-4 block border-t border-line pt-4" [document]="document" [patient]="patient()" [filesPath]="shown.source.documentsPath" [editable]="shown.source.canEdit" />
+      }
     </article>
   }
 </div>

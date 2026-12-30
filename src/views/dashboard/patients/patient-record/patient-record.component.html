@@ -61,10 +61,10 @@
       }
 
       @for (section of sections(); track section.specialty.id) {
-        <section class="mb-8">
-          <h2 class="mb-4 border-b border-line-strong pb-2 text-xl">{{ language.getCurrentLanguage() === 'ar' ? section.specialty.nameAr : section.specialty.name }}</h2>
+        <section class="mb-12">
+          <h2 class="mb-5 rounded-lg bg-primary-light px-5 py-3 text-xl">{{ language.getCurrentLanguage() === 'ar' ? section.specialty.nameAr : section.specialty.name }}</h2>
           @for (group of section.groups; track group.key) {
-            <app-record-group class="mb-6 block" [group]="group" [patient]="person" />
+            <app-record-group class="mb-9 block" [group]="group" [patient]="person" />
           } @empty {
             <div class="card"><app-empty-state icon="pi-folder-open" [title]="filter() === 'all' ? 'RECORD.EMPTY' : 'RECORD.EMPTY_FILTER'" /></div>
           }

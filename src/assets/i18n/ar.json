@@ -2026,7 +2026,8 @@
     "PICTURE_MISSING": "فيه صورة ماتحملتش.",
     "DOCTOR": "الدكتور",
     "ALL_DOCTORS": "كل الدكاترة",
-    "INDEX": "الدليل"
+    "INDEX": "الدليل",
+    "CONTINUED": "تابع"
   },
   "QR": {
     "TITLE": "QR المريض",

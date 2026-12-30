@@ -78,37 +78,48 @@ header {
   border-radius: var(--radius-lg);
 }
 
-// Each specialty starts on a new page, with its name on top of all its pages
-section + section {
+// Each specialty starts on a new page
+.new-page {
   margin-block-start: 10mm;
   break-before: page;
 }
 
-.new-page {
-  break-before: page;
-}
-
-.section-head > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-block-end: 2mm;
-  padding: 2mm 4mm;
+.opening {
+  position: relative;
+  padding: 4mm 5mm;
   border-radius: var(--radius-lg);
-  background: #eaf0f6;
+  background: #0f766e;
+  color: #fff;
+  font-size: 1.625rem;
 }
 
-h2 {
-  font-size: 1.25rem;
+// Only on paper
+.continued {
+  display: none;
+
+  p {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 7mm;
+    padding-inline: 5mm;
+    margin-block-end: 4mm;
+    border-block-end: 1px solid var(--sheet-line);
+  }
 }
 
 article {
-  padding-block: 4mm;
+  margin-block-start: 4mm;
 
   + article {
-    border-block-start: 1px solid var(--sheet-line);
+    margin-block-start: 9mm;
   }
+}
+
+.visit-title {
+  padding: 2mm 4mm;
+  border-inline-start: 1.5mm solid #0f766e;
+  background: #eaf0f6;
 }
 
 .index {
@@ -136,9 +147,20 @@ article {
   font-size: 1.0625rem;
 }
 
-// Stays in one piece on the paper
+// One part of a visit: the prescription, the requests or a document. It stays in one piece on the paper.
 .block {
+  margin-block-start: 4mm;
+  padding: 0 4mm 3mm;
+  border: 1px solid var(--sheet-line);
+  border-radius: var(--radius-lg);
   break-inside: avoid;
+
+  h4 {
+    margin-inline: -4mm;
+    margin-block-end: 2mm;
+    padding: 1.5mm 4mm;
+    border-block-end: 1px solid var(--sheet-line);
+  }
 }
 
 // The drugs next to the photo
@@ -160,6 +182,7 @@ article {
 // With nothing typed next to it, the photo takes the page
 .photo-only {
   break-inside: auto;
+  box-decoration-break: clone;
 
   .prescription {
     display: block;
@@ -167,7 +190,7 @@ article {
 
   img {
     width: 100%;
-    max-height: 190mm;
+    max-height: 172mm;
     border: 0;
     object-fit: contain;
   }
@@ -178,7 +201,6 @@ h3 {
 }
 
 h4 {
-  margin-block-start: 3mm;
   font-size: 0.9375rem;
 }
 
@@ -195,7 +217,7 @@ img {
 img {
   max-width: 100%;
   // Large enough to read a scanned page, and fits under the headings
-  max-height: 200mm;
+  max-height: 190mm;
   margin-block-start: 3mm;
   border: 1px solid var(--sheet-line);
 }
@@ -258,13 +280,18 @@ img {
     table-layout: fixed;
   }
 
-  section + section {
+  .new-page {
     margin-block-start: 0;
   }
 
-  .section-head {
+  .continued {
     display: table-header-group;
     break-inside: avoid;
+  }
+
+  // Over the repeated line, which is 11mm high
+  .opening {
+    margin-block-start: -11mm;
   }
 
   .section-body {

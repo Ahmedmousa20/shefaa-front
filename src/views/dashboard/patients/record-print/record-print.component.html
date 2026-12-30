@@ -70,25 +70,29 @@
     }
 
     @for (part of parts(); track part.specialty.id) {
-      <section [class.new-page]="$first && startsWithPhoto()">
-        <div class="section-head">
-          <div>
-            <h2>{{ isArabic ? part.specialty.nameAr : part.specialty.name }}</h2>
-            <p class="small"><bdi>{{ person.name }}</bdi> · <span class="ltr-text">{{ person.patientCode }}</span></p>
-          </div>
+      <section [class.new-page]="parts().length > 1 || startsWithPhoto()">
+        <!-- Printed on top of every page of the specialty. The opening covers it on the first one. -->
+        <div class="continued" aria-hidden="true">
+          <p class="small">
+            <span>{{ isArabic ? part.specialty.nameAr : part.specialty.name }} ({{ 'RECORD.CONTINUED' | translate }})</span>
+            <span><bdi>{{ person.name }}</bdi> · <span class="ltr-text">{{ person.patientCode }}</span></span>
+          </p>
         </div>
         <div class="section-body">
+          <h2 class="opening">{{ isArabic ? part.specialty.nameAr : part.specialty.name }}</h2>
           @for (doctor of part.doctors; track doctor.number) {
             <h3 class="doctor" [id]="'doctor-' + doctor.number"><bdi>{{ doctor.name }}</bdi></h3>
             @for (group of doctor.groups; track group.key) {
               <article>
-                <h3>
+                <h3 class="visit-title">
                   {{ group.date | localeDate }}
                   &ngsp;@if (group.visit; as visit) { · {{ (visit.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }} }
                 </h3>
                 @if (group.showNotes) {
-                  <h4>{{ 'VISITS.DIAGNOSIS' | translate }}</h4>
-                  <p class="text" dir="auto">{{ group.visit!.notes }}</p>
+                  <div class="block">
+                    <h4>{{ 'VISITS.DIAGNOSIS' | translate }}</h4>
+                    <p class="text" dir="auto">{{ group.visit!.notes }}</p>
+                  </div>
                 }
                 @if (group.showPrescription) {
                   @let prescription = group.visit!.prescription!;
@@ -120,9 +124,11 @@
                   </div>
                 }
                 @for (document of group.documents; track document.id) {
-                  <h4>{{ typeLabel(document.documentType) | translate }}: <bdi>{{ document.title }}</bdi>&ngsp;<span class="small">({{ document.documentDate | localeDate }})</span></h4>
-                  @if (document.notes) { <p class="text" dir="auto">{{ document.notes }}</p> }
-                  @for (name of document.files; track name) { <ng-container [ngTemplateOutlet]="file" [ngTemplateOutletContext]="{ $implicit: name }" /> }
+                  <div class="block">
+                    <h4>{{ 'DOCUMENT.LIST' | translate }} · {{ typeLabel(document.documentType) | translate }}: <bdi>{{ document.title }}</bdi>&ngsp;<span class="small">({{ document.documentDate | localeDate }})</span></h4>
+                    @if (document.notes) { <p class="text" dir="auto">{{ document.notes }}</p> }
+                    @for (name of document.files; track name) { <ng-container [ngTemplateOutlet]="file" [ngTemplateOutletContext]="{ $implicit: name }" /> }
+                  </div>
                 }
               </article>
             }

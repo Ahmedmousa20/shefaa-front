@@ -2014,7 +2014,8 @@
     "PICTURE_MISSING": "A picture could not be loaded.",
     "DOCTOR": "Doctor",
     "ALL_DOCTORS": "All doctors",
-    "INDEX": "Index"
+    "INDEX": "Index",
+    "CONTINUED": "continued"
   },
   "QR": {
     "TITLE": "Patient QR",
