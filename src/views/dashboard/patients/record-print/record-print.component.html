@@ -48,6 +48,7 @@
       @if (filterLabel) { · <strong>{{ filterLabel | translate }}</strong> }
       @if (filterLabel || otherCount()) { <br />{{ 'RECORD.PARTIAL' | translate }} }
       @if (otherCount()) { {{ 'RECORD.HIDDEN_PRINT' | translate: { count: otherCount() | localeNumber } }} }
+      <br />{{ 'RECORD.ASK_PATIENT' | translate }}
     </p>
 
     @if (hasIndex()) {

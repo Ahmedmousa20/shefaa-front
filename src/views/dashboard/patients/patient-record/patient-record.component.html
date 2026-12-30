@@ -43,6 +43,9 @@
 
       <app-same-person [patientId]="person.id" />
 
+      <!-- For every patient, so it never hints that something is missing here -->
+      <p class="mb-5 text-muted">{{ 'RECORD.ASK_PATIENT' | translate }}</p>
+
       <div class="mb-5 flex flex-wrap items-center gap-3">
         <app-segmented label="RECORD.FILTER" [options]="filters" [(value)]="filter" />
         @if (allSpecialties()) {

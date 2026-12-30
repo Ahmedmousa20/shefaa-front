@@ -48,6 +48,7 @@
                   <span class="status-badge" [class]="item.isActive ? 'success' : 'danger'">
                     {{ (item.isActive ? 'COMMON.ACTIVE' : 'COMMON.INACTIVE') | translate }}
                   </span>
+                  @if (item.isSensitive) { <span class="status-badge warning ms-1">{{ 'ADMIN.SENSITIVE' | translate }}</span> }
                 </td>
                 <td class="actions-col">
                   <button type="button" (click)="openDialog(item.clone())" class="table-action-gray-btn"
