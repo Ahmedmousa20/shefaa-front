@@ -28,13 +28,13 @@
         </app-form-field>
         @if (form.get('followUp.appointmentDate')!.value) {
           <div>
-            <p class="label">{{ 'BOOKING.TIME_SLOT' | translate }}</p>
+            <p class="label">{{ 'BOOKING.TIME_SLOT' | translate }} <span class="font-normal text-muted">{{ 'BOOKING.TIME_OPTIONAL' | translate }}</span></p>
             <app-slot-picker label="BOOKING.TIME_SLOT" formControlName="timeSlot" [slots]="freeSlots.slots()" [loading]="freeSlots.loading()"
               [emptyText]="freeSlots.failed() ? 'BOOKING.SLOTS_FAILED' : 'BOOKING.NO_SLOTS'" />
           </div>
         }
-        @if (isTimeMissing()) {
-          <p class="field-error" role="alert">{{ 'VISITS.CONSULTATION_TIME_REQUIRED' | translate }}</p>
+        @if (isDayMissing()) {
+          <p class="field-error" role="alert">{{ 'VISITS.CONSULTATION_DAY_REQUIRED' | translate }}</p>
         }
       </div>
     } @else if (followUp()) {

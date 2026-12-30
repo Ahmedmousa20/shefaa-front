@@ -7,7 +7,8 @@
   </div>
 
   @if (!isAdmin) {
-    <app-patient-search class="min-w-0 max-lg:order-last max-lg:basis-full lg:w-[36rem]" />
+    <app-patient-search #search class="min-w-0 max-lg:order-last max-lg:basis-full lg:w-[36rem]"
+      (picked)="openPatients($event.mobile)" (searched)="openPatients($event); search.clear()" />
   }
 
   <div class="ms-auto flex shrink-0 items-center gap-2">

@@ -1,0 +1,48 @@
+<div class="min-h-dvh bg-page">
+  <header class="border-b border-line bg-surface px-4 py-5">
+    <div class="mx-auto flex max-w-3xl items-start justify-between gap-4">
+      <div class="min-w-0">
+        <p class="text-muted">{{ 'RECORD.TITLE' | translate }}</p>
+        @if (record(); as shown) { <h1 class="text-2xl"><bdi>{{ shown.patientName }}</bdi></h1> }
+      </div>
+      <div class="grid justify-items-end gap-2">
+        <app-brand-logo />
+        <span class="status-badge">{{ 'QR.READ_ONLY' | translate }}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-3xl px-4 py-6">
+    @switch (state()) {
+      @case ('loading') { <div class="card"><app-list-skeleton [rows]="5" /></div> }
+      @case ('invalid') { <div class="card"><app-empty-state icon="pi-qrcode" title="QR.INVALID" hint="QR.INVALID_HINT" /></div> }
+      @case ('failed') {
+        <div class="card">
+          <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+            <button type="button" class="btn secondary-btn" (click)="retry$.next()">{{ 'COMMON.RETRY' | translate }}</button>
+          </app-empty-state>
+        </div>
+      }
+      @default {
+        @if (record()!.doctors.length > 1) {
+          <h2 class="mb-2 text-sm">{{ 'RECORD.DOCTOR' | translate }}</h2>
+          <app-segmented class="wrap mb-4" label="RECORD.DOCTOR" [options]="doctorOptions()" [(value)]="doctorId" />
+        }
+        <app-segmented class="mb-6" label="RECORD.FILTER" [options]="filters" [(value)]="filter" />
+
+        @for (section of sections(); track section.doctor.id) {
+          <section class="mb-12">
+            <h2 class="mb-5 rounded-lg bg-primary-light px-5 py-3 text-xl">
+              <bdi>{{ section.doctor.name }}</bdi>&ngsp;<span class="text-base font-normal text-muted">· {{ language.getCurrentLanguage() === 'ar' ? section.doctor.specialty.nameAr : section.doctor.specialty.name }}</span>
+            </h2>
+            @for (group of section.groups; track group.key) {
+              <app-record-group class="mb-9 block" [group]="group" [patient]="{ id: 0, name: record()!.patientName }" />
+            } @empty {
+              <div class="card"><app-empty-state icon="pi-folder-open" [title]="filter() === 'all' ? 'RECORD.EMPTY' : 'RECORD.EMPTY_FILTER'" /></div>
+            }
+          </section>
+        }
+      }
+    }
+  </main>
+</div>

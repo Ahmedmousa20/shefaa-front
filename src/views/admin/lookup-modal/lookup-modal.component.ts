@@ -33,6 +33,9 @@ export class LookupModalComponent extends BasePopupComponent<Lookup> {
   nameField = this.languageService.getCurrentLanguage() === LANGUAGE_ENUM.ARABIC ? 'nameAr' : 'name';
   titleKey = `ADMIN.${this.model.id ? 'EDIT' : 'NEW'}_${this.model instanceof AdminCity ? 'CITY' : 'SPECIALTY'}`;
 
+  // Turning it off opens the records of its patients again
+  wasSensitive = this.model instanceof AdminSpecialty && this.model.isSensitive;
+
   override initPopup(): void {}
 
   override buildForm(): void {

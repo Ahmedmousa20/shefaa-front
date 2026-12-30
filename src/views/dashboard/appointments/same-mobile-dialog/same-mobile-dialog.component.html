@@ -1,0 +1,24 @@
+<div class="grid gap-5 p-6">
+  <div class="grid justify-items-center gap-2 text-center">
+    <span class="grid size-14 place-items-center rounded-full bg-warning-light text-warning-text">
+      <i class="pi pi-exclamation-triangle text-xl" aria-hidden="true"></i>
+    </span>
+    <h2 id="same-mobile-title" class="text-lg">{{ 'BOOKING.SAME_MOBILE_TITLE' | translate }}</h2>
+    <p class="text-muted">{{ 'BOOKING.SAME_MOBILE_TEXT' | translate: { registered: registeredNames, name: data.name } }}</p>
+  </div>
+
+  <div class="grid gap-3">
+    @for (patient of data.patients; track patient.id) {
+      <button type="button" class="choice" (click)="answer(patient)">
+        <strong class="flex gap-2"><bdi>{{ patient.name }}</bdi><span class="ltr-text font-normal text-muted">{{ patient.patientCode }}</span></strong>
+        <span class="text-[0.8125rem] text-muted">{{ 'BOOKING.SAME_MOBILE_EXISTING' | translate }}</span>
+      </button>
+    }
+    <button type="button" class="choice" (click)="answer('new')">
+      <strong><i class="pi pi-user-plus text-primary" aria-hidden="true"></i> {{ 'BOOKING.SAME_MOBILE_NEW' | translate }}</strong>
+      <span class="text-[0.8125rem] text-muted">{{ 'BOOKING.SAME_MOBILE_NEW_HINT' | translate: { name: data.name } }}</span>
+    </button>
+  </div>
+
+  <button type="button" class="btn ghost-btn" (click)="answer()">{{ 'BOOKING.SAME_MOBILE_BACK' | translate }}</button>
+</div>

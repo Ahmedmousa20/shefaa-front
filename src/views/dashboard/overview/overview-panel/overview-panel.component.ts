@@ -9,6 +9,8 @@ import { TranslatePipe } from '@ngx-translate/core';
   imports: [RouterLink, TranslatePipe],
   templateUrl: './overview-panel.component.html',
   styleUrl: './overview-panel.component.scss',
+  // title is a translation key: without this, the browser shows the key as a tooltip
+  host: { '[attr.title]': 'null' },
 })
 export class OverviewPanelComponent {
   // Translation keys

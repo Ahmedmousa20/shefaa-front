@@ -4,10 +4,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
 import { ViewModeEnum } from '@/enums/view-mode-enum';
+import { AccountCharge, ChargeFormData, VisitFee } from '@/models/clinic/account';
 import { Assistant } from '@/models/clinic/assistant/assistant';
 import { AutomationRule } from '@/models/clinic/automation-rule';
 import { Branch } from '@/models/clinic/branch';
 import { Appointment } from '@/models/clinic/appointment';
+import { DocumentFormData } from '@/models/clinic/medical-document';
 import { Patient } from '@/models/clinic/patient';
 import { WhatsAppAccount } from '@/models/clinic/whatsapp/whatsapp-account';
 import { PlanUsageService } from '@/services/clinic/plan-usage.service';
@@ -22,9 +24,11 @@ export class ClinicDialogsService {
   private planUsage = inject(PlanUsageService);
   private sharedService = inject(SharedService);
 
-  // For a known patient the form starts with their name and mobile
+  // For a known patient the form starts with them chosen
   newBooking(patient?: Patient): Promise<void> {
-    const model = Object.assign(new Appointment(), patient && { patientName: patient.name, patientMobile: patient.mobile });
+    const model = Object.assign(new Appointment(), patient && {
+      fkPatientId: patient.id, patientName: patient.name, patientMobile: patient.mobile,
+    });
     return this.openBooking(model, ViewModeEnum.CREATE);
   }
 
@@ -74,11 +78,54 @@ export class ClinicDialogsService {
     await this.open(LinkNumberModalComponent, account, ViewModeEnum.CREATE, '560px');
   }
 
+  // Without a patient the form asks for one
+  addCharge(patient?: { id: number; name: string }): Promise<void> {
+    return this.openCharge({ patient }, ViewModeEnum.CREATE);
+  }
+
+  editCharge(charge: AccountCharge): Promise<void> {
+    return this.openCharge({ charge, patient: { id: charge.patientId, name: charge.patientName } }, ViewModeEnum.EDIT);
+  }
+
+  private async openCharge(model: ChargeFormData, viewMode: ViewModeEnum): Promise<void> {
+    const { ChargeModalComponent } = await import('@/views/dashboard/accounts/charge-modal/charge-modal.component');
+    await this.open(ChargeModalComponent, model, viewMode, '640px');
+  }
+
+  async addPayment(charge: AccountCharge): Promise<void> {
+    const { PaymentModalComponent } = await import('@/views/dashboard/accounts/payment-modal/payment-modal.component');
+    await this.open(PaymentModalComponent, charge, ViewModeEnum.CREATE, '560px');
+  }
+
+  async collectFee(fee: VisitFee): Promise<void> {
+    const { CollectFeeModalComponent } = await import('@/views/dashboard/appointments/collect-fee-modal/collect-fee-modal.component');
+    await this.open(CollectFeeModalComponent, fee, ViewModeEnum.EDIT, '480px');
+  }
+
+  async changePatient(appointment: Appointment): Promise<void> {
+    const { ChangePatientModalComponent } = await import('@/views/dashboard/appointments/change-patient-modal/change-patient-modal.component');
+    await this.open(ChangePatientModalComponent, appointment, ViewModeEnum.EDIT, '560px');
+  }
+
+  addDocument(model: DocumentFormData): Promise<void> {
+    return this.openDocument(model, ViewModeEnum.CREATE);
+  }
+
+  editDocument(model: DocumentFormData): Promise<void> {
+    return this.openDocument(model, ViewModeEnum.EDIT);
+  }
+
+  private async openDocument(model: DocumentFormData, viewMode: ViewModeEnum): Promise<void> {
+    const { DocumentModalComponent } = await import('@/shared/documents/document-modal/document-modal.component');
+    await this.open(DocumentModalComponent, model, viewMode, '720px', 'phone-full-screen');
+  }
+
   private async open(
     component: ComponentType<unknown>,
-    model: Appointment | Patient | Branch | Assistant | AutomationRule | WhatsAppAccount,
+    model: Appointment | Patient | Branch | Assistant | AutomationRule | WhatsAppAccount | AccountCharge | ChargeFormData | VisitFee | DocumentFormData,
     viewMode: ViewModeEnum,
-    maxWidth: string
+    maxWidth: string,
+    panelClass = ''
   ): Promise<void> {
     const result = await firstValueFrom(
       this.dialog
@@ -86,6 +133,7 @@ export class ClinicDialogsService {
           data: { model, viewMode },
           width: '100%',
           maxWidth: `min(${maxWidth}, calc(100vw - 24px))`,
+          panelClass,
           disableClose: true,
           direction: this.language.getDirection(),
           ariaLabelledBy: 'editor-dialog-title',

@@ -8,10 +8,11 @@
     <div class="min-w-0 flex-1">
       <h3 class="truncate text-base">{{ appointment().patientName }}</h3>
       <p class="flex flex-wrap gap-x-3 text-[0.8125rem] text-muted">
-        <span>{{ appointment().timeSlot | localeTime }}</span>
+        @if (appointment().timeSlot) { <span>{{ appointment().timeSlot | localeTime }}</span> }
         <span>{{ (appointment().visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</span>
         <span>{{ (appointment().paymentStatus === paymentStatus.Paid ? 'COMMON.PAID' : 'COMMON.UNPAID') | translate }}</span>
       </p>
+      <app-choose-patient [appointment]="appointment()" (changed)="changed.emit()" />
     </div>
     @if (appointment().isUrgent) {
       <span class="status-badge danger"><i class="pi pi-bolt text-[0.625rem]" aria-hidden="true"></i>{{ 'APPOINTMENTS.URGENT' | translate }}</span>
@@ -19,6 +20,6 @@
   </div>
   <div class="flex flex-wrap items-center justify-between gap-2">
     <app-status-badge [status]="appointment().status" />
-    <app-appointment-actions [appointment]="appointment()" (changed)="changed.emit()" />
+    <app-appointment-actions [appointment]="appointment()" [patientInExam]="patientInExam()" (changed)="changed.emit()" />
   </div>
 </article>

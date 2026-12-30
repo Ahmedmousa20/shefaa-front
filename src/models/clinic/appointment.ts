@@ -1,5 +1,5 @@
 import { BaseCrudModel } from '@/abstracts/base-crud-model';
-import { AbstractControl, Validators } from '@angular/forms';
+import { Validators } from '@angular/forms';
 import { BookingSource } from '@/enums/booking-source.enum';
 import { PaymentStatus } from '@/enums/payment-status.enum';
 import { InterceptModel } from 'cast-response';
@@ -12,14 +12,13 @@ const { send, receive } = new AppointmentInterceptor();
 @InterceptModel({ send, receive })
 export class Appointment extends BaseCrudModel<Appointment, any, number> {
   override $$__service_name__$$ = 'AppointmentService';
+  // 0 while the clinic has to say who the patient is: an online booking whose mobile is registered under another name
   fkPatientId!: number;
   fkBranchId!: number;
   fkDoctorId!: number;
   appointmentDate!: string;
-  // "HH:mm:ss". Empty only while adding a walk-in without a time.
+  // "HH:mm:ss". Optional: patients go in by order of arrival.
   timeSlot!: string | null;
-  // False for a walk-in without a time
-  reservesSlot?: boolean;
   visitType!: number;
   bookingSource!: number;
   paymentMethod!: number;
@@ -29,12 +28,20 @@ export class Appointment extends BaseCrudModel<Appointment, any, number> {
   queueNumber?: number;
   notes?: string;
   feeAmount?: number;
+  // Only when saving: the name of the uploaded transfer file
+  paymentAttachment?: string;
+  hasPaymentAttachment?: boolean;
   creationDate!: string;
-  // On create the API finds the patient by mobile, or adds a new one, from these two
+  // On create without fkPatientId, the API finds the patient or adds a new one from these two
   patientName?: string;
   patientMobile?: string;
   // Only on create
   whatsappOptIn?: boolean;
+  // Only on create: a new patient, even if the mobile belongs to someone else too
+  isNewPatient?: boolean;
+  // What the patient typed online, when the clinic had to say who the patient is
+  bookedName?: string;
+  bookedMobile?: string;
   // joined
   branchName?: string;
 
@@ -44,7 +51,7 @@ export class Appointment extends BaseCrudModel<Appointment, any, number> {
       patientMobile: [this.patientMobile, [Validators.required, mobileNumber]],
       fkBranchId: [this.fkBranchId ?? null, [Validators.required]],
       appointmentDate: [this.appointmentDate?.slice(0, 10) ?? clinicToday(), [Validators.required]],
-      timeSlot: [this.reservesSlot === false ? null : (this.timeSlot ?? null), [timeUnlessWalkIn]],
+      timeSlot: [this.timeSlot ?? null],
       visitType: [this.visitType ?? 0],
       bookingSource: [this.bookingSource ?? BookingSource.WalkIn],
       paymentMethod: [this.paymentMethod ?? 0],
@@ -54,11 +61,4 @@ export class Appointment extends BaseCrudModel<Appointment, any, number> {
       notes: [this.notes, [Validators.maxLength(1000)]],
     };
   }
-}
-
-// Only a walk-in who joins today's queue can go without a time
-function timeUnlessWalkIn(control: AbstractControl) {
-  const booking = control.parent?.getRawValue();
-  const isOptional = booking?.bookingSource === BookingSource.WalkIn && booking.appointmentDate === clinicToday();
-  return control.value || isOptional ? null : { required: true };
 }

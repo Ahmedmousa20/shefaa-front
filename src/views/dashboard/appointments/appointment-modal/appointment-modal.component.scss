@@ -2,6 +2,10 @@
   display: block;
 }
 
+app-patient-search {
+  --search-border: var(--color-control);
+}
+
 .toggle {
   display: flex;
   align-items: center;

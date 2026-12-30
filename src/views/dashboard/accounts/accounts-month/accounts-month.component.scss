@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+// The names of the columns, once the header row is hidden
+.cell-label {
+  display: none;
+  margin-inline-end: 0.25rem;
+  color: var(--color-muted);
+}
+
+// Each row becomes a short block on a phone, with the totals only
+@media (max-width: 767px) {
+  tbody tr {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .day {
+    grid-column: 1 / -1;
+  }
+
+  .part {
+    display: none;
+  }
+
+  .cell-label {
+    display: inline;
+  }
+}

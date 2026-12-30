@@ -8,6 +8,8 @@ import { MenuItem } from 'primeng/api';
   imports: [TranslatePipe],
   templateUrl: './breed-crumb.component.html',
   styleUrl: './breed-crumb.component.scss',
+  // title is a translation key: without this, the browser shows the key as a tooltip
+  host: { '[attr.title]': 'null' },
 })
 export class BreedCrumbComponent {
   @Input() breadcrumbs: MenuItem[] = [];

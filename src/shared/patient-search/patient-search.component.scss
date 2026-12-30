@@ -3,6 +3,11 @@
   display: block;
 }
 
+// Inside a form it needs the border of the other fields
+input {
+  border-color: var(--search-border, transparent);
+}
+
 // The browser's own clear button sits on the wrong side in RTL
 input::-webkit-search-cancel-button {
   display: none;

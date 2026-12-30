@@ -1,0 +1,27 @@
+<div class="toolbar">
+  <button type="button" class="btn ghost-btn" (click)="location.back()">
+    <i class="pi pi-arrow-left flip-rtl" aria-hidden="true"></i>{{ 'COMMON.BACK' | translate }}
+  </button>
+  @if (link()) {
+    <div class="flex flex-wrap items-center gap-2">
+      <app-copy-button [text]="link()" />
+      <button type="button" class="btn secondary-btn" (click)="regenerate()"><i class="pi pi-refresh" aria-hidden="true"></i>{{ 'QR.NEW' | translate }}</button>
+      <button type="button" class="btn primary-btn" (click)="print()"><i class="pi pi-print" aria-hidden="true"></i>{{ 'QR.PRINT' | translate }}</button>
+    </div>
+  }
+</div>
+
+@if (failed()) {
+  <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT" />
+}
+@if (patient(); as person) {
+  <p class="warning-text">{{ 'QR.WARNING' | translate }}</p>
+  <main class="sheet">
+    <p class="doctor"><bdi>{{ user()?.displayName }}</bdi></p>
+    <p class="muted">{{ language.getCurrentLanguage() === 'ar' ? (user()?.specialtyNameAr ?? user()?.specialtyName) : user()?.specialtyName }}</p>
+    <app-qr-code [text]="link()" [label]="'QR.TITLE' | translate" />
+    <h1><bdi>{{ person.name }}</bdi></h1>
+    <p class="muted ltr-text">{{ person.patientCode }}</p>
+    <p>{{ 'QR.SCAN' | translate }}</p>
+  </main>
+}

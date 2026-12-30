@@ -19,7 +19,7 @@ import { addDays, clinicToday } from '@/utils/clinic-day';
 
 const DAYS_SHOWN = 7;
 
-// The day and the time for the patient to come back
+// The day for the patient to come back, and the time if there is one
 @Component({
   selector: 'app-consultation-card',
   imports: [
@@ -42,7 +42,7 @@ export class ConsultationCardComponent implements OnInit {
 
   protected form!: FormGroup;
   protected readonly branches = signal<Branch[]>([]);
-  protected readonly isTimeMissing = signal(false);
+  protected readonly isDayMissing = signal(false);
   protected readonly days = Array.from({ length: DAYS_SHOWN }, (_, index) => addDays(clinicToday(), index));
   // Once the patient has come for it, it can't be moved or cancelled from here
   protected isLocked = false;
@@ -57,11 +57,11 @@ export class ConsultationCardComponent implements OnInit {
       followUp: this.fb.group({
         fkBranchId: [booked?.fkBranchId ?? this.branchId()],
         appointmentDate: [booked?.appointmentDate.slice(0, 10) ?? null, [Validators.required]],
-        timeSlot: [booked?.timeSlot ?? null, [Validators.required]],
+        timeSlot: [booked?.timeSlot ?? null],
         visitType: [VisitType.FollowUp],
       }),
     });
-    this.form.valueChanges.subscribe(() => this.isTimeMissing.set(false));
+    this.form.valueChanges.subscribe(() => this.isDayMissing.set(false));
     if (!this.isLocked) this.watch();
   }
 
@@ -73,8 +73,8 @@ export class ConsultationCardComponent implements OnInit {
   }
 
   validate(): boolean {
-    this.isTimeMissing.set(this.form.get('followUp')!.invalid);
-    return !this.isTimeMissing();
+    this.isDayMissing.set(this.form.get('followUp')!.invalid);
+    return !this.isDayMissing();
   }
 
   // Someone may have taken the time while the page was open

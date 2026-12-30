@@ -4,17 +4,18 @@ import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
-import { filter, Observable, tap } from 'rxjs';
+import { EMPTY, filter, finalize, Observable, switchMap, tap } from 'rxjs';
 import { AppointmentStatus } from '@/enums/appointment-status.enum';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
 import { PaymentStatus } from '@/enums/payment-status.enum';
 import { Appointment } from '@/models/clinic/appointment';
 import { AuthService } from '@/services/auth/auth.service';
 import { AppointmentAction, AppointmentService } from '@/services/clinic/appointment.service';
+import { BookingPatientService } from '@/services/clinic/booking-patient.service';
 import { ClinicDialogsService } from '@/services/clinic/clinic-dialogs.service';
 import { ConfirmationService } from '@/services/shared/confirmation.service';
 import { ToastService } from '@/services/shared/toast-service.service';
-import { getApiErrorKey } from '@/utils/api-response';
+import { getApiErrorKey, getPatientInExam } from '@/utils/api-response';
 import { clinicToday } from '@/utils/clinic-day';
 
 const { Pending, Confirmed, CheckedIn, WithDoctor, Completed, Cancelled, NoShow } = AppointmentStatus;
@@ -36,9 +37,12 @@ const NEXT_STEPS: Partial<Record<AppointmentStatus, { action: AppointmentAction;
 })
 export class AppointmentActionsComponent {
   readonly appointment = input.required<Appointment>();
+  // The name of the patient who is with the doctor now, if there is one
+  readonly patientInExam = input<string>();
   readonly changed = output<void>();
 
   private appointmentService = inject(AppointmentService);
+  private bookingPatient = inject(BookingPatientService);
   private confirmation = inject(ConfirmationService);
   private dialogs = inject(ClinicDialogsService);
   private router = inject(Router);
@@ -58,6 +62,14 @@ export class AppointmentActionsComponent {
     return step?.action === 'check-in' && this.isFuture() ? undefined : step;
   });
 
+  // Why this patient can't go in now. The button is dimmed and shows this text.
+  protected readonly blockedReason = computed(() => {
+    this.language();
+    const patientName = this.patientInExam();
+    if (this.nextStep()?.action !== 'start-exam' || !patientName) return '';
+    return this.translate.instant('BOOKING.PATIENT_IN_EXAM', { patientName });
+  });
+
   protected readonly menu = computed<MenuItem[]>(() => {
     this.language();
     const { id, fkPatientId, status, paymentStatus, isUrgent } = this.appointment();
@@ -69,12 +81,13 @@ export class AppointmentActionsComponent {
     return [
       ...item(this.isDoctor && status === Completed, 'VISITS.EDIT', 'pi-file-edit', () => this.openVisit()),
       ...item(this.isDoctor && status === WithDoctor, 'APPOINTMENTS.COMPLETE', 'pi-check', () => this.run('complete')),
-      ...item(true, 'PATIENTS.OPEN_FILE', 'pi-folder-open', () => this.router.navigate(['/dashboard/patients', fkPatientId])),
-      ...item(paymentStatus === PaymentStatus.Unpaid && status !== Cancelled && status !== NoShow, 'APPOINTMENTS.COLLECT_FEE', 'pi-wallet',
-        () => this.send(this.appointmentService.collectFee(id), 'APPOINTMENTS.FEE_COLLECTED')),
+      ...item(!!fkPatientId, 'PATIENTS.OPEN_FILE', 'pi-folder-open', () => this.router.navigate(['/dashboard/patients', fkPatientId])),
+      ...item(!!fkPatientId && paymentStatus === PaymentStatus.Unpaid && status !== Cancelled && status !== NoShow, 'APPOINTMENTS.COLLECT_FEE', 'pi-wallet',
+        () => this.collectFee()),
       ...item(isOpen, isUrgent ? 'APPOINTMENTS.NOT_URGENT' : 'APPOINTMENTS.MAKE_URGENT', 'pi-bolt',
         () => this.send(this.appointmentService.setUrgent(id, !isUrgent))),
       ...item(isBefore, 'COMMON.EDIT', 'pi-pencil', () => this.dialogs.editBooking(this.appointment())),
+      ...item(isOpen && !!fkPatientId, 'APPOINTMENTS.CHANGE_PATIENT', 'pi-user-edit', () => this.dialogs.changePatient(this.appointment())),
       ...item((status === Confirmed && !this.isFuture()) || status === CheckedIn, 'APPOINTMENTS.STATUS_NO_SHOW', 'pi-user-minus',
         () => this.ask('APPOINTMENTS.NO_SHOW_CONFIRM', 'APPOINTMENTS.STATUS_NO_SHOW', 'no-show')),
       ...item(isOpen, 'APPOINTMENTS.CANCEL_BOOKING', 'pi-times-circle',
@@ -83,7 +96,13 @@ export class AppointmentActionsComponent {
   });
 
   protected run(action: AppointmentAction): void {
-    const request = this.appointmentService.changeStatus(this.appointment().id, action);
+    const { id, fkPatientId } = this.appointment();
+    const request = this.appointmentService.changeStatus(id, action);
+    // The clinic says who the patient is before they join the queue
+    if (action === 'check-in' && !fkPatientId) {
+      this.send(this.bookingPatient.choosePatient(this.appointment()).pipe(switchMap((isChosen) => (isChosen ? request : EMPTY))));
+      return;
+    }
     // Starting the examination opens the page that it is written in
     if (action === 'start-exam' && this.isDoctor) this.send(request.pipe(tap(() => this.openVisit())));
     else this.send(request);
@@ -91,6 +110,11 @@ export class AppointmentActionsComponent {
 
   protected openVisit(): void {
     this.router.navigate(['/dashboard/visits', this.appointment().id]);
+  }
+
+  private collectFee(): void {
+    const { id, patientName, feeAmount, paymentMethod } = this.appointment();
+    this.dialogs.collectFee({ appointmentId: id, patientName: patientName ?? '', amount: feeAmount ?? 0, paymentMethod });
   }
 
   private ask(message: string, confirmText: string, action: AppointmentAction): void {
@@ -102,17 +126,16 @@ export class AppointmentActionsComponent {
   }
 
   // The list is loaded again after a refusal too: someone else may have changed the appointment
-  private send(request: Observable<unknown>, doneText = 'APPOINTMENTS.UPDATED'): void {
+  private send(request: Observable<unknown>): void {
     this.busy.set(true);
-    request.subscribe({
-      next: () => this.finish('success', doneText),
-      error: (error) => this.finish('error', getApiErrorKey(error, 'COMMON.ERROR_OCCURRED')),
+    request.pipe(finalize(() => this.busy.set(false))).subscribe({
+      next: () => this.finish('success', 'APPOINTMENTS.UPDATED'),
+      error: (error) => this.finish('error', getApiErrorKey(error, 'COMMON.ERROR_OCCURRED'), getPatientInExam(error)),
     });
   }
 
-  private finish(severity: 'success' | 'error', text: string): void {
-    this.busy.set(false);
-    this.toast.show(severity, text);
+  private finish(severity: 'success' | 'error', text: string, patientName = ''): void {
+    this.toast.show(severity, text, undefined, undefined, { patientName });
     this.changed.emit();
   }
 }

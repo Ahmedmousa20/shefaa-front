@@ -1,0 +1,58 @@
+<div class="mb-5 flex max-w-sm items-center justify-between gap-2">
+  <button type="button" class="icon-btn" (click)="previous()" [attr.aria-label]="'ACCOUNTS.PREVIOUS_MONTH' | translate">
+    <i class="pi pi-chevron-left flip-rtl" aria-hidden="true"></i>
+  </button>
+  <strong class="text-heading" aria-live="polite">{{ month() + '-01' | localeDate: 'monthYear' }}</strong>
+  <button type="button" class="icon-btn" (click)="next()" [attr.aria-label]="'ACCOUNTS.NEXT_MONTH' | translate">
+    <i class="pi pi-chevron-right flip-rtl" aria-hidden="true"></i>
+  </button>
+</div>
+
+@if (failed()) {
+  <section class="card">
+    <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+      <button type="button" class="btn secondary-btn" (click)="reload$.next()">{{ 'COMMON.RETRY' | translate }}</button>
+    </app-empty-state>
+  </section>
+} @else {
+  <div class="grid gap-5 md:grid-cols-2" [attr.aria-busy]="!days()">
+    <app-kpi-card
+      title="ACCOUNTS.MONTH_WORK" icon="pi-briefcase" unit="COMMON.EGP" [loading]="!days()" [value]="visitFees() + otherCharges()"
+      firstLabel="ACCOUNTS.VISIT_FEES" [first]="visitFees()" secondLabel="ACCOUNTS.OTHER_CHARGES" [second]="otherCharges()"
+    />
+    <app-kpi-card
+      title="ACCOUNTS.MONTH_RECEIVED" icon="pi-wallet" unit="COMMON.EGP" [loading]="!days()" [value]="receivedCash() + receivedElectronic()"
+      firstLabel="BOOKING.CASH" [first]="receivedCash()" secondLabel="BOOKING.ELECTRONIC" [second]="receivedElectronic()"
+    />
+  </div>
+
+  <section class="workspace-panel mt-5" [attr.aria-label]="'ACCOUNTS.MONTH_DAYS' | translate">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'ACCOUNTS.DAY' | translate }}</th>
+          <th scope="col">{{ 'ACCOUNTS.VISIT_FEES' | translate }}</th>
+          <th scope="col">{{ 'ACCOUNTS.OTHER_CHARGES' | translate }}</th>
+          <th scope="col">{{ 'ACCOUNTS.WORK' | translate }}</th>
+          <th scope="col">{{ 'ACCOUNTS.RECEIVED' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (day of latestFirst(); track day.date) {
+          <tr>
+            <td class="day">
+              <button type="button" class="font-semibold text-primary hover:underline" (click)="dayPicked.emit(day.date)">{{ day.date | localeDate: 'weekday' }}</button>
+            </td>
+            <td class="part">{{ day.visitFees | localeNumber }}</td>
+            <td class="part">{{ day.otherCharges | localeNumber }}</td>
+            <td><span class="cell-label">{{ 'ACCOUNTS.WORK' | translate }}</span> <strong class="text-heading">{{ day.charged | localeNumber }}</strong></td>
+            <td><span class="cell-label">{{ 'ACCOUNTS.RECEIVED' | translate }}</span> <strong class="text-heading">{{ day.received | localeNumber }}</strong></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (days()?.length === 0) {
+      <app-empty-state icon="pi-calendar" title="ACCOUNTS.EMPTY_MONTH" />
+    }
+  </section>
+}

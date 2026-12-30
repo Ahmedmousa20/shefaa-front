@@ -1,0 +1,307 @@
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+:host {
+  display: block;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  background: var(--color-page);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  max-width: 210mm;
+  margin: 0 auto 1rem;
+}
+
+// Paper is light, whatever the theme of the screen
+.sheet {
+  --sheet-ink: #16243a;
+  --sheet-muted: #5a6779;
+  --sheet-line: #cdd5df;
+
+  max-width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 14mm;
+  background: #fff;
+  color: var(--sheet-ink);
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+  print-color-adjust: exact;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: inherit;
+  break-after: avoid;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block-end: 5mm;
+  border-block-end: 2px solid var(--sheet-ink);
+
+  h1 {
+    font-size: 1.5rem;
+  }
+}
+
+.qr {
+  flex: none;
+  width: 46mm;
+  margin-inline-start: auto;
+  text-align: center;
+
+  app-qr-code {
+    width: 32mm;
+    margin-inline: auto;
+  }
+}
+
+.printed-by {
+  text-align: end;
+}
+
+.scope {
+  margin-block: 4mm;
+  padding: 3mm 4mm;
+  border: 1px solid var(--sheet-line);
+  border-radius: var(--radius-lg);
+}
+
+// Each specialty starts on a new page
+.new-page {
+  margin-block-start: 10mm;
+  break-before: page;
+}
+
+.opening {
+  position: relative;
+  padding: 4mm 5mm;
+  border-radius: var(--radius-lg);
+  background: #0f766e;
+  color: #fff;
+  font-size: 1.625rem;
+}
+
+// Only on paper
+.continued {
+  display: none;
+
+  p {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 7mm;
+    padding-inline: 5mm;
+    margin-block-end: 4mm;
+    border-block-end: 1px solid var(--sheet-line);
+  }
+}
+
+article {
+  margin-block-start: 4mm;
+
+  + article {
+    margin-block-start: 9mm;
+  }
+}
+
+.visit-title {
+  padding: 2mm 4mm;
+  border-inline-start: 1.5mm solid #0f766e;
+  background: #eaf0f6;
+}
+
+.index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm 10mm;
+  margin-block-end: 4mm;
+  padding: 3mm 4mm;
+  border: 1px solid var(--sheet-line);
+  border-radius: var(--radius-lg);
+
+  h2 {
+    font-size: 1rem;
+  }
+
+  a {
+    color: #0f766e;
+    text-decoration: underline;
+  }
+}
+
+.doctor {
+  margin-block-start: 4mm;
+  color: #0f766e;
+  font-size: 1.0625rem;
+}
+
+// One part of a visit: the prescription, the requests or a document. It stays in one piece on the paper.
+.block {
+  margin-block-start: 4mm;
+  padding: 0 4mm 3mm;
+  border: 1px solid var(--sheet-line);
+  border-radius: var(--radius-lg);
+  break-inside: avoid;
+
+  h4 {
+    margin-inline: -4mm;
+    margin-block-end: 2mm;
+    padding: 1.5mm 4mm;
+    border-block-end: 1px solid var(--sheet-line);
+  }
+}
+
+// The drugs next to the photo
+.prescription {
+  display: flex;
+  align-items: flex-start;
+  gap: 6mm;
+
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  img {
+    max-height: 102mm;
+  }
+}
+
+// With nothing typed next to it, the photo takes the page
+.photo-only {
+  break-inside: auto;
+  box-decoration-break: clone;
+
+  .prescription {
+    display: block;
+  }
+
+  img {
+    width: 100%;
+    max-height: 172mm;
+    border: 0;
+    object-fit: contain;
+  }
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+h4 {
+  font-size: 0.9375rem;
+}
+
+ul {
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+
+li,
+img {
+  break-inside: avoid;
+}
+
+img {
+  max-width: 100%;
+  // Large enough to read a scanned page, and fits under the headings
+  max-height: 190mm;
+  margin-block-start: 3mm;
+  border: 1px solid var(--sheet-line);
+}
+
+.text {
+  white-space: pre-line;
+}
+
+.small {
+  color: var(--sheet-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+// A phone, or a print on narrow paper
+@media (max-width: 600px) {
+  :host {
+    padding: 0.75rem;
+  }
+
+  .sheet {
+    min-height: 0;
+    padding: 1.25rem 1rem;
+  }
+
+  header {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .printed-by {
+    text-align: start;
+  }
+
+  .prescription {
+    flex-direction: column;
+  }
+
+  .qr {
+    order: 1;
+    margin-inline: auto;
+  }
+}
+
+@media print {
+  :host {
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .toolbar {
+    display: none;
+  }
+
+  // The browser repeats the head of a table on every page
+  section {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .new-page {
+    margin-block-start: 0;
+  }
+
+  .continued {
+    display: table-header-group;
+    break-inside: avoid;
+  }
+
+  // Over the repeated line, which is 11mm high
+  .opening {
+    margin-block-start: -11mm;
+  }
+
+  .section-body {
+    display: table-row-group;
+  }
+
+  .sheet {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+}

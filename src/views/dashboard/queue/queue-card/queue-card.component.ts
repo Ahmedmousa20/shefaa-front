@@ -8,16 +8,18 @@ import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
 import { LocaleTimePipe } from '@/pipes/locale-time.pipe';
 import { StatusBadgeComponent } from '@/shared/status-badge/status-badge.component';
 import { AppointmentActionsComponent } from '../../appointments/appointment-actions/appointment-actions.component';
+import { ChoosePatientComponent } from '../../appointments/choose-patient/choose-patient.component';
 
 // One patient in a column of the queue
 @Component({
   selector: 'app-queue-card',
-  imports: [TranslatePipe, LocaleNumberPipe, LocaleTimePipe, StatusBadgeComponent, AppointmentActionsComponent],
+  imports: [TranslatePipe, LocaleNumberPipe, LocaleTimePipe, StatusBadgeComponent, AppointmentActionsComponent, ChoosePatientComponent],
   templateUrl: './queue-card.component.html',
   styleUrl: './queue-card.component.scss',
 })
 export class QueueCardComponent {
   readonly appointment = input.required<Appointment>();
+  readonly patientInExam = input<string>();
   readonly changed = output<void>();
 
   protected readonly visitType = VisitType;

@@ -8,6 +8,8 @@ import { TranslatePipe } from '@ngx-translate/core';
   imports: [RouterLink, TranslatePipe],
   templateUrl: './company-hero.component.html',
   styleUrl: './company-hero.component.scss',
+  // title is a translation key: without this, the browser shows the key as a tooltip
+  host: { '[attr.title]': 'null' },
 })
 export class CompanyHeroComponent {
   // Translation keys

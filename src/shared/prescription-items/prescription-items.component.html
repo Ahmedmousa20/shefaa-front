@@ -1,0 +1,9 @@
+<ul>
+  @for (item of items(); track $index) {
+    <li>
+      <p class="name"><bdi>{{ item.drugName }}</bdi></p>
+      @if (item.instructions) { <p><bdi>{{ item.instructions }}</bdi></p> }
+      @if (item.notes) { <p class="note"><bdi>{{ item.notes }}</bdi></p> }
+    </li>
+  }
+</ul>

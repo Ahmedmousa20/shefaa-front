@@ -11,6 +11,8 @@ const BAR_COUNT = 34;
   imports: [TranslatePipe, LocaleNumberPipe, Skeleton],
   templateUrl: './kpi-card.component.html',
   styleUrl: './kpi-card.component.scss',
+  // title is a translation key: without this, the browser shows the key as a tooltip
+  host: { '[attr.title]': 'null' },
 })
 export class KpiCardComponent {
   // title, firstLabel, secondLabel and unit are translation keys

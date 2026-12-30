@@ -1,7 +1,23 @@
-<app-page-header title="NAV.ACCOUNTS" />
+@if (locked()) {
+  <section class="card locked" aria-labelledby="accounts-title">
+    <span class="icon-circle" aria-hidden="true"><i class="pi pi-lock"></i></span>
+    <h1 id="accounts-title" class="mt-5 text-xl">{{ 'NAV.ACCOUNTS' | translate }}</h1>
+    <p class="mx-auto mt-3 max-w-md text-muted">{{ 'ACCOUNTS.LOCKED_MESSAGE' | translate }}</p>
+    <a routerLink="/dashboard/upgrade" class="btn primary-btn mt-6">{{ 'COMMON.SUBSCRIBE_NOW' | translate }}</a>
+  </section>
+} @else {
+  <app-page-header title="NAV.ACCOUNTS" [subtitle]="isDoctor ? 'ACCOUNTS.SUBTITLE' : 'ACCOUNTS.SUBTITLE_ASSISTANT'">
+    <button type="button" class="btn primary-btn" (click)="dialogs.addCharge()">
+      <i class="pi pi-plus" aria-hidden="true"></i>{{ 'ACCOUNTS.ADD_CHARGE' | translate }}
+    </button>
+  </app-page-header>
 
-<section class="card">
-  <app-empty-state icon="pi-wallet" title="NOT_READY.ACCOUNTS" hint="NOT_READY.ACCOUNTS_HINT">
-    <a class="btn secondary-btn" routerLink="/dashboard/overview">{{ 'NAV.DASHBOARD' | translate }}</a>
-  </app-empty-state>
-</section>
+  @if (isDoctor) {
+    <app-segmented class="mb-5" label="ACCOUNTS.VIEW" [options]="tabs" [value]="tab()" (selected)="show($event)" />
+  }
+  @switch (tab()) {
+    @case ('month') { <app-accounts-month [month]="month()" (monthPicked)="show('month', $event + '-01')" (dayPicked)="show('day', $event)" /> }
+    @case ('patients') { <app-accounts-patients /> }
+    @default { <app-accounts-day [day]="day()" (dayPicked)="show('day', $event)" /> }
+  }
+}

@@ -7,6 +7,8 @@ import { TranslatePipe } from '@ngx-translate/core';
   imports: [TranslatePipe],
   templateUrl: './editor-card.component.html',
   styleUrl: './editor-card.component.scss',
+  // title is a translation key: without this, the browser shows the key as a tooltip
+  host: { '[attr.title]': 'null' },
 })
 export class EditorCardComponent {
   // The id of the title, which names the card

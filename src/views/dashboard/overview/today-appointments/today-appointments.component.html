@@ -30,7 +30,7 @@
               {{ appointment.patientName }}
               @if (appointment.isUrgent) { <span class="status-badge danger ms-1">{{ 'APPOINTMENTS.URGENT' | translate }}</span> }
             </td>
-            <td class="time">{{ appointment.timeSlot | localeTime }}</td>
+            <td class="time">{{ (appointment.timeSlot | localeTime) || '—' }}</td>
             <td class="type">{{ (appointment.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</td>
             <td class="status"><app-status-badge [status]="appointment.status" /></td>
             <td class="payment">{{ (appointment.paymentStatus === paymentStatus.Paid ? 'COMMON.PAID' : 'COMMON.UNPAID') | translate }}</td>

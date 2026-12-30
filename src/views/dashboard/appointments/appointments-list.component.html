@@ -39,10 +39,11 @@
               <span class="font-semibold text-heading"><bdi>{{ appointment.patientName }}</bdi></span>
               @if (appointment.isUrgent) { <span class="status-badge danger ms-1">{{ 'APPOINTMENTS.URGENT' | translate }}</span> }
               <span class="secondary"><span class="ltr-text">{{ appointment.patientMobile }}</span></span>
+              <app-choose-patient [appointment]="appointment" (changed)="reloadList()" />
             </td>
             <td class="time">
               @if (scope() !== 'day') { <span class="me-1">{{ appointment.appointmentDate | localeDate: 'weekday' }}</span> }
-              <span class="clock">{{ appointment.timeSlot | localeTime }}</span>
+              <span class="clock">{{ (appointment.timeSlot | localeTime) || '—' }}</span>
               <span class="secondary"><bdi>{{ appointment.branchName }}</bdi></span>
             </td>
             <td class="type">{{ (appointment.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</td>
@@ -51,7 +52,7 @@
               {{ (appointment.paymentStatus === paymentStatus.Paid ? 'COMMON.PAID' : 'COMMON.UNPAID') | translate }}
               <span class="secondary">{{ appointment.feeAmount ?? 0 | localeNumber }} {{ 'COMMON.EGP' | translate }}</span>
             </td>
-            <td class="actions"><app-appointment-actions [appointment]="appointment" (changed)="reloadList()" /></td>
+            <td class="actions"><app-appointment-actions [appointment]="appointment" [patientInExam]="patientInExam()" (changed)="reloadList()" /></td>
           </tr>
         }
       </tbody>

@@ -88,6 +88,13 @@ export const routes: Routes = [
       import('../views/public/public-page.component').then((m) => m.PublicPageComponent),
   },
 
+  // The record of a patient, from the QR code
+  {
+    path: 'r/:token',
+    loadComponent: () =>
+      import('../views/public/patient-record-page/patient-record-page.component').then((m) => m.PatientRecordPageComponent),
+  },
+
   // The draft of a page, inside the page editor
   {
     path: 'page-preview',
@@ -111,6 +118,22 @@ export const routes: Routes = [
     loadComponent: () =>
       import('../views/dashboard/patients/prescription-print/prescription-print.component').then(
         (m) => m.PrescriptionPrintComponent
+      ),
+  },
+  {
+    path: 'dashboard/qr-print/:id',
+    canActivate: [authGuard, doctorGuard],
+    loadComponent: () =>
+      import('../views/dashboard/patients/qr-print/qr-print.component').then(
+        (m) => m.QrPrintComponent
+      ),
+  },
+  {
+    path: 'dashboard/record-print/:id',
+    canActivate: [authGuard, doctorGuard],
+    loadComponent: () =>
+      import('../views/dashboard/patients/record-print/record-print.component').then(
+        (m) => m.RecordPrintComponent
       ),
   },
   {
@@ -155,12 +178,29 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'patients/:id/record',
+        data: { title: 'RECORD.TITLE' },
+        canActivate: [doctorGuard],
+        loadComponent: () =>
+          import('../views/dashboard/patients/patient-record/patient-record.component').then(
+            (m) => m.PatientRecordComponent
+          ),
+      },
+      {
         path: 'patients/:id',
         data: { title: 'PATIENTS.FILE' },
         loadComponent: () =>
           import('../views/dashboard/patients/patient-file/patient-file.component').then(
             (m) => m.PatientFileComponent
           ),
+      },
+      {
+        path: 'current-visit',
+        canActivate: [doctorGuard],
+        canDeactivate: [unsavedChangesGuard],
+        data: { title: 'NAV.CURRENT_VISIT' },
+        loadComponent: () =>
+          import('../views/dashboard/current-visit/current-visit.component').then((m) => m.CurrentVisitComponent),
       },
       {
         path: 'visits/:appointmentId',
@@ -198,11 +238,18 @@ export const routes: Routes = [
       },
       {
         path: 'accounts',
-        canActivate: [doctorGuard],
         data: { title: 'NAV.ACCOUNTS' },
         loadComponent: () =>
           import('../views/dashboard/accounts/accounts.component').then(
             (m) => m.AccountsComponent
+          ),
+      },
+      {
+        path: 'accounts/patients/:id',
+        data: { title: 'ACCOUNTS.PATIENT_ACCOUNT' },
+        loadComponent: () =>
+          import('../views/dashboard/accounts/patient-account/patient-account.component').then(
+            (m) => m.PatientAccountComponent
           ),
       },
       {

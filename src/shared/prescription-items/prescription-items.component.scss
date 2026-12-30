@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+li {
+  position: relative;
+  padding-block: 0.5rem;
+  padding-inline-start: 1.125rem;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+
+  // Stays on the side where the page starts, also before an English name
+  &::before {
+    position: absolute;
+    inset-inline-start: 0;
+    content: '-';
+    font-weight: 700;
+  }
+
+  + li {
+    border-block-start: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
+  }
+}
+
+.name {
+  font-weight: 700;
+}
+
+.note {
+  font-size: 0.8125rem;
+  opacity: 0.75;
+}

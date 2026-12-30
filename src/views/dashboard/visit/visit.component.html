@@ -36,17 +36,23 @@
         </section>
 
         <section class="card" aria-labelledby="visit-prescription">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="visit-prescription" class="text-lg">{{ 'VISITS.PRESCRIPTION' | translate }}</h2>
-            <app-segmented label="SETTINGS.PRESCRIPTION_BRANDING" formControlName="brandingType" [options]="brandings" />
-          </div>
+          <h2 id="visit-prescription" class="mb-4 text-lg">{{ 'VISITS.PRESCRIPTION' | translate }}</h2>
           @if (visit()?.prescription?.content; as text) {
             <div class="mb-4 rounded-lg bg-hover p-4">
               <h3 class="text-sm">{{ 'PRESCRIPTION.OLD_TEXT' | translate }}</h3>
               <p class="mt-1 whitespace-pre-line break-words" dir="auto">{{ text }}</p>
             </div>
           }
-          <app-prescription-editor [(items)]="items" [lastItems]="lastItems()" />
+          <app-segmented class="mb-5" fill label="PRESCRIPTION.ENTRY" [options]="tabs()" [(value)]="tab" />
+          <!-- Both parts stay on the page, so that changing the tab loses nothing -->
+          <div [hidden]="tab() !== 'photo'">
+            <p class="mb-3 text-[0.8125rem] text-muted">{{ 'PRESCRIPTION.PHOTO_HINT' | translate }}</p>
+            <app-medical-files editable path="prescriptions/photos" label="PRESCRIPTION.PHOTO" [(files)]="photos" />
+          </div>
+          <div [hidden]="tab() !== 'typed'">
+            <app-segmented class="mb-4" label="SETTINGS.PRESCRIPTION_BRANDING" formControlName="brandingType" [options]="brandings" />
+            <app-prescription-editor [(items)]="items" [lastItems]="lastItems()" />
+          </div>
         </section>
       </div>
 
@@ -69,6 +75,10 @@
           }
         </section>
 
+        <section class="card">
+          <app-patient-documents [patient]="person" [appointmentId]="appointment()!.id" />
+        </section>
+
         <section class="card" aria-labelledby="last-visits">
           <h2 id="last-visits" class="text-lg">{{ 'VISITS.LAST_VISITS' | translate }}</h2>
           <ul>
@@ -76,6 +86,9 @@
               <li class="border-b border-line py-3 last:border-0">
                 <p class="font-bold text-heading">{{ other.visitDate | localeDate }}</p>
                 @if (other.notes) { <p class="line-clamp-2" dir="auto">{{ other.notes }}</p> }
+                @if (other.prescription?.photos?.length) {
+                  <app-medical-files class="my-2" path="prescriptions/photos" label="PRESCRIPTION.PHOTO" [files]="other.prescription!.photos" />
+                }
                 @for (item of other.prescription?.items; track $index) {
                   <p class="truncate text-[0.8125rem] text-muted"><bdi>{{ item.drugName }}</bdi></p>
                 }
@@ -85,7 +98,7 @@
             }
           </ul>
           @if (lastVisits().length) {
-            <a class="mt-2 inline-block font-semibold text-primary hover:underline" [routerLink]="['/dashboard/patients', person.id]">{{ 'VISITS.ALL_VISITS' | translate }}</a>
+            <a class="mt-2 inline-block font-semibold text-primary hover:underline" [routerLink]="['/dashboard/patients', person.id, 'record']">{{ 'VISITS.ALL_VISITS' | translate }}</a>
           }
         </section>
       </div>

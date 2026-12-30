@@ -4,7 +4,7 @@
   </button>
 } @else {
   @if (nextStep(); as step) {
-    <button type="button" class="btn btn-sm secondary-btn" [disabled]="busy()" (click)="run(step.action)">
+    <button type="button" class="btn btn-sm secondary-btn" [disabled]="busy() || !!blockedReason()" [title]="blockedReason()" (click)="run(step.action)">
       {{ step.label | translate }}<span class="sr-only">: {{ appointment().patientName }}</span>
     </button>
   }

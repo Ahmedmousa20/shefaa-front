@@ -1,7 +1,7 @@
 <app-overview-panel title="DASHBOARD.TODAY_SCHEDULE" link="/dashboard/queue" linkLabel="NAV.QUEUE" icon="pi-desktop">
   <div class="mt-6 grid grid-cols-2">
     <div class="min-w-0 pe-4">
-      <p class="text-2xl font-bold text-heading">{{ next() ? (next()!.timeSlot | localeTime) : '—' }}</p>
+      <p class="text-2xl font-bold text-heading">{{ (next()?.timeSlot | localeTime) || '—' }}</p>
       <p class="mt-1 text-muted">{{ 'DASHBOARD.NEXT_APPOINTMENT' | translate }}</p>
     </div>
     <div class="min-w-0 border-s border-line ps-4">

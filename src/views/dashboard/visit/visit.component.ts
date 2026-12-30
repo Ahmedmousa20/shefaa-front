@@ -1,10 +1,10 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Textarea } from 'primeng/textarea';
-import { catchError, EMPTY, forkJoin, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, EMPTY, forkJoin, map, merge, of, Subject, switchMap } from 'rxjs';
 import { AppointmentStatus } from '@/enums/appointment-status.enum';
 import { Gender } from '@/enums/gender.enum';
 import { PrescriptionBranding } from '@/enums/prescription-branding.enum';
@@ -12,7 +12,7 @@ import { VisitRequestType } from '@/enums/visit-request-type.enum';
 import { HasUnsavedChanges } from '@/guards/unsaved-changes-guard';
 import { Appointment } from '@/models/clinic/appointment';
 import { Patient } from '@/models/clinic/patient';
-import { PrescriptionItem } from '@/models/clinic/prescription';
+import { isPrintable, PrescriptionItem } from '@/models/clinic/prescription';
 import { Visit } from '@/models/clinic/visit';
 import { AgePipe } from '@/pipes/age.pipe';
 import { InitialsPipe } from '@/pipes/initials.pipe';
@@ -23,9 +23,11 @@ import { DoctorSettingService } from '@/services/clinic/doctor-setting.service';
 import { PatientService } from '@/services/clinic/patient.service';
 import { VisitService } from '@/services/clinic/visit.service';
 import { ToastService } from '@/services/shared/toast-service.service';
+import { PatientDocumentsComponent } from '@/shared/documents/patient-documents/patient-documents.component';
 import { EmptyStateComponent } from '@/shared/empty-state/empty-state.component';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
 import { ListSkeletonComponent } from '@/shared/list-skeleton/list-skeleton.component';
+import { MedicalFilesComponent } from '@/shared/medical-files/medical-files.component';
 import { SegmentedComponent } from '@/shared/segmented/segmented.component';
 import { TagInputComponent } from '@/shared/tag-input/tag-input.component';
 import { getApiErrorKey } from '@/utils/api-response';
@@ -40,14 +42,20 @@ const LAST_VISITS_SHOWN = 3;
   selector: 'app-visit',
   imports: [
     ReactiveFormsModule, RouterLink, TranslatePipe, Textarea, AgePipe, InitialsPipe, LocaleDatePipe, LocaleTimePipe,
-    EmptyStateComponent, FormFieldComponent, ListSkeletonComponent, SegmentedComponent, TagInputComponent,
-    ConsultationCardComponent, PrescriptionEditorComponent,
+    EmptyStateComponent, FormFieldComponent, ListSkeletonComponent, MedicalFilesComponent, SegmentedComponent, TagInputComponent,
+    ConsultationCardComponent, PatientDocumentsComponent, PrescriptionEditorComponent,
   ],
   templateUrl: './visit.component.html',
   styleUrl: './visit.component.scss',
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
 })
 export class VisitComponent implements HasUnsavedChanges {
+  // Given by the current visit page. On its own, this page reads the appointment from the link.
+  readonly appointmentId = input<number>();
+  // Someone else ended the visit while it was open here
+  readonly hasEnded = input(false);
+  readonly finished = output<void>();
+
   private appointmentService = inject(AppointmentService);
   private patientService = inject(PatientService);
   private settings = inject(DoctorSettingService);
@@ -56,6 +64,7 @@ export class VisitComponent implements HasUnsavedChanges {
   private router = inject(Router);
   private readonly prescriptionEditor = viewChild(PrescriptionEditorComponent);
   private readonly consultation = viewChild(ConsultationCardComponent);
+  private readonly photoPicker = viewChild(MedicalFilesComponent);
 
   protected readonly state = signal<'loading' | 'ready' | 'notStarted' | 'missing' | 'failed'>('loading');
   protected readonly appointment = signal<Appointment | null>(null);
@@ -63,10 +72,20 @@ export class VisitComponent implements HasUnsavedChanges {
   protected readonly visit = signal<Visit | null>(null);
   protected readonly otherVisits = signal<Visit[]>([]);
   protected readonly items = signal<PrescriptionItem[]>([]);
+  protected readonly photos = signal<string[]>([]);
+  // The way the prescription is entered. Both ways are saved together.
+  protected readonly tab = signal<'photo' | 'typed'>('photo');
+  // The number says that a tab has something in it
+  protected readonly tabs = computed(() => [
+    { label: 'PRESCRIPTION.PHOTO', value: 'photo' as const, icon: 'pi-camera', count: this.photos().length || undefined },
+    { label: 'PRESCRIPTION.TYPED', value: 'typed' as const, icon: 'pi-pencil', count: this.items().length || undefined },
+  ]);
   protected readonly busy = signal<'save' | 'print' | 'finish' | null>(null);
   protected readonly retry$ = new Subject<void>();
 
-  protected readonly isCompleted = computed(() => this.appointment()?.status === AppointmentStatus.Completed);
+  protected readonly isCompleted = computed(
+    () => this.hasEnded() || this.appointment()?.status === AppointmentStatus.Completed
+  );
   protected readonly lastVisits = computed(() => this.otherVisits().slice(0, LAST_VISITS_SHOWN));
   protected readonly lastItems = computed(
     () => this.otherVisits().find((visit) => visit.prescription?.items.length)?.prescription!.items ?? []
@@ -88,10 +107,9 @@ export class VisitComponent implements HasUnsavedChanges {
 
   constructor() {
     const route = inject(ActivatedRoute);
-    this.retry$
+    merge(toObservable(this.appointmentId), this.retry$)
       .pipe(
-        startWith(undefined),
-        switchMap(() => this.load(Number(route.snapshot.paramMap.get('appointmentId')))),
+        switchMap(() => this.load(this.appointmentId() ?? Number(route.snapshot.paramMap.get('appointmentId')))),
         takeUntilDestroyed()
       )
       .subscribe(({ appointment, patient, visits, branding }) => {
@@ -100,12 +118,13 @@ export class VisitComponent implements HasUnsavedChanges {
         this.patient.set(patient);
         this.otherVisits.set(visits.filter((other) => other !== visit));
         this.show(visit, branding);
+        this.tab.set(this.items().length && !this.photos().length ? 'typed' : 'photo');
       });
   }
 
   hasUnsavedChanges(): boolean {
     if (this.state() !== 'ready') return false;
-    return this.prescriptionEditor()!.hasOpenDrug() || this.toText() !== this.savedText;
+    return this.photoPicker()!.uploading() > 0 || this.prescriptionEditor()!.hasOpenDrug() || this.toText() !== this.savedText;
   }
 
   protected warnBeforeUnload(event: BeforeUnloadEvent): void {
@@ -118,7 +137,7 @@ export class VisitComponent implements HasUnsavedChanges {
 
   protected saveAndPrint(): void {
     this.saveThen('print', (visit) => {
-      if (visit.prescription || visit.requests.length) this.router.navigate(['/dashboard/prescription', visit.id]);
+      if (isPrintable(visit)) this.router.navigate(['/dashboard/prescription', visit.id]);
       else this.toast.show('info', 'VISITS.NOTHING_TO_PRINT');
     });
   }
@@ -134,7 +153,9 @@ export class VisitComponent implements HasUnsavedChanges {
     this.appointmentService.changeStatus(this.appointment()!.id, 'complete').subscribe({
       next: () => {
         this.toast.show('success', 'VISITS.FINISHED');
-        this.router.navigate(['/dashboard/queue']);
+        this.finished.emit();
+        // The next patient. Inside the current visit page this changes nothing.
+        this.router.navigate(['/dashboard/current-visit']);
       },
       error: (error) => this.fail(error),
     });
@@ -142,10 +163,15 @@ export class VisitComponent implements HasUnsavedChanges {
 
   private saveThen(action: 'save' | 'print' | 'finish', done: (visit: Visit) => void): void {
     if (this.busy()) return;
+    if (this.photoPicker()!.uploading()) {
+      this.toast.show('info', 'FILES.WAIT');
+      return;
+    }
     const isDrugReady = this.prescriptionEditor()!.commitOpenDrug();
     const isConsultationReady = this.consultation()!.validate();
     if (!isDrugReady || !isConsultationReady || this.form.invalid) {
       this.form.markAllAsTouched();
+      if (!isDrugReady) this.tab.set('typed');
       this.toast.show('error', 'COMMON.VALIDATION_ERROR');
       return;
     }
@@ -173,11 +199,12 @@ export class VisitComponent implements HasUnsavedChanges {
   private toVisit(): Visit {
     const { notes, labs, radiology, brandingType } = this.form.getRawValue();
     const items = this.items();
+    const photos = this.photos();
     return Object.assign(new Visit(), {
       id: this.visit()?.id,
       fkAppointmentId: this.appointment()!.id,
       notes: notes.trim(),
-      prescription: items.length ? { items, brandingType } : null,
+      prescription: items.length || photos.length ? { items, photos, brandingType } : null,
       requests: [
         ...labs.map((name) => ({ requestType: VisitRequestType.Lab, name })),
         ...radiology.map((name) => ({ requestType: VisitRequestType.Radiology, name })),
@@ -197,6 +224,7 @@ export class VisitComponent implements HasUnsavedChanges {
 
     this.visit.set(visit);
     this.items.set(visit?.prescription?.items ?? []);
+    this.photos.set(visit?.prescription?.photos ?? []);
     this.form.reset({
       notes: visit?.notes ?? '',
       labs: namesOf(VisitRequestType.Lab),

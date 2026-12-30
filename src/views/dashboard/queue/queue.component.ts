@@ -31,6 +31,8 @@ export class QueueComponent {
   protected readonly failed = signal(false);
   protected readonly refreshing = signal(false);
 
+  protected readonly patientInExam = computed(() => this.queue()?.withDoctor[0]?.patientName);
+
   protected readonly stats = computed(() => {
     const queue = this.queue();
     return [

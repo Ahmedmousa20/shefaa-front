@@ -1,0 +1,36 @@
+<app-dialog-layout [title]="isEdit ? 'DOCUMENT.EDIT' : 'DOCUMENT.ADD'" [subtitle]="data.patient.name" (closed)="close()">
+  <form id="document-form" class="grid gap-5" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <app-form-field label="DOCUMENT.TYPE" [control]="form.controls.documentType">
+      <app-segmented fill label="DOCUMENT.TYPE" [options]="types" formControlName="documentType" />
+    </app-form-field>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <app-form-field label="DOCUMENT.TITLE" for="document-title" [control]="form.controls.title">
+        <input pInputText id="document-title" formControlName="title" dir="auto" autocomplete="off" [placeholder]="'DOCUMENT.TITLE_PLACEHOLDER' | translate" />
+      </app-form-field>
+      <app-form-field label="DOCUMENT.DATE" for="document-date" [control]="form.controls.documentDate">
+        <input pInputText id="document-date" type="date" [max]="today" formControlName="documentDate" />
+      </app-form-field>
+      <app-form-field optional label="DOCUMENT.VISIT" for="document-visit">
+        <p-select inputId="document-visit" class="w-full" formControlName="fkAppointmentId" [options]="visits()" optionValue="id" optionLabel="name"
+                  appendTo="body" [showClear]="true" [placeholder]="'DOCUMENT.NO_VISIT' | translate" />
+      </app-form-field>
+      <app-form-field optional label="COMMON.NOTES" for="document-notes" [control]="form.controls.notes">
+        <textarea pTextarea id="document-notes" class="w-full" rows="1" formControlName="notes" dir="auto"></textarea>
+      </app-form-field>
+    </div>
+    <div class="rounded-lg border border-dashed border-line-strong p-4">
+      <h3 class="mb-3 text-base">{{ 'DOCUMENT.FILES' | translate }}</h3>
+      <app-medical-files editable path="medical-documents/files" label="DOCUMENT.FILES" [(files)]="files" />
+      @if (submitted() && !files().length) {
+        <p class="field-error" role="alert">{{ 'DOCUMENT.FILES_COUNT' | translate }}</p>
+      }
+    </div>
+  </form>
+
+  <ng-container dialogActions>
+    <button type="button" class="btn btn-lg ghost-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" form="document-form" class="btn btn-lg primary-btn" [disabled]="saving() || uploading()">
+      <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>{{ 'DOCUMENT.SAVE' | translate }}
+    </button>
+  </ng-container>
+</app-dialog-layout>

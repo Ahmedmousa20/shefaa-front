@@ -1,0 +1,152 @@
+<div class="toolbar">
+  <button type="button" class="btn ghost-btn" (click)="location.back()">
+    <i class="pi pi-arrow-left flip-rtl" aria-hidden="true"></i>{{ 'COMMON.BACK' | translate }}
+  </button>
+  @if (pictures()) {
+    <button type="button" class="btn primary-btn" (click)="print()">
+      <i class="pi pi-print" aria-hidden="true"></i>{{ 'RECORD.PRINT' | translate }}
+    </button>
+  }
+</div>
+
+@if (failed()) {
+  <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT" />
+} @else if (!pictures()) {
+  <div class="sheet"><app-list-skeleton [rows]="6" /></div>
+} @else {
+  @let person = record()!.patient;
+  @let isArabic = language.getCurrentLanguage() === 'ar';
+  <main class="sheet">
+    <header>
+      <div>
+        <p class="small">{{ 'RECORD.TITLE' | translate }}</p>
+        <h1><bdi>{{ person.name }}</bdi></h1>
+        <p>
+          <span class="ltr-text">{{ person.patientCode }}</span>
+          @if (person.gender !== undefined && person.gender !== null) { · {{ (person.gender === gender.Male ? 'PATIENTS.MALE' : 'PATIENTS.FEMALE') | translate }} }
+          @if (person.birthDate) { · {{ person.birthDate | age }} }
+        </p>
+        @if (person.chronicDiseases?.length) {
+          <p>{{ 'PATIENTS.CHRONIC_COL' | translate }}: <bdi>{{ person.chronicDiseases!.join(isArabic ? '، ' : ', ') }}</bdi></p>
+        }
+      </div>
+      @if (link()) {
+        <div class="qr">
+          <app-qr-code [text]="link()" [label]="'QR.TITLE' | translate" />
+          <p class="small">{{ 'QR.SCAN' | translate }}</p>
+        </div>
+      }
+      <div class="printed-by">
+        <p><bdi>{{ user()?.displayName }}</bdi></p>
+        <p class="small">{{ 'RECORD.PRINTED_ON' | translate }} {{ today | localeDate }}</p>
+      </div>
+    </header>
+
+    <p class="scope">
+      {{ 'RECORD.SHOWN' | translate }}
+      <strong>{{ allSpecialties ? ('RECORD.ALL_SPECIALTIES' | translate) : isArabic ? sections()[0].specialty.nameAr : sections()[0].specialty.name }}</strong>
+      @if (filterLabel) { · <strong>{{ filterLabel | translate }}</strong> }
+      @if (filterLabel || otherCount()) { <br />{{ 'RECORD.PARTIAL' | translate }} }
+      @if (otherCount()) { {{ 'RECORD.HIDDEN_PRINT' | translate: { count: otherCount() | localeNumber } }} }
+      <br />{{ 'RECORD.ASK_PATIENT' | translate }}
+    </p>
+
+    @if (hasIndex()) {
+      <nav class="index" aria-labelledby="index-title">
+        <h2 id="index-title">{{ 'RECORD.INDEX' | translate }}</h2>
+        @for (part of parts(); track part.specialty.id) {
+          <div>
+            <h3>{{ isArabic ? part.specialty.nameAr : part.specialty.name }}</h3>
+            <ul>
+              @for (doctor of part.doctors; track doctor.number) {
+                <li>
+                  <a [href]="'#doctor-' + doctor.number" (click)="scrollTo($event, 'doctor-' + doctor.number)"><bdi>{{ doctor.name }}</bdi></a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </nav>
+    }
+
+    @for (part of parts(); track part.specialty.id) {
+      <section [class.new-page]="parts().length > 1 || startsWithPhoto()">
+        <!-- Printed on top of every page of the specialty. The opening covers it on the first one. -->
+        <div class="continued" aria-hidden="true">
+          <p class="small">
+            <span>{{ isArabic ? part.specialty.nameAr : part.specialty.name }} ({{ 'RECORD.CONTINUED' | translate }})</span>
+            <span><bdi>{{ person.name }}</bdi> · <span class="ltr-text">{{ person.patientCode }}</span></span>
+          </p>
+        </div>
+        <div class="section-body">
+          <h2 class="opening">{{ isArabic ? part.specialty.nameAr : part.specialty.name }}</h2>
+          @for (doctor of part.doctors; track doctor.number) {
+            <h3 class="doctor" [id]="'doctor-' + doctor.number"><bdi>{{ doctor.name }}</bdi></h3>
+            @for (group of doctor.groups; track group.key) {
+              <article>
+                <h3 class="visit-title">
+                  {{ group.date | localeDate }}
+                  &ngsp;@if (group.visit; as visit) { · {{ (visit.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }} }
+                </h3>
+                @if (group.showNotes) {
+                  <div class="block">
+                    <h4>{{ 'VISITS.DIAGNOSIS' | translate }}</h4>
+                    <p class="text" dir="auto">{{ group.visit!.notes }}</p>
+                  </div>
+                }
+                @if (group.showPrescription) {
+                  @let prescription = group.visit!.prescription!;
+                  <div class="block" [class.photo-only]="isPhotoOnly(prescription)">
+                    <h4>{{ 'VISITS.PRESCRIPTION' | translate }}</h4>
+                    <div class="prescription">
+                      @if (prescription.content || prescription.items.length) {
+                        <div>
+                          @if (prescription.content) { <p class="text" dir="auto">{{ prescription.content }}</p> }
+                          <app-prescription-items [items]="prescription.items" />
+                        </div>
+                      }
+                      @if (prescription.photos.length) {
+                        <div>
+                          @for (name of prescription.photos; track name) { <ng-container [ngTemplateOutlet]="file" [ngTemplateOutletContext]="{ $implicit: name }" /> }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+                @if (group.requests.length) {
+                  <div class="block">
+                    <h4>{{ 'VISITS.REQUESTS' | translate }}</h4>
+                    <ul>
+                      @for (request of group.requests; track $index) {
+                        <li>{{ (request.requestType === requestType.Lab ? 'VISITS.LABS' : 'VISITS.RADIOLOGY') | translate }}: <bdi>{{ request.name }}</bdi></li>
+                      }
+                    </ul>
+                  </div>
+                }
+                @for (document of group.documents; track document.id) {
+                  <div class="block">
+                    <h4>{{ 'DOCUMENT.LIST' | translate }} · {{ typeLabel(document.documentType) | translate }}: <bdi>{{ document.title }}</bdi>&ngsp;<span class="small">({{ document.documentDate | localeDate }})</span></h4>
+                    @if (document.notes) { <p class="text" dir="auto">{{ document.notes }}</p> }
+                    @for (name of document.files; track name) { <ng-container [ngTemplateOutlet]="file" [ngTemplateOutletContext]="{ $implicit: name }" /> }
+                  </div>
+                }
+              </article>
+            }
+          } @empty {
+            <p class="small">{{ (filterLabel ? 'RECORD.EMPTY_FILTER' : 'RECORD.EMPTY') | translate }}</p>
+          }
+        </div>
+      </section>
+    }
+  </main>
+}
+
+<ng-template #file let-name>
+  @if (isPdf(name)) {
+    <p class="small">{{ 'RECORD.PDF_NOT_PRINTED' | translate }}</p>
+  } @else if (pictures()![name]) {
+    <img [src]="pictures()![name]" alt="" />
+  } @else {
+    <p class="small">{{ 'RECORD.PICTURE_MISSING' | translate }}</p>
+  }
+</ng-template>

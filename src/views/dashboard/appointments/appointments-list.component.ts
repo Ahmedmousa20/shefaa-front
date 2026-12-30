@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PaginatorModule } from 'primeng/paginator';
-import { filter, takeUntil } from 'rxjs';
+import { catchError, filter, of, startWith, Subject, switchMap, takeUntil } from 'rxjs';
 import { BaseListComponent } from '@/abstracts/base-components/base-list/base-list.component';
 import { AppointmentStatus } from '@/enums/appointment-status.enum';
 import { PaymentStatus } from '@/enums/payment-status.enum';
@@ -22,8 +22,12 @@ import { SearchBoxComponent } from '@/shared/search-box/search-box.component';
 import { SegmentedComponent, SegmentedOption } from '@/shared/segmented/segmented.component';
 import { StatusBadgeComponent } from '@/shared/status-badge/status-badge.component';
 import { clinicToday } from '@/utils/clinic-day';
+import { poll } from '@/utils/poll';
 import { AppointmentActionsComponent } from './appointment-actions/appointment-actions.component';
+import { ChoosePatientComponent } from './choose-patient/choose-patient.component';
 import { AppointmentModalComponent } from './appointment-modal/appointment-modal.component';
+
+const EXAM_REFRESH_MS = 30_000;
 
 type StatusTab = 'all' | 'pending' | 'active' | 'completed' | 'closed';
 
@@ -40,7 +44,7 @@ const TAB_STATUSES: Record<StatusTab, AppointmentStatus[]> = {
 @Component({
   selector: 'app-appointments-list',
   imports: [
-    TranslatePipe, PaginatorModule, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe, AppointmentActionsComponent,
+    TranslatePipe, PaginatorModule, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe, AppointmentActionsComponent, ChoosePatientComponent,
     DayStepperComponent, EmptyStateComponent, PageHeaderComponent, SearchBoxComponent, SegmentedComponent, StatusBadgeComponent,
   ],
   templateUrl: './appointments-list.component.html',
@@ -58,6 +62,10 @@ export class AppointmentsListComponent extends BaseListComponent<
   protected readonly day = signal(clinicToday());
   protected readonly tab = signal<StatusTab>('all');
   protected readonly text = signal('');
+
+  private examRefresh$ = new Subject<void>();
+  // Asked for on its own, because that patient may not be on the page or the day that is shown
+  protected readonly patientInExam = signal<string | undefined>(undefined);
 
   override filterModel = AppointmentFilter.of('day');
   protected override appliedFilter?: AppointmentFilter = this.filterModel;
@@ -80,6 +88,10 @@ export class AppointmentsListComponent extends BaseListComponent<
   override initListComponent(): void {
     this.sharedService.clinicDataSaved$.pipe(takeUntil(this.destroy$)).subscribe(() => this.reloadList());
 
+    this.examRefresh$
+      .pipe(startWith(undefined), switchMap(() => poll(() => this.loadPatientInExam(), EXAM_REFRESH_MS)), takeUntil(this.destroy$))
+      .subscribe((screen) => this.patientInExam.set(screen?.currentPatientName));
+
     // A link with ?new=1 opens the booking form
     this.activatedRoute.queryParamMap
       .pipe(filter((params) => params.has('new')), takeUntil(this.destroy$))
@@ -87,6 +99,16 @@ export class AppointmentsListComponent extends BaseListComponent<
         this.router.navigate([], { queryParams: { new: null }, queryParamsHandling: 'merge', replaceUrl: true });
         this.dialogs.newBooking();
       });
+  }
+
+  override reloadList(): void {
+    super.reloadList();
+    this.examRefresh$.next();
+  }
+
+  private loadPatientInExam() {
+    // Without an answer the button stays on, and the server decides
+    return this.service.getWaitingScreen().pipe(catchError(() => of(undefined)));
   }
 
   override openDialog(model: Appointment): void {

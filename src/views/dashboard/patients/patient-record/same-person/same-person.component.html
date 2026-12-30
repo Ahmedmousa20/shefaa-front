@@ -1,0 +1,30 @@
+@if (people().length) {
+  <section class="card mb-5" aria-labelledby="same-person-title">
+    <h2 id="same-person-title" class="text-base">{{ 'RECORD.OTHER_DOCTORS' | translate }}</h2>
+    @if (editing()) {
+      <p class="mt-1 text-muted">{{ 'RECORD.SAME_MOBILE' | translate }}</p>
+      <ul class="mt-3 grid gap-2">
+        @for (person of people(); track person.patientId) {
+          <li class="flex items-center gap-3">
+            <p-checkbox [inputId]="'person-' + person.patientId" name="person" [value]="person.patientId" [ngModel]="chosen()" (ngModelChange)="chosen.set($event)" />
+            <label [attr.for]="'person-' + person.patientId">
+              <bdi class="font-semibold text-heading">{{ person.name }}</bdi>
+              <span class="text-muted">
+                @if (person.gender !== undefined) { · {{ (person.gender === gender.Male ? 'PATIENTS.MALE' : 'PATIENTS.FEMALE') | translate }} }
+                @if (person.birthDate) { · {{ person.birthDate | age }} }
+              </span>
+            </label>
+          </li>
+        }
+      </ul>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button type="button" class="btn btn-sm primary-btn" [disabled]="saving()" (click)="save()">{{ 'RECORD.CONFIRM_SAME' | translate }}</button>
+        <span class="text-[0.8125rem] text-muted">{{ 'RECORD.IS_LOGGED' | translate }}</span>
+      </div>
+    } @else {
+      <p class="mt-1 text-muted">{{ 'RECORD.CONFIRMED' | translate }}
+        <button type="button" class="font-semibold text-primary hover:underline" (click)="editing.set(true)">{{ 'COMMON.EDIT' | translate }}</button>
+      </p>
+    }
+  </section>
+}

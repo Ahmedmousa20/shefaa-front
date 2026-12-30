@@ -1,0 +1,64 @@
+<app-dialog-layout [title]="charge ? 'ACCOUNTS.EDIT_CHARGE' : 'ACCOUNTS.ADD_CHARGE'" (closed)="close()">
+  <form id="charge-form" class="grid gap-5" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @if (patient(); as chosen) {
+      <p class="flex items-center justify-between gap-3 rounded-lg bg-hover px-4 py-3">
+        <span class="min-w-0">
+          <span class="text-muted">{{ 'PATIENTS.PATIENT_COL' | translate }}:</span>
+          <strong class="ms-1 text-heading"><bdi>{{ chosen.name }}</bdi></strong>
+        </span>
+        @if (canChoosePatient) {
+          <button type="button" class="font-semibold text-primary hover:underline" (click)="choosePatient(undefined)">{{ 'ACCOUNTS.CHANGE_PATIENT' | translate }}</button>
+        }
+      </p>
+    } @else if (canChoosePatient) {
+      <div>
+        <p class="label">{{ 'PATIENTS.PATIENT_COL' | translate }}</p>
+        <app-patient-search class="patient-search" listId="charge-patient-results" (picked)="choosePatient($event)" />
+        @if (patientMissing()) { <p class="field-error" role="alert">{{ 'ACCOUNTS.PATIENT_REQUIRED' | translate }}</p> }
+      </div>
+    }
+
+    <app-form-field label="ACCOUNTS.TITLE" for="charge-title" [control]="form.controls.title">
+      <input pInputText id="charge-title" formControlName="title" list="charge-titles" autocomplete="off" [placeholder]="'ACCOUNTS.TITLE_PLACEHOLDER' | translate" />
+      <datalist id="charge-titles">
+        @for (title of titles(); track title) { <option [value]="title"></option> }
+      </datalist>
+    </app-form-field>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <app-form-field label="ACCOUNTS.AMOUNT" for="charge-amount" [control]="form.controls.amount">
+        <input pInputText id="charge-amount" type="number" inputmode="decimal" min="0" step="any" formControlName="amount" />
+      </app-form-field>
+      <app-form-field label="ACCOUNTS.WORK_DATE" for="charge-date" [control]="form.controls.date">
+        <input pInputText id="charge-date" type="date" [max]="today" formControlName="date" />
+      </app-form-field>
+      @if (!charge) {
+        <app-form-field [optional]="!canAttach || !attachment()" label="ACCOUNTS.PAID_NOW" for="charge-paid" [control]="form.controls.paidNow">
+          <input pInputText id="charge-paid" type="number" inputmode="decimal" min="0" step="any" formControlName="paidNow" />
+        </app-form-field>
+        <app-form-field label="ACCOUNTS.METHOD">
+          <app-segmented fill label="ACCOUNTS.METHOD" [options]="methods" formControlName="paymentMethod" />
+        </app-form-field>
+      }
+    </div>
+    @if (canAttach) {
+      <app-attachment-picker [(file)]="attachment" />
+    }
+    @if (!charge && form.value.amount) {
+      @if (remaining < 0) {
+        <p class="notice" role="alert"><i class="pi pi-times-circle mt-1" aria-hidden="true"></i>{{ 'ACCOUNTS.MORE_THAN_REMAINING' | translate }}</p>
+      } @else {
+        <p class="notice info"><i class="pi pi-info-circle mt-1" aria-hidden="true"></i>{{ 'ACCOUNTS.WILL_REMAIN' | translate }} {{ remaining | localeNumber }} {{ 'COMMON.EGP' | translate }}</p>
+      }
+    }
+    <app-form-field optional label="COMMON.NOTES" for="charge-notes" [control]="form.controls.notes">
+      <textarea pTextarea id="charge-notes" rows="2" formControlName="notes"></textarea>
+    </app-form-field>
+  </form>
+
+  <ng-container dialogActions>
+    <button type="button" class="btn btn-lg ghost-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" form="charge-form" class="btn btn-lg primary-btn" [disabled]="saving()">
+      <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>{{ 'COMMON.SAVE' | translate }}
+    </button>
+  </ng-container>
+</app-dialog-layout>

@@ -1,0 +1,75 @@
+@switch (state()) {
+  @case ('loading') {
+    <div class="workspace-panel p-6"><app-list-skeleton [rows]="5" /></div>
+  }
+  @case ('missing') {
+    <div class="workspace-panel">
+      <app-empty-state icon="pi-user" title="PATIENTS.NOT_FOUND">
+        <a class="btn secondary-btn" routerLink="/dashboard/patients">{{ 'PATIENTS.ALL_PATIENTS' | translate }}</a>
+      </app-empty-state>
+    </div>
+  }
+  @case ('failed') {
+    <div class="workspace-panel">
+      <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+        <button type="button" class="btn secondary-btn" (click)="retry$.next()">{{ 'COMMON.RETRY' | translate }}</button>
+      </app-empty-state>
+    </div>
+  }
+  @default {
+    @let person = record()!.patient;
+    <div class="mx-auto max-w-4xl">
+      <header class="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h1 class="text-2xl"><bdi>{{ person.name }}</bdi></h1>
+          <p class="mt-1 flex flex-wrap gap-x-3 text-muted">
+            <span>{{ 'RECORD.TITLE' | translate }}</span>
+            @if (person.birthDate) { <span>{{ person.birthDate | age }}</span> }
+            <span class="ltr-text">{{ person.patientCode }}</span>
+          </p>
+          @if (person.chronicDiseases?.length) {
+            <p class="mt-2 flex flex-wrap gap-1.5">
+              @for (disease of person.chronicDiseases; track disease) { <span class="status-badge warning"><bdi>{{ disease }}</bdi></span> }
+            </p>
+          }
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a class="btn secondary-btn" [routerLink]="['/dashboard/patients', person.id]"><i class="pi pi-folder-open" aria-hidden="true"></i>{{ 'PATIENTS.FILE' | translate }}</a>
+          <a class="btn secondary-btn" [routerLink]="['/dashboard/qr-print', person.id]"><i class="pi pi-qrcode" aria-hidden="true"></i>{{ 'QR.TITLE' | translate }}</a>
+          <a class="btn secondary-btn" [routerLink]="['/dashboard/record-print', person.id]" [queryParams]="{ type: filter(), all: allSpecialties() }"><i class="pi pi-print" aria-hidden="true"></i>{{ 'RECORD.PRINT' | translate }}</a>
+          <button type="button" class="btn primary-btn" (click)="addDocument()"><i class="pi pi-plus" aria-hidden="true"></i>{{ 'DOCUMENT.ADD' | translate }}</button>
+        </div>
+      </header>
+
+      <app-same-person [patientId]="person.id" />
+
+      <!-- For every patient, so it never hints that something is missing here -->
+      <p class="mb-5 text-muted">{{ 'RECORD.ASK_PATIENT' | translate }}</p>
+
+      <div class="mb-5 flex flex-wrap items-center gap-3">
+        <app-segmented label="RECORD.FILTER" [options]="filters" [(value)]="filter" />
+        @if (allSpecialties()) {
+          <button type="button" class="btn btn-sm ghost-btn" (click)="allSpecialties.set(false)"><i class="pi pi-filter" aria-hidden="true"></i>{{ 'RECORD.ONLY_MY_SPECIALTY' | translate }}</button>
+        }
+      </div>
+      @if (!allSpecialties() && otherCount()) {
+        <p class="notice warning mb-5 items-center" role="status">
+          <i class="pi pi-filter" aria-hidden="true"></i>
+          <span class="me-auto">{{ 'RECORD.HIDDEN' | translate: { count: otherCount() | localeNumber } }}</span>
+          <button type="button" class="btn btn-sm secondary-btn" (click)="allSpecialties.set(true)">{{ 'RECORD.SHOW_ALL' | translate }}</button>
+        </p>
+      }
+
+      @for (section of sections(); track section.specialty.id) {
+        <section class="mb-12">
+          <h2 class="mb-5 rounded-lg bg-primary-light px-5 py-3 text-xl">{{ language.getCurrentLanguage() === 'ar' ? section.specialty.nameAr : section.specialty.name }}</h2>
+          @for (group of section.groups; track group.key) {
+            <app-record-group class="mb-9 block" [group]="group" [patient]="person" />
+          } @empty {
+            <div class="card"><app-empty-state icon="pi-folder-open" [title]="filter() === 'all' ? 'RECORD.EMPTY' : 'RECORD.EMPTY_FILTER'" /></div>
+          }
+        </section>
+      }
+    </div>
+  }
+}
