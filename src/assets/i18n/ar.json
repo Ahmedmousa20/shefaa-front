@@ -233,6 +233,12 @@
     "GROWTH_DOWN": "انخفاض"
   },
   "APPOINTMENTS": {
+    "CHANGE_PATIENT": "تغيير المريض",
+    "REGISTERED_PATIENT": "مريض متسجّل",
+    "CHANGE_PATIENT_HINT": "الحجز هيفضل في دوره، والفلوس المدفوعة هتتنقل معاه.",
+    "CURRENT_PATIENT": "الحجز دلوقتي باسم",
+    "NEW_PATIENT_OR_REGISTERED": "الحجز لمين؟",
+    "CHOOSE_PATIENT_FIRST": "اختار المريض الأول",
     "TITLE": "المواعيد",
     "ADD": "إضافة موعد",
     "PATIENT": "المريض",
@@ -1303,6 +1309,8 @@
     "MOBILE_OF_ANOTHER_PATIENT": "الرقم ده متسجّل باسم مريض تاني. احفظ تاني عشان تختار المريض.",
     "CHOOSE_PATIENT": "الرقم باسم تاني، حدّد المريض",
     "PATIENT_NOT_CHOSEN": "رقم الحجز ده متسجّل باسم تاني. حدّد المريض الأول.",
+    "CANNOT_CHANGE_PATIENT": "الكشف بدأ خلاص، فالمريض مايتغيرش",
+    "FOLLOW_UP_PATIENT": "الحجز ده إعادة لكشف سابق لنفس المريض. الغيه واعمل حجز جديد للمريض التاني.",
     "PATIENT_ALREADY_CHOSEN": "المريض بتاع الحجز ده اتحدد خلاص",
     "PATIENT_IN_EXAM": "«{{patientName}}» لسه داخل الكشف. لازم الكشف ده يخلص الأول."
   },

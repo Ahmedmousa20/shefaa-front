@@ -87,6 +87,7 @@ export class AppointmentActionsComponent {
       ...item(isOpen, isUrgent ? 'APPOINTMENTS.NOT_URGENT' : 'APPOINTMENTS.MAKE_URGENT', 'pi-bolt',
         () => this.send(this.appointmentService.setUrgent(id, !isUrgent))),
       ...item(isBefore, 'COMMON.EDIT', 'pi-pencil', () => this.dialogs.editBooking(this.appointment())),
+      ...item(isOpen && !!fkPatientId, 'APPOINTMENTS.CHANGE_PATIENT', 'pi-user-edit', () => this.dialogs.changePatient(this.appointment())),
       ...item((status === Confirmed && !this.isFuture()) || status === CheckedIn, 'APPOINTMENTS.STATUS_NO_SHOW', 'pi-user-minus',
         () => this.ask('APPOINTMENTS.NO_SHOW_CONFIRM', 'APPOINTMENTS.STATUS_NO_SHOW', 'no-show')),
       ...item(isOpen, 'APPOINTMENTS.CANCEL_BOOKING', 'pi-times-circle',

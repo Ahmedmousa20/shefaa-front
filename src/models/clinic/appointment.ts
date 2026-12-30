@@ -39,6 +39,9 @@ export class Appointment extends BaseCrudModel<Appointment, any, number> {
   whatsappOptIn?: boolean;
   // Only on create: a new patient, even if the mobile belongs to someone else too
   isNewPatient?: boolean;
+  // What the patient typed online, when the clinic had to say who the patient is
+  bookedName?: string;
+  bookedMobile?: string;
   // joined
   branchName?: string;
 

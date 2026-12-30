@@ -102,6 +102,11 @@ export class ClinicDialogsService {
     await this.open(CollectFeeModalComponent, fee, ViewModeEnum.EDIT, '480px');
   }
 
+  async changePatient(appointment: Appointment): Promise<void> {
+    const { ChangePatientModalComponent } = await import('@/views/dashboard/appointments/change-patient-modal/change-patient-modal.component');
+    await this.open(ChangePatientModalComponent, appointment, ViewModeEnum.EDIT, '560px');
+  }
+
   addDocument(model: DocumentFormData): Promise<void> {
     return this.openDocument(model, ViewModeEnum.CREATE);
   }

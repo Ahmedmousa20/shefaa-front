@@ -233,6 +233,12 @@
     "GROWTH_DOWN": "Down"
   },
   "APPOINTMENTS": {
+    "CHANGE_PATIENT": "Change patient",
+    "REGISTERED_PATIENT": "Registered patient",
+    "CHANGE_PATIENT_HINT": "The booking keeps its place in the queue, and a paid fee moves with it.",
+    "CURRENT_PATIENT": "The booking is now for",
+    "NEW_PATIENT_OR_REGISTERED": "Who is it for?",
+    "CHOOSE_PATIENT_FIRST": "Choose the patient first",
     "TITLE": "Appointments",
     "ADD": "Add Appointment",
     "PATIENT": "Patient",
@@ -1291,6 +1297,8 @@
     "MOBILE_OF_ANOTHER_PATIENT": "This number belongs to another patient. Save again to choose the patient.",
     "CHOOSE_PATIENT": "Number under another name, choose the patient",
     "PATIENT_NOT_CHOSEN": "The number of this booking is registered under another name. Choose the patient first.",
+    "CANNOT_CHANGE_PATIENT": "The examination has started, so the patient can’t be changed",
+    "FOLLOW_UP_PATIENT": "This follow-up belongs to an earlier visit of the same patient. Cancel it and make a new booking for the other patient.",
     "PATIENT_ALREADY_CHOSEN": "The patient of this booking was already chosen",
     "PATIENT_IN_EXAM": "{{patientName}} is still with the doctor. That visit has to finish first."
   },

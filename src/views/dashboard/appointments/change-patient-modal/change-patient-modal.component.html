@@ -1,0 +1,37 @@
+<app-dialog-layout title="APPOINTMENTS.CHANGE_PATIENT" subtitle="APPOINTMENTS.CHANGE_PATIENT_HINT" (closed)="close()">
+  <form id="change-patient-form" class="grid gap-5" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <p class="rounded-lg bg-hover px-4 py-3">
+      {{ 'APPOINTMENTS.CURRENT_PATIENT' | translate }} <strong class="text-heading"><bdi>{{ appointment.patientName }}</bdi></strong>
+    </p>
+    <app-form-field label="APPOINTMENTS.NEW_PATIENT_OR_REGISTERED">
+      <app-segmented fill label="APPOINTMENTS.NEW_PATIENT_OR_REGISTERED" [options]="kinds" [value]="isNew()" (valueChange)="isNew.set(!!$event)" />
+    </app-form-field>
+    @if (isNew()) {
+      <app-form-field label="BOOKING.PATIENT_NAME" for="change-name" [control]="form.controls.patientName">
+        <input pInputText id="change-name" formControlName="patientName" autocomplete="off" [placeholder]="'BOOKING.PATIENT_NAME_PLACEHOLDER' | translate" />
+      </app-form-field>
+      <app-form-field label="BOOKING.MOBILE" for="change-mobile" hint="BOOKING.MOBILE_HINT" [control]="form.controls.patientMobile">
+        <input pInputText id="change-mobile" class="text-end" formControlName="patientMobile" type="tel" dir="ltr" autocomplete="off" />
+      </app-form-field>
+    } @else {
+      @if (chosen(); as patient) {
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-4 py-3">
+          <span><strong class="text-heading"><bdi>{{ patient.name }}</bdi></strong> <span class="ltr-text text-muted">{{ patient.mobile }}</span></span>
+          <button type="button" class="btn secondary-btn" (click)="chosen.set(null)">{{ 'BOOKING.CHANGE_PATIENT' | translate }}</button>
+        </div>
+      } @else {
+        <!-- Room for the results, which open over the page -->
+        <div class="min-h-72">
+          <app-patient-search listId="change-patient-results" (picked)="chosen.set($event)" />
+        </div>
+      }
+    }
+  </form>
+
+  <ng-container dialogActions>
+    <button type="button" class="btn btn-lg ghost-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" form="change-patient-form" class="btn btn-lg primary-btn" [disabled]="saving()">
+      <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-check'" aria-hidden="true"></i>{{ 'COMMON.SAVE' | translate }}
+    </button>
+  </ng-container>
+</app-dialog-layout>
