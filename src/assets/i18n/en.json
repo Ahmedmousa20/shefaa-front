@@ -1843,7 +1843,9 @@
     "PHOTO_HINT": "If you wrote it on paper, take a photo or upload it. It is enough on its own, without adding drugs.",
     "TOO_MANY_PHOTOS": "A prescription takes up to 10 photos.",
     "CHANGES": "Changed after the visit. See earlier versions",
-    "BEFORE_CHANGE": "Before the change of"
+    "BEFORE_CHANGE": "Before the change of",
+    "ENTRY": "How the prescription is entered",
+    "TYPED": "Type the prescription"
   },
   "DRUG": {
     "FORM_0": "Other",

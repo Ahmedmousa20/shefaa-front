@@ -84,6 +84,10 @@ section + section {
   break-before: page;
 }
 
+.new-page {
+  break-before: page;
+}
+
 .section-head > div {
   display: flex;
   align-items: baseline;
@@ -153,6 +157,22 @@ article {
   }
 }
 
+// With nothing typed next to it, the photo takes the page
+.photo-only {
+  break-inside: auto;
+
+  .prescription {
+    display: block;
+  }
+
+  img {
+    width: 100%;
+    max-height: 190mm;
+    border: 0;
+    object-fit: contain;
+  }
+}
+
 h3 {
   font-size: 1rem;
 }
@@ -162,16 +182,8 @@ h4 {
   font-size: 0.9375rem;
 }
 
-ol,
 ul {
   padding-inline-start: 1.25rem;
-}
-
-ol {
-  list-style: decimal;
-}
-
-ul {
   list-style: disc;
 }
 

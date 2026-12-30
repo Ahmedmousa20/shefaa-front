@@ -5,11 +5,12 @@ import { PrescriptionChange, ReadPrescription } from '@/models/clinic/prescripti
 import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
 import { PrescriptionService } from '@/services/clinic/prescription.service';
 import { MedicalFilesComponent } from '@/shared/medical-files/medical-files.component';
+import { PrescriptionItemsComponent } from '@/shared/prescription-items/prescription-items.component';
 
 // A saved prescription to read: its photos and drugs, and how it was before each change made after the visit
 @Component({
   selector: 'app-prescription-view',
-  imports: [NgTemplateOutlet, TranslatePipe, LocaleDatePipe, MedicalFilesComponent],
+  imports: [NgTemplateOutlet, TranslatePipe, LocaleDatePipe, MedicalFilesComponent, PrescriptionItemsComponent],
   templateUrl: './prescription-view.component.html',
 })
 export class PrescriptionViewComponent {

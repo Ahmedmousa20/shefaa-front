@@ -73,6 +73,13 @@ export class VisitComponent implements HasUnsavedChanges {
   protected readonly otherVisits = signal<Visit[]>([]);
   protected readonly items = signal<PrescriptionItem[]>([]);
   protected readonly photos = signal<string[]>([]);
+  // The way the prescription is entered. Both ways are saved together.
+  protected readonly tab = signal<'photo' | 'typed'>('photo');
+  // The number says that a tab has something in it
+  protected readonly tabs = computed(() => [
+    { label: 'PRESCRIPTION.PHOTO', value: 'photo' as const, icon: 'pi-camera', count: this.photos().length || undefined },
+    { label: 'PRESCRIPTION.TYPED', value: 'typed' as const, icon: 'pi-pencil', count: this.items().length || undefined },
+  ]);
   protected readonly busy = signal<'save' | 'print' | 'finish' | null>(null);
   protected readonly retry$ = new Subject<void>();
 
@@ -111,6 +118,7 @@ export class VisitComponent implements HasUnsavedChanges {
         this.patient.set(patient);
         this.otherVisits.set(visits.filter((other) => other !== visit));
         this.show(visit, branding);
+        this.tab.set(this.items().length && !this.photos().length ? 'typed' : 'photo');
       });
   }
 
@@ -163,6 +171,7 @@ export class VisitComponent implements HasUnsavedChanges {
     const isConsultationReady = this.consultation()!.validate();
     if (!isDrugReady || !isConsultationReady || this.form.invalid) {
       this.form.markAllAsTouched();
+      if (!isDrugReady) this.tab.set('typed');
       this.toast.show('error', 'COMMON.VALIDATION_ERROR');
       return;
     }

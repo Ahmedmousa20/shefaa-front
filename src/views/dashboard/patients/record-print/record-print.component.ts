@@ -9,6 +9,7 @@ import { VisitRequestType } from '@/enums/visit-request-type.enum';
 import { VisitType } from '@/enums/visit-type.enum';
 import { DOCUMENT_TYPES } from '@/models/clinic/medical-document';
 import { PatientRecord } from '@/models/clinic/patient-record';
+import { ReadPrescription } from '@/models/clinic/prescription';
 import { AgePipe } from '@/pipes/age.pipe';
 import { LocaleDatePipe } from '@/pipes/locale-date.pipe';
 import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
@@ -20,14 +21,20 @@ import { LanguageService } from '@/services/shared/language.service';
 import { EmptyStateComponent } from '@/shared/empty-state/empty-state.component';
 import { ListSkeletonComponent } from '@/shared/list-skeleton/list-skeleton.component';
 import { buildSections, RECORD_FILTERS, RecordGroup, RecordSection } from '@/shared/medical-record/record-groups';
+import { PrescriptionItemsComponent } from '@/shared/prescription-items/prescription-items.component';
 import { QrCodeComponent } from '@/shared/qr-code/qr-code.component';
 import { clinicToday } from '@/utils/clinic-day';
+
+// A picture without anything typed. A PDF is only mentioned on the sheet.
+function isPhotoOnly({ content, items, photos }: ReadPrescription): boolean {
+  return !content && !items.length && photos.some((name) => !isPdf(name));
+}
 
 // The medical record on A4 sheets, with the filters it was opened with. The browser prints it or saves it as a PDF.
 @Component({
   selector: 'app-record-print',
   imports: [
-    NgTemplateOutlet, TranslatePipe, AgePipe, LocaleDatePipe, LocaleNumberPipe, EmptyStateComponent, ListSkeletonComponent, QrCodeComponent,
+    NgTemplateOutlet, TranslatePipe, AgePipe, LocaleDatePipe, LocaleNumberPipe, EmptyStateComponent, ListSkeletonComponent, PrescriptionItemsComponent, QrCodeComponent,
   ],
   templateUrl: './record-print.component.html',
   styleUrl: './record-print.component.scss',
@@ -71,6 +78,11 @@ export class RecordPrintComponent {
       return { specialty, doctors };
     })
   );
+  // Its photo needs a page of its own, so the first page keeps only the patient and the index
+  protected readonly startsWithPhoto = computed(() => {
+    const first = this.parts()[0].doctors[0]?.groups[0];
+    return !!first?.showPrescription && isPhotoOnly(first.visit!.prescription!);
+  });
   protected readonly hasIndex = computed(() => this.parts().flatMap(({ doctors }) => doctors).length > 1);
   protected readonly otherCount = computed(() =>
     this.allSpecialties ? 0 : this.allSections().slice(1).reduce((count, { groups }) => count + groups.length, 0)
@@ -83,6 +95,7 @@ export class RecordPrintComponent {
   protected readonly requestType = VisitRequestType;
   protected readonly visitType = VisitType;
   protected readonly isPdf = isPdf;
+  protected readonly isPhotoOnly = isPhotoOnly;
 
   constructor() {
     this.destroyRef.onDestroy(() => Object.values(this.pictures() ?? {}).forEach((url) => URL.revokeObjectURL(url)));

@@ -69,7 +69,7 @@
     }
 
     @for (part of parts(); track part.specialty.id) {
-      <section>
+      <section [class.new-page]="$first && startsWithPhoto()">
         <div class="section-head">
           <div>
             <h2>{{ isArabic ? part.specialty.nameAr : part.specialty.name }}</h2>
@@ -91,21 +91,13 @@
                 }
                 @if (group.showPrescription) {
                   @let prescription = group.visit!.prescription!;
-                  <div class="block">
+                  <div class="block" [class.photo-only]="isPhotoOnly(prescription)">
                     <h4>{{ 'VISITS.PRESCRIPTION' | translate }}</h4>
                     <div class="prescription">
                       @if (prescription.content || prescription.items.length) {
                         <div>
                           @if (prescription.content) { <p class="text" dir="auto">{{ prescription.content }}</p> }
-                          <ol>
-                            @for (item of prescription.items; track $index) {
-                              <li>
-                                <bdi>{{ item.drugName }}</bdi>
-                                @if (item.instructions) { <p dir="auto">{{ item.instructions }}</p> }
-                                @if (item.notes) { <p class="small" dir="auto">{{ item.notes }}</p> }
-                              </li>
-                            }
-                          </ol>
+                          <app-prescription-items [items]="prescription.items" />
                         </div>
                       }
                       @if (prescription.photos.length) {

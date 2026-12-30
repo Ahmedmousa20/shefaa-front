@@ -19,7 +19,7 @@
   <main>
     @for (name of visit.prescription?.photos; track name) {
       <section class="sheet photo-sheet">
-        <p><bdi>{{ visit.patientName }}</bdi> · {{ visit.visitDate | localeDate }}</p>
+        <p>{{ visit.visitDate | localeDate }} · <bdi>{{ visit.patientName }}</bdi></p>
         @if (isPdf(name)) {
           <p>{{ 'RECORD.PDF_NOT_PRINTED' | translate }}</p>
         } @else if (pictures()[name]) {
@@ -55,15 +55,7 @@
               <h2><span aria-hidden="true">℞</span><span class="sr-only">{{ 'VISITS.PRESCRIPTION' | translate }}</span></h2>
             }
             @if (prescription.content) { <p class="old-text" dir="auto">{{ prescription.content }}</p> }
-            <ol class="items">
-              @for (item of prescription.items; track $index) {
-                <li>
-                  <h3><bdi>{{ item.drugName }}</bdi></h3>
-                  @if (item.instructions) { <p dir="auto">{{ item.instructions }}</p> }
-                  @if (item.notes) { <p class="small" dir="auto">{{ item.notes }}</p> }
-                </li>
-              }
-            </ol>
+            <app-prescription-items [items]="prescription.items" />
           }
           @for (group of requestGroups(); track group.title) {
             <section class="requests">

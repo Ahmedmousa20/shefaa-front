@@ -17,12 +17,13 @@ import { LanguageService } from '@/services/shared/language.service';
 import { BrandLogoComponent } from '@/shared/brand-logo/brand-logo.component';
 import { EmptyStateComponent } from '@/shared/empty-state/empty-state.component';
 import { ListSkeletonComponent } from '@/shared/list-skeleton/list-skeleton.component';
+import { PrescriptionItemsComponent } from '@/shared/prescription-items/prescription-items.component';
 
 // A5 sheets: one for each photo of a paper prescription, and one for what was typed, with the heading the doctor chose:
 // the platform's or their own name
 @Component({
   selector: 'app-prescription-print',
-  imports: [TranslatePipe, LocaleDatePipe, BrandLogoComponent, EmptyStateComponent, ListSkeletonComponent],
+  imports: [TranslatePipe, LocaleDatePipe, BrandLogoComponent, EmptyStateComponent, ListSkeletonComponent, PrescriptionItemsComponent],
   templateUrl: './prescription-print.component.html',
   styleUrl: './prescription-print.component.scss',
 })

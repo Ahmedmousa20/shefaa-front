@@ -36,22 +36,23 @@
         </section>
 
         <section class="card" aria-labelledby="visit-prescription">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="visit-prescription" class="text-lg">{{ 'VISITS.PRESCRIPTION' | translate }}</h2>
-            <app-segmented label="SETTINGS.PRESCRIPTION_BRANDING" formControlName="brandingType" [options]="brandings" />
-          </div>
+          <h2 id="visit-prescription" class="mb-4 text-lg">{{ 'VISITS.PRESCRIPTION' | translate }}</h2>
           @if (visit()?.prescription?.content; as text) {
             <div class="mb-4 rounded-lg bg-hover p-4">
               <h3 class="text-sm">{{ 'PRESCRIPTION.OLD_TEXT' | translate }}</h3>
               <p class="mt-1 whitespace-pre-line break-words" dir="auto">{{ text }}</p>
             </div>
           }
-          <div class="mb-5 rounded-lg border border-line p-4">
-            <h3 class="text-base">{{ 'PRESCRIPTION.PHOTO' | translate }}</h3>
+          <app-segmented class="mb-5" fill label="PRESCRIPTION.ENTRY" [options]="tabs()" [(value)]="tab" />
+          <!-- Both parts stay on the page, so that changing the tab loses nothing -->
+          <div [hidden]="tab() !== 'photo'">
             <p class="mb-3 text-[0.8125rem] text-muted">{{ 'PRESCRIPTION.PHOTO_HINT' | translate }}</p>
             <app-medical-files editable path="prescriptions/photos" label="PRESCRIPTION.PHOTO" [(files)]="photos" />
           </div>
-          <app-prescription-editor [(items)]="items" [lastItems]="lastItems()" />
+          <div [hidden]="tab() !== 'typed'">
+            <app-segmented class="mb-4" label="SETTINGS.PRESCRIPTION_BRANDING" formControlName="brandingType" [options]="brandings" />
+            <app-prescription-editor [(items)]="items" [lastItems]="lastItems()" />
+          </div>
         </section>
       </div>
 
