@@ -1283,12 +1283,15 @@
     "REGISTERED_PATIENT": "Registered patient. The booking goes in their file",
     "CHANGE_PATIENT": "Another patient",
     "SAME_MOBILE_TITLE": "This number belongs to another name",
-    "SAME_MOBILE_TEXT": "You typed “{{name}}”. Who is this booking for?",
+    "SAME_MOBILE_TEXT": "This number is registered to {{registered}}, and the booking is for “{{name}}”. The same patient or a new one?",
     "SAME_MOBILE_EXISTING": "The same patient. The booking goes in their file",
     "SAME_MOBILE_NEW": "A new patient with the same number",
     "SAME_MOBILE_NEW_HINT": "A new file opens for “{{name}}”",
-    "SAME_MOBILE_BACK": "Back to the booking",
+    "SAME_MOBILE_BACK": "Back",
     "MOBILE_OF_ANOTHER_PATIENT": "This number belongs to another patient. Save again to choose the patient.",
+    "CHOOSE_PATIENT": "Number under another name, choose the patient",
+    "PATIENT_NOT_CHOSEN": "The number of this booking is registered under another name. Choose the patient first.",
+    "PATIENT_ALREADY_CHOSEN": "The patient of this booking was already chosen",
     "PATIENT_IN_EXAM": "{{patientName}} is still with the doctor. That visit has to finish first."
   },
   "PUBLIC_PAGE": {

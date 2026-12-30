@@ -12,6 +12,7 @@
         <span>{{ (appointment().visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</span>
         <span>{{ (appointment().paymentStatus === paymentStatus.Paid ? 'COMMON.PAID' : 'COMMON.UNPAID') | translate }}</span>
       </p>
+      <app-choose-patient [appointment]="appointment()" (changed)="changed.emit()" />
     </div>
     @if (appointment().isUrgent) {
       <span class="status-badge danger"><i class="pi pi-bolt text-[0.625rem]" aria-hidden="true"></i>{{ 'APPOINTMENTS.URGENT' | translate }}</span>

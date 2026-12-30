@@ -2,11 +2,9 @@ import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Patient } from '@/models/clinic/patient';
+import { SameMobileAnswer } from '@/services/clinic/booking-patient.service';
 
-// One of the registered patients, or a new file with the same number
-export type SameMobileAnswer = Patient | 'new';
-
-// Opens when the mobile of a new booking belongs to a patient with another name, like a mother who books for her child
+// Opens when the mobile of a booking belongs to a patient with another name, like a mother who books for her child
 @Component({
   selector: 'app-same-mobile-dialog',
   imports: [TranslatePipe],
@@ -15,6 +13,7 @@ export type SameMobileAnswer = Patient | 'new';
 })
 export class SameMobileDialogComponent {
   protected readonly data = inject<{ name: string; patients: Patient[] }>(MAT_DIALOG_DATA);
+  protected readonly registeredNames = this.data.patients.map(({ name }) => `«${name}»`).join('، ');
   private dialogRef = inject<MatDialogRef<SameMobileDialogComponent, SameMobileAnswer>>(MatDialogRef);
 
   protected answer(answer?: SameMobileAnswer): void {

@@ -12,12 +12,13 @@ import { ConfirmationService } from '@/services/shared/confirmation.service';
 import { ToastService } from '@/services/shared/toast-service.service';
 import { EmptyStateComponent } from '@/shared/empty-state/empty-state.component';
 import { getApiErrorKey } from '@/utils/api-response';
+import { ChoosePatientComponent } from '../../appointments/choose-patient/choose-patient.component';
 import { OverviewPanelComponent } from '../overview-panel/overview-panel.component';
 
 // Online bookings the clinic has to accept or decline
 @Component({
   selector: 'app-pending-bookings',
-  imports: [RouterLink, TranslatePipe, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe, EmptyStateComponent, OverviewPanelComponent],
+  imports: [RouterLink, TranslatePipe, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe, EmptyStateComponent, ChoosePatientComponent, OverviewPanelComponent],
   templateUrl: './pending-bookings.component.html',
   styleUrl: './pending-bookings.component.scss',
 })

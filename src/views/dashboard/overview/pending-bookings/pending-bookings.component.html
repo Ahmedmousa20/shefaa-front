@@ -13,6 +13,7 @@
               @if (appointment.timeSlot) { <span>{{ appointment.timeSlot | localeTime }}</span> }
               <span>{{ (appointment.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</span>
             </p>
+            <app-choose-patient [appointment]="appointment" (changed)="changed.emit()" />
           </div>
           <div class="flex gap-2">
             <button type="button" class="btn btn-sm primary-btn" [disabled]="busyId() === appointment.id" (click)="change(appointment, 'confirm')">

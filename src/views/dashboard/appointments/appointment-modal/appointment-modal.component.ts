@@ -1,7 +1,7 @@
 import { Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
@@ -18,6 +18,7 @@ import { Appointment } from '@/models/clinic/appointment';
 import { Branch } from '@/models/clinic/branch';
 import { Patient } from '@/models/clinic/patient';
 import { DoctorSettingService } from '@/services/clinic/doctor-setting.service';
+import { BookingPatientService } from '@/services/clinic/booking-patient.service';
 import { BranchService } from '@/services/clinic/branch.service';
 import { FreeSlotsService } from '@/services/clinic/free-slots.service';
 import { PaymentAttachmentService } from '@/services/clinic/payment-attachment.service';
@@ -32,7 +33,7 @@ import { SlotPickerComponent } from '@/shared/slot-picker/slot-picker.component'
 import { getApiErrorKey } from '@/utils/api-response';
 import { addDays, clinicToday } from '@/utils/clinic-day';
 import { focusFirstInvalid } from '@/utils/focus-first-invalid';
-import { SameMobileAnswer, SameMobileDialogComponent } from '../same-mobile-dialog/same-mobile-dialog.component';
+import { isSameName } from '@/utils/person-name';
 
 const DAYS_SHOWN = 7;
 
@@ -57,7 +58,7 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
   private patientService = inject(PatientService);
   private settingService = inject(DoctorSettingService);
   protected readonly attachments = inject(PaymentAttachmentService);
-  private dialog = inject(MatDialog);
+  private bookingPatient = inject(BookingPatientService);
   private destroyRef = inject(DestroyRef);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly freeSlots = inject(FreeSlotsService);
@@ -98,7 +99,8 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
   override buildForm(): void {
     this.form = this.fb.group(this.model.buildForm());
     this.isRegistered.set(!!this.model.fkPatientId);
-    if (this.isRegistered()) this.lockPatient();
+    // An edit doesn't change the patient
+    if (this.isRegistered() || !this.isCreateMode) this.lockPatient();
     this.freeSlots.watch(this.form, this.isCreateMode ? null : this.model);
     this.loadBranches();
     this.loadPaymentMethods();
@@ -162,7 +164,7 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
       setTimeout(() => focusFirstInvalid(this.host.nativeElement));
       return false;
     }
-    const isPatientKnown$ = this.isRegistered() ? of(true) : this.checkMobile();
+    const isPatientKnown$ = this.isRegistered() || !this.isCreateMode ? of(true) : this.checkMobile();
     return isPatientKnown$.pipe(switchMap((isKnown) => (isKnown ? this.uploadAttachment() : of(false))));
   }
 
@@ -199,7 +201,7 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
 
     return this.patientService.getByMobile(patientMobile).pipe(
       switchMap((patients) => {
-        const isKnownName = patients.some(({ name }) => name.toLowerCase() === patientName.trim().toLowerCase());
+        const isKnownName = patients.some(({ name }) => isSameName(name, patientName));
         return !patients.length || isKnownName ? of(true) : this.askWhichPatient(patientName, patients);
       }),
       catchError((error) => {
@@ -210,23 +212,14 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
   }
 
   private askWhichPatient(name: string, patients: Patient[]): Observable<boolean> {
-    return this.dialog
-      .open<SameMobileDialogComponent, unknown, SameMobileAnswer>(SameMobileDialogComponent, {
-        data: { name, patients },
-        width: '100%',
-        maxWidth: 'min(480px, calc(100vw - 24px))',
-        direction: this.direction,
-        ariaLabelledBy: 'same-mobile-title',
+    return this.bookingPatient.ask(name, patients).pipe(
+      map((answer) => {
+        if (answer === 'new') this.model.isNewPatient = true;
+        else if (answer) this.choosePatient(answer);
+        else this.saving.set(false);
+        return !!answer;
       })
-      .afterClosed()
-      .pipe(
-        map((answer) => {
-          if (answer === 'new') this.model.isNewPatient = true;
-          else if (answer) this.choosePatient(answer);
-          else this.saving.set(false);
-          return !!answer;
-        })
-      );
+    );
   }
 
   override prepareModel(model: Appointment, form: FormGroup): Appointment {

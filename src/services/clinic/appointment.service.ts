@@ -30,6 +30,11 @@ export class AppointmentService extends BaseCrudService<Appointment> {
     return this.http.post(`${this.getUrlSegment()}/${action}/${id}`, null);
   }
 
+  // Null opens a new file for the patient
+  choosePatient(id: number, patientId: number | null): Observable<unknown> {
+    return this.http.post(`${this.getUrlSegment()}/choose-patient/${id}`, { patientId });
+  }
+
   setUrgent(id: number, urgent: boolean): Observable<unknown> {
     return this.http.post(`${this.getUrlSegment()}/prioritize/${id}`, null, { params: { urgent } });
   }

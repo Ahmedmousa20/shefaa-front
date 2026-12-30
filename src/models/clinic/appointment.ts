@@ -12,6 +12,7 @@ const { send, receive } = new AppointmentInterceptor();
 @InterceptModel({ send, receive })
 export class Appointment extends BaseCrudModel<Appointment, any, number> {
   override $$__service_name__$$ = 'AppointmentService';
+  // 0 while the clinic has to say who the patient is: an online booking whose mobile is registered under another name
   fkPatientId!: number;
   fkBranchId!: number;
   fkDoctorId!: number;

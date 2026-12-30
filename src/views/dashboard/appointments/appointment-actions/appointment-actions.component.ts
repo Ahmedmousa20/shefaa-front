@@ -4,13 +4,14 @@ import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
-import { filter, Observable, tap } from 'rxjs';
+import { EMPTY, filter, finalize, Observable, switchMap, tap } from 'rxjs';
 import { AppointmentStatus } from '@/enums/appointment-status.enum';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
 import { PaymentStatus } from '@/enums/payment-status.enum';
 import { Appointment } from '@/models/clinic/appointment';
 import { AuthService } from '@/services/auth/auth.service';
 import { AppointmentAction, AppointmentService } from '@/services/clinic/appointment.service';
+import { BookingPatientService } from '@/services/clinic/booking-patient.service';
 import { ClinicDialogsService } from '@/services/clinic/clinic-dialogs.service';
 import { ConfirmationService } from '@/services/shared/confirmation.service';
 import { ToastService } from '@/services/shared/toast-service.service';
@@ -41,6 +42,7 @@ export class AppointmentActionsComponent {
   readonly changed = output<void>();
 
   private appointmentService = inject(AppointmentService);
+  private bookingPatient = inject(BookingPatientService);
   private confirmation = inject(ConfirmationService);
   private dialogs = inject(ClinicDialogsService);
   private router = inject(Router);
@@ -79,8 +81,8 @@ export class AppointmentActionsComponent {
     return [
       ...item(this.isDoctor && status === Completed, 'VISITS.EDIT', 'pi-file-edit', () => this.openVisit()),
       ...item(this.isDoctor && status === WithDoctor, 'APPOINTMENTS.COMPLETE', 'pi-check', () => this.run('complete')),
-      ...item(true, 'PATIENTS.OPEN_FILE', 'pi-folder-open', () => this.router.navigate(['/dashboard/patients', fkPatientId])),
-      ...item(paymentStatus === PaymentStatus.Unpaid && status !== Cancelled && status !== NoShow, 'APPOINTMENTS.COLLECT_FEE', 'pi-wallet',
+      ...item(!!fkPatientId, 'PATIENTS.OPEN_FILE', 'pi-folder-open', () => this.router.navigate(['/dashboard/patients', fkPatientId])),
+      ...item(!!fkPatientId && paymentStatus === PaymentStatus.Unpaid && status !== Cancelled && status !== NoShow, 'APPOINTMENTS.COLLECT_FEE', 'pi-wallet',
         () => this.collectFee()),
       ...item(isOpen, isUrgent ? 'APPOINTMENTS.NOT_URGENT' : 'APPOINTMENTS.MAKE_URGENT', 'pi-bolt',
         () => this.send(this.appointmentService.setUrgent(id, !isUrgent))),
@@ -93,7 +95,13 @@ export class AppointmentActionsComponent {
   });
 
   protected run(action: AppointmentAction): void {
-    const request = this.appointmentService.changeStatus(this.appointment().id, action);
+    const { id, fkPatientId } = this.appointment();
+    const request = this.appointmentService.changeStatus(id, action);
+    // The clinic says who the patient is before they join the queue
+    if (action === 'check-in' && !fkPatientId) {
+      this.send(this.bookingPatient.choosePatient(this.appointment()).pipe(switchMap((isChosen) => (isChosen ? request : EMPTY))));
+      return;
+    }
     // Starting the examination opens the page that it is written in
     if (action === 'start-exam' && this.isDoctor) this.send(request.pipe(tap(() => this.openVisit())));
     else this.send(request);
@@ -119,14 +127,13 @@ export class AppointmentActionsComponent {
   // The list is loaded again after a refusal too: someone else may have changed the appointment
   private send(request: Observable<unknown>): void {
     this.busy.set(true);
-    request.subscribe({
+    request.pipe(finalize(() => this.busy.set(false))).subscribe({
       next: () => this.finish('success', 'APPOINTMENTS.UPDATED'),
       error: (error) => this.finish('error', getApiErrorKey(error, 'COMMON.ERROR_OCCURRED'), getPatientInExam(error)),
     });
   }
 
   private finish(severity: 'success' | 'error', text: string, patientName = ''): void {
-    this.busy.set(false);
     this.toast.show(severity, text, undefined, undefined, { patientName });
     this.changed.emit();
   }

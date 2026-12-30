@@ -24,6 +24,7 @@ import { StatusBadgeComponent } from '@/shared/status-badge/status-badge.compone
 import { clinicToday } from '@/utils/clinic-day';
 import { poll } from '@/utils/poll';
 import { AppointmentActionsComponent } from './appointment-actions/appointment-actions.component';
+import { ChoosePatientComponent } from './choose-patient/choose-patient.component';
 import { AppointmentModalComponent } from './appointment-modal/appointment-modal.component';
 
 const EXAM_REFRESH_MS = 30_000;
@@ -43,7 +44,7 @@ const TAB_STATUSES: Record<StatusTab, AppointmentStatus[]> = {
 @Component({
   selector: 'app-appointments-list',
   imports: [
-    TranslatePipe, PaginatorModule, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe, AppointmentActionsComponent,
+    TranslatePipe, PaginatorModule, LocaleDatePipe, LocaleNumberPipe, LocaleTimePipe, AppointmentActionsComponent, ChoosePatientComponent,
     DayStepperComponent, EmptyStateComponent, PageHeaderComponent, SearchBoxComponent, SegmentedComponent, StatusBadgeComponent,
   ],
   templateUrl: './appointments-list.component.html',
