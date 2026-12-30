@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, forwardRef, input, signal } from '@angular/core';
+import { Component, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Skeleton } from 'primeng/skeleton';
@@ -6,7 +6,7 @@ import { LocaleTimePipe } from '@/pipes/locale-time.pipe';
 
 let count = 0;
 
-// The free times of a day. Times go in and out as "HH:mm:ss".
+// The free times of a day. A time is optional, so a click on the chosen one clears it. Times go in and out as "HH:mm:ss".
 @Component({
   selector: 'app-slot-picker',
   imports: [TranslatePipe, LocaleTimePipe, Skeleton],
@@ -20,7 +20,6 @@ export class SlotPickerComponent implements ControlValueAccessor {
   readonly label = input.required<string>();
   readonly emptyText = input.required<string>();
   readonly loading = input(false);
-  readonly clearable = input(false, { transform: booleanAttribute });
 
   protected readonly placeholders = [1, 2, 3, 4, 5, 6];
   protected readonly name = `slot-picker-${count++}`;
@@ -35,7 +34,7 @@ export class SlotPickerComponent implements ControlValueAccessor {
   }
 
   protected clear(slot: string, event: Event): void {
-    if (!this.clearable() || slot !== this.value()) return;
+    if (slot !== this.value()) return;
     (event.target as HTMLInputElement).checked = false;
     this.value.set(null);
     this.onChange(null);

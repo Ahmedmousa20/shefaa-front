@@ -22,7 +22,7 @@ import { focusFirstInvalid } from '@/utils/focus-first-invalid';
 import { mobileNumber, notBlank } from '@/utils/validators';
 
 // Errors that mean "choose another time"
-const TIME_ERRORS = /^BOOKING\.(SLOT_TAKEN|DAY_CLOSED|OUTSIDE_HOURS|DATE_NOT_ALLOWED|TIME_REQUIRED)$/;
+const TIME_ERRORS = /^BOOKING\.(SLOT_TAKEN|DAY_CLOSED|OUTSIDE_HOURS|DATE_NOT_ALLOWED)$/;
 
 // A patient books in two steps, without an account
 @Component({
@@ -47,7 +47,7 @@ export class PageBookingComponent implements OnInit {
     branchId: new FormControl(0, { nonNullable: true }),
     visitType: new FormControl(VisitType.Consultation, { nonNullable: true }),
     appointmentDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    timeSlot: new FormControl<string | null>(null, [Validators.required]),
+    timeSlot: new FormControl<string | null>(null),
   });
   readonly patient = new FormGroup({
     patientName: new FormControl('', { nonNullable: true, validators: [Validators.required, notBlank, Validators.minLength(2), Validators.maxLength(200)] }),
@@ -135,7 +135,7 @@ export class PageBookingComponent implements OnInit {
     this.errorKey.set('');
     const { branchId, visitType, appointmentDate, timeSlot } = this.time.getRawValue();
     this.publicService
-      .createBooking({ ...this.patient.getRawValue(), branchId, visitType, appointmentDate, timeSlot: timeSlot! })
+      .createBooking({ ...this.patient.getRawValue(), branchId, visitType, appointmentDate, timeSlot })
       .pipe(finalize(() => this.sending.set(false)))
       .subscribe({
         next: (result) => {
@@ -205,7 +205,7 @@ export class PageBookingComponent implements OnInit {
       )
       .subscribe((slots) => {
         const { timeSlot, appointmentDate: day } = this.time.getRawValue();
-        if (timeSlot && !slots.includes(timeSlot)) this.time.controls.timeSlot.setValue(null);
+        if (timeSlot && !this.failed() && !slots.includes(timeSlot)) this.time.controls.timeSlot.setValue(null);
 
         const nextDay = this.days()[this.days().indexOf(day) + 1];
         if (!slots.length && !this.failed() && !this.dayIsChosen && nextDay) {

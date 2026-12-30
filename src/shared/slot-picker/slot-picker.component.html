@@ -8,7 +8,6 @@
   <div class="slots" role="radiogroup" [attr.aria-label]="label() | translate">
     @for (slot of slots(); track slot) {
       <label class="slot">
-        <!-- A click on the chosen time clears it where a time is optional -->
         <input class="sr-only" type="radio" [name]="name" [checked]="slot === value()" (change)="select(slot)" (click)="clear(slot, $event)" (blur)="onTouched()" />
         {{ slot | localeTime }}
       </label>

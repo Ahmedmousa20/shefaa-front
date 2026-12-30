@@ -21,7 +21,7 @@
         </div>
         <dl class="summary">
           <div><dt>{{ 'BOOKING.DAY' | translate }}</dt><dd>{{ booked.appointmentDate | localeDate: 'weekday' }}</dd></div>
-          <div><dt>{{ 'BOOKING.TIME_SLOT' | translate }}</dt><dd>{{ booked.timeSlot | localeTime }}</dd></div>
+          <div><dt>{{ 'BOOKING.TIME_SLOT' | translate }}</dt><dd>{{ (booked.timeSlot | localeTime) || ('BOOKING.BY_ARRIVAL' | translate) }}</dd></div>
           <div><dt>{{ 'BOOKING.BRANCH' | translate }}</dt><dd><bdi>{{ booked.branchName }}</bdi></dd></div>
           <div><dt>{{ (booked.visitType === visitTypes.FollowUp ? 'BRANCHES.FOLLOWUP' : 'BRANCHES.CONSULTATION') | translate }}</dt><dd>{{ booked.feeAmount | localeNumber }} {{ 'COMMON.EGP' | translate }}</dd></div>
         </dl>
@@ -63,7 +63,8 @@
             </div>
 
             <div aria-live="polite" [attr.aria-busy]="loading()">
-              <p class="legend"><i class="pi pi-clock" aria-hidden="true"></i>{{ 'BOOKING.CHOOSE_TIME' | translate }}</p>
+              <p class="legend"><i class="pi pi-clock" aria-hidden="true"></i>{{ 'BOOKING.CHOOSE_TIME' | translate }} <span class="font-normal text-muted">{{ 'BOOKING.TIME_OPTIONAL' | translate }}</span></p>
+              <p class="mb-3 text-[0.8125rem] text-muted">{{ 'BOOKING.ARRIVAL_HINT' | translate }}</p>
               <app-slot-picker class="three" [slots]="slots()" [loading]="loading()" label="BOOKING.CHOOSE_TIME" [emptyText]="failed() ? 'PUBLIC.SLOTS_FAILED' : 'BOOKING.NO_SLOTS'" formControlName="timeSlot" />
               @if (failed()) {
                 <button type="button" class="btn btn-sm secondary-btn mt-3" (click)="retry()">{{ 'COMMON.RETRY' | translate }}</button>
@@ -75,7 +76,7 @@
         } @else {
           <form [formGroup]="patient" (ngSubmit)="send()" class="grid grid-cols-1 gap-5" novalidate>
             <p class="chosen">
-              <strong>{{ time.value.appointmentDate | localeDate: 'weekday' }} – {{ time.value.timeSlot | localeTime }}</strong>
+              <strong>{{ time.value.appointmentDate | localeDate: 'weekday' }} – {{ (time.value.timeSlot | localeTime) || ('BOOKING.BY_ARRIVAL' | translate) }}</strong>
               <span><bdi>{{ branch()?.name }}</bdi></span>
               <span>{{ (time.value.visitType === visitTypes.FollowUp ? 'BRANCHES.FOLLOWUP' : 'BRANCHES.CONSULTATION') | translate }}: {{ fee() | localeNumber }} {{ 'COMMON.EGP' | translate }}</span>
             </p>

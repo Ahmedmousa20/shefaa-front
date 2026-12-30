@@ -43,7 +43,8 @@ export class FreeSlotsService {
       .subscribe((slots) => {
         this.slots.set(slots);
         this.loading.set(false);
-        if (timeSlot.value && !slots.includes(timeSlot.value)) timeSlot.setValue(null);
+        // When the times can't be loaded, the chosen one stays and the API checks it
+        if (timeSlot.value && !this.failed() && !slots.includes(timeSlot.value)) timeSlot.setValue(null);
       });
   }
 
@@ -54,6 +55,6 @@ export class FreeSlotsService {
   // The time an appointment already holds isn't free for others, but it can keep it
   private withOwnSlot(slots: string[], branchId: number, day: string, saved?: Appointment | null): string[] {
     const isOwnDay = !!saved && branchId === saved.fkBranchId && day === saved.appointmentDate.slice(0, 10);
-    return isOwnDay && saved.reservesSlot && !slots.includes(saved.timeSlot!) ? [...slots, saved.timeSlot!].sort() : slots;
+    return isOwnDay && saved.timeSlot && !slots.includes(saved.timeSlot) ? [...slots, saved.timeSlot].sort() : slots;
   }
 }

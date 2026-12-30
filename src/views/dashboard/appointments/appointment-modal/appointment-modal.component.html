@@ -45,15 +45,10 @@
     <div>
       <p class="label">
         {{ 'BOOKING.TIME_SLOT' | translate }}
-        @if (isTimeOptional()) {
-          <span class="font-normal text-muted">{{ 'BOOKING.TIME_OPTIONAL' | translate }}</span>
-        }
+        <span class="font-normal text-muted">{{ 'BOOKING.TIME_OPTIONAL' | translate }}</span>
       </p>
-      <app-slot-picker label="BOOKING.TIME_SLOT" formControlName="timeSlot" [slots]="freeSlots.slots()" [loading]="freeSlots.loading()" [clearable]="isTimeOptional()"
+      <app-slot-picker label="BOOKING.TIME_SLOT" formControlName="timeSlot" [slots]="freeSlots.slots()" [loading]="freeSlots.loading()"
         [emptyText]="freeSlots.failed() ? 'BOOKING.SLOTS_FAILED' : 'BOOKING.NO_SLOTS'" />
-      @if (form.get('timeSlot')!.touched && form.get('timeSlot')!.invalid) {
-        <p class="field-error" role="alert">{{ 'BOOKING.TIME_REQUIRED' | translate }}</p>
-      }
     </div>
 
     <div class="grid gap-5 rounded-lg bg-hover p-5 sm:grid-cols-2">

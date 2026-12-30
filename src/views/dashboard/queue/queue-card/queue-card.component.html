@@ -8,7 +8,7 @@
     <div class="min-w-0 flex-1">
       <h3 class="truncate text-base">{{ appointment().patientName }}</h3>
       <p class="flex flex-wrap gap-x-3 text-[0.8125rem] text-muted">
-        <span>{{ appointment().timeSlot | localeTime }}</span>
+        @if (appointment().timeSlot) { <span>{{ appointment().timeSlot | localeTime }}</span> }
         <span>{{ (appointment().visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</span>
         <span>{{ (appointment().paymentStatus === paymentStatus.Paid ? 'COMMON.PAID' : 'COMMON.UNPAID') | translate }}</span>
       </p>

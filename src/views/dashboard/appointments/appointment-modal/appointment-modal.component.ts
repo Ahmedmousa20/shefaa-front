@@ -7,7 +7,7 @@ import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Textarea } from 'primeng/textarea';
 import { ToggleSwitch } from 'primeng/toggleswitch';
-import { catchError, map, merge, Observable, of, startWith, switchMap } from 'rxjs';
+import { catchError, map, Observable, of, switchMap } from 'rxjs';
 import { BasePopupComponent } from '@/abstracts/base-components/base-popup/base-popup.component';
 import { BookingSource } from '@/enums/booking-source.enum';
 import { PaymentMethod } from '@/enums/payment-method.enum';
@@ -66,7 +66,6 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
   protected days: string[] = [];
   protected readonly branches = signal<Branch[]>([]);
   protected readonly branchesFailed = signal(false);
-  protected readonly isTimeOptional = signal(false);
   protected readonly saving = signal(false);
   // The booking is for a patient chosen from the clinic's files
   protected readonly isRegistered = signal(false);
@@ -100,7 +99,6 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
     this.form = this.fb.group(this.model.buildForm());
     this.isRegistered.set(!!this.model.fkPatientId);
     if (this.isRegistered()) this.lockPatient();
-    this.watchTimeRule();
     this.freeSlots.watch(this.form, this.isCreateMode ? null : this.model);
     this.loadBranches();
     this.loadPaymentMethods();
@@ -245,16 +243,5 @@ export class AppointmentModalComponent extends BasePopupComponent<Appointment> {
 
   override afterSave(): void {
     this.toastr.show('success', this.isCreateMode ? 'BOOKING.SAVED' : 'COMMON.SAVED_SUCCESSFULLY');
-  }
-
-  // A walk-in can join today's queue without a time
-  private watchTimeRule(): void {
-    merge(this.form.get('bookingSource')!.valueChanges, this.form.get('appointmentDate')!.valueChanges)
-      .pipe(startWith(null), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        const { bookingSource, appointmentDate } = this.form.getRawValue();
-        this.isTimeOptional.set(bookingSource === BookingSource.WalkIn && appointmentDate === clinicToday());
-        this.form.get('timeSlot')!.updateValueAndValidity();
-      });
   }
 }

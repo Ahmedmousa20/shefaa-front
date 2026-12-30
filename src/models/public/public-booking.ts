@@ -5,8 +5,8 @@ export interface PublicBooking {
   branchId: number;
   // "yyyy-MM-dd"
   appointmentDate: string;
-  // "HH:mm:ss": use toTimeSpan() on a value of the slots end point
-  timeSlot: string;
+  // "HH:mm:ss": use toTimeSpan() on a value of the slots end point. Null for a day without a time.
+  timeSlot: string | null;
   // VisitType enum
   visitType: number;
   whatsappOptIn: boolean;

@@ -10,7 +10,7 @@
             <p class="truncate font-semibold text-heading">{{ appointment.patientName }}</p>
             <p class="flex flex-wrap gap-x-3 text-sm text-muted">
               <span>{{ appointment.appointmentDate | localeDate: 'weekday' }}</span>
-              <span>{{ appointment.timeSlot | localeTime }}</span>
+              @if (appointment.timeSlot) { <span>{{ appointment.timeSlot | localeTime }}</span> }
               <span>{{ (appointment.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</span>
             </p>
           </div>

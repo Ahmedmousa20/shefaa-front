@@ -42,7 +42,7 @@
             </td>
             <td class="time">
               @if (scope() !== 'day') { <span class="me-1">{{ appointment.appointmentDate | localeDate: 'weekday' }}</span> }
-              <span class="clock">{{ appointment.timeSlot | localeTime }}</span>
+              <span class="clock">{{ (appointment.timeSlot | localeTime) || '—' }}</span>
               <span class="secondary"><bdi>{{ appointment.branchName }}</bdi></span>
             </td>
             <td class="type">{{ (appointment.visitType === visitType.FollowUp ? 'APPOINTMENTS.FOLLOWUP' : 'APPOINTMENTS.CONSULTATION') | translate }}</td>
