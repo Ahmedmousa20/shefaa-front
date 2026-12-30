@@ -7,6 +7,8 @@ import { TranslatePipe } from '@ngx-translate/core';
   imports: [TranslatePipe],
   templateUrl: './dialog-layout.component.html',
   styleUrl: './dialog-layout.component.scss',
+  // title is a translation key: without this, the browser shows the key as a tooltip
+  host: { '[attr.title]': 'null' },
 })
 export class DialogLayoutComponent {
   // Translation keys
