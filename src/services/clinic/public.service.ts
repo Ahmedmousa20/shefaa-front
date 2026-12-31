@@ -5,6 +5,7 @@ import { VisitType } from '@/enums/visit-type.enum';
 import { PublicBooking, PublicBookingResult } from '@/models/public/public-booking';
 import { PublicDoctorProfile } from '@/models/public/public-doctor-profile';
 import { ResponseData } from '@/models/shared/response/response-data';
+import { HumanCheckService } from '@/services/public/human-check.service';
 import { UrlService } from '@/services/url.service';
 import { unwrapResponse } from '@/utils/api-response';
 import { toTimeSpan } from '@/utils/time';
@@ -14,6 +15,7 @@ import { toTimeSpan } from '@/utils/time';
 export class PublicService {
   private urlService = inject(UrlService);
   private http = inject(HttpClient);
+  private humanCheck = inject(HumanCheckService);
 
   getDoctorProfile(slug: string): Observable<PublicDoctorProfile> {
     return this.http
@@ -29,8 +31,8 @@ export class PublicService {
   }
 
   createBooking(booking: PublicBooking): Observable<PublicBookingResult> {
-    return this.http
-      .post<ResponseData<PublicBookingResult>>(this.urlService.URLS.PUBLIC_BOOKINGS, booking)
+    return this.humanCheck
+      .send((headers) => this.http.post<ResponseData<PublicBookingResult>>(this.urlService.URLS.PUBLIC_BOOKINGS, booking, { headers }))
       .pipe(map((response) => unwrapResponse<PublicBookingResult>(response)));
   }
 }

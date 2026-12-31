@@ -1,7 +1,8 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, Injector } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, finalize, map, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { Router } from '@angular/router';
+import { HumanCheckService } from '@/services/public/human-check.service';
 import { UrlService } from '@/services/url.service';
 import { ENDPOINTS } from '@/constants/endpoints';
 import { UserRole } from '@/enums/user-role.enum';
@@ -24,6 +25,7 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
   private urlService = inject(UrlService);
+  private injector = inject(Injector);
 
   private userSubject = new BehaviorSubject<AuthUser | null>(this.loadUserFromStorage());
   user$ = this.userSubject.asObservable();
@@ -52,8 +54,10 @@ export class AuthService {
   }
 
   register(payload: RegisterModel): Observable<TokenModel> {
-    return this.http
-      .post<ResponseData<TokenModel>>(`${this.baseUrl}${ENDPOINTS.AUTH.REGISTER}`, payload)
+    // Asked for here and not in a field, because this service is used before the address of the API is known
+    return this.injector
+      .get(HumanCheckService)
+      .send((headers) => this.http.post<ResponseData<TokenModel>>(`${this.baseUrl}${ENDPOINTS.AUTH.REGISTER}`, payload, { headers }))
       .pipe(map((response) => unwrapResponse<TokenModel>(response)));
   }
 

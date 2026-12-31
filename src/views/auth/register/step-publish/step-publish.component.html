@@ -29,6 +29,8 @@
     </div>
   </fieldset>
 
+  <app-human-check />
+
   <div class="flex gap-2">
     <button type="button" class="btn btn-lg secondary-btn" [disabled]="isSubmitting()" (click)="goBack.emit(form.getRawValue())">{{ 'COMMON.BACK' | translate }}</button>
     <button type="submit" class="btn btn-lg primary-btn flex-1" [disabled]="isSubmitting()">

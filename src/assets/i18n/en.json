@@ -1,6 +1,7 @@
 {
   "APP_NAME": "Shefaa",
   "COMMON": {
+    "HUMAN_CHECK_FAILED": "We couldn't tell that you are a person. Try again.",
     "VALIDATION_ERROR": "Check the details you entered and try again.",
     "CONFLICT": "These details are already in use.",
     "SAVE": "Save",
@@ -944,6 +945,7 @@
     "CHOOSE_GOVERNORATE": "Choose a governorate",
     "CHOOSE_GOVERNORATE_FIRST": "Choose a governorate first",
     "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a minute and try again.",
+    "ACCOUNT_LOCKED": "Too many attempts on this account. Try again in 15 minutes.",
     "INVALID_SLUG": "A link has 3 to 50 lowercase letters, digits or hyphens",
     "SLUG_TAKEN": "This link is taken. Choose another one",
     "SESSION_ENDED": "Your session has ended. Sign in again",
@@ -1267,6 +1269,8 @@
     "BOOK_APPOINTMENT": "Book Your Appointment",
     "SOURCE": "Booking source",
     "SLOT_TAKEN": "This time has just been booked. Choose another one",
+    "DAY_FULL": "This day is full. Choose a time or another day.",
+    "TOO_MANY_FOR_MOBILE": "This mobile has too many bookings. Call the clinic.",
     "DAY_CLOSED": "The branch is closed on this day",
     "OUTSIDE_HOURS": "This time is outside the working hours",
     "DATE_NOT_ALLOWED": "This date or time can't be booked",
@@ -1547,6 +1551,7 @@
     "NOT_SAME_MOBILE": "Choose from the patients with the same mobile number."
   },
   "FILE": {
+    "DAILY_LIMIT": "The clinic uploaded too many files today. Continue tomorrow.",
     "INVALID_IMAGE_OR_PDF": "The file must be a JPG or PNG picture, or a PDF",
     "NOT_FOUND": "The file isn't there. Attach it again.",
     "REQUIRED": "Choose a file",
