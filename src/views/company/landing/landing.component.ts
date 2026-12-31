@@ -2,18 +2,21 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { DayCountPipe } from '@/pipes/day-count.pipe';
 import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
+import { TrialService } from '@/services/public/trial.service';
 import { LanguageService } from '@/services/shared/language.service';
 import { DemoSectionComponent } from '../demo-section/demo-section.component';
 import { DeviceMockupComponent } from '../device-mockup/device-mockup.component';
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, TranslatePipe, LocaleNumberPipe, DemoSectionComponent, DeviceMockupComponent],
+  imports: [RouterLink, TranslatePipe, DayCountPipe, LocaleNumberPipe, DemoSectionComponent, DeviceMockupComponent],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss',
 })
 export class LandingComponent {
+  protected readonly trialDays = inject(TrialService).days;
   private language = toSignal(inject(LanguageService).languageChanged$);
   protected readonly bookingImage = computed(() => `assets/images/company/booking-${this.language()}.webp`);
 

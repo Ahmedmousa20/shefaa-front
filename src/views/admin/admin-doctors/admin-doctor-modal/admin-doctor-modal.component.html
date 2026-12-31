@@ -46,7 +46,7 @@
           <input id="doctor-followup-fee" pInputText fluid="true" formControlName="followupFee" type="number" min="0" />
         </app-form-field>
       </div>
-      <p class="text-sm text-surface-500">{{ 'ADMIN.NEW_DOCTOR_HINT' | translate }}</p>
+      <p class="text-sm text-surface-500">{{ 'ADMIN.NEW_DOCTOR_HINT' | translate: { days: trialDays() | dayCount } }}</p>
       @if (submitted && form.invalid) {
         <p class="text-sm text-red-700 mt-2" role="alert">{{ 'COMMON.VALIDATION_ERROR' | translate }}</p>
       }

@@ -2,8 +2,10 @@ import { ChangeDetectorRef, Component, ElementRef, inject, viewChild } from '@an
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, map, Observable, of, switchMap } from 'rxjs';
 import { RegisterModel } from '@/models/auth/register-model';
+import { DayCountPipe } from '@/pipes/day-count.pipe';
 import { AuthService } from '@/services/auth/auth.service';
 import { DoctorService } from '@/services/clinic/doctor.service';
+import { TrialService } from '@/services/public/trial.service';
 import { StepBarComponent } from '@/shared/step-bar/step-bar.component';
 import { getApiErrorKey } from '@/utils/api-response';
 import { PublishSuccessComponent } from './publish-success/publish-success.component';
@@ -18,7 +20,7 @@ const ACCOUNT_ERRORS = ['AUTH.EMAIL_ALREADY_EXISTS', 'AUTH.WEAK_PASSWORD', 'BOOK
 @Component({
   selector: 'app-register',
   imports: [
-    TranslatePipe, StepBarComponent,
+    TranslatePipe, DayCountPipe, StepBarComponent,
     StepAccountComponent, StepClinicComponent, StepPublishComponent, PublishSuccessComponent,
   ],
   templateUrl: './register.component.html',
@@ -30,9 +32,10 @@ export class RegisterComponent {
   private changeDetector = inject(ChangeDetectorRef);
   private title = viewChild.required<ElementRef<HTMLElement>>('title');
 
+  protected readonly trialDays = inject(TrialService).days;
   protected readonly steps = ['AUTH.STEP_ACCOUNT', 'AUTH.STEP_CLINIC', 'AUTH.STEP_PUBLISH'];
   protected readonly titles = ['AUTH.START_FREE_TRIAL', 'AUTH.SETUP_CLINIC_TITLE', 'AUTH.PUBLISH_PAGE_TITLE', 'AUTH.PAGE_ONLINE'];
-  protected readonly subtitles = ['AUTH.TRIAL_7_DAYS', 'AUTH.SETUP_CLINIC_SUBTITLE', 'AUTH.PUBLISH_PAGE_SUBTITLE', 'AUTH.TRIAL_STARTED'];
+  protected readonly subtitles = ['AUTH.TRIAL_LENGTH', 'AUTH.SETUP_CLINIC_SUBTITLE', 'AUTH.PUBLISH_PAGE_SUBTITLE', 'AUTH.TRIAL_STARTED'];
 
   currentStep = 1;
   formData: Partial<RegisterModel> = {};

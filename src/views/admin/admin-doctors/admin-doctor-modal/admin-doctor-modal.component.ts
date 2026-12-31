@@ -9,8 +9,10 @@ import { LANGUAGE_ENUM } from '@/enums/language-enum';
 import { PageTemplate } from '@/enums/page-template.enum';
 import { GovernorateCities } from '@/models/clinic/lookup/governorate';
 import { Specialty } from '@/models/clinic/lookup/specialty';
+import { DayCountPipe } from '@/pipes/day-count.pipe';
 import { AdminDoctorService } from '@/services/admin/admin-doctor.service';
 import { CityService } from '@/services/clinic/lookup/city.service';
+import { TrialService } from '@/services/public/trial.service';
 import { AlertService } from '@/services/shared/alert.service';
 import { LanguageService } from '@/services/shared/language.service';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
@@ -28,7 +30,7 @@ const DEFAULT_WORKING_DAYS = [0, 1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({
 
 @Component({
   selector: 'app-admin-doctor-modal',
-  imports: [FormFieldComponent, InputTextModule, Select, ReactiveFormsModule, TranslateModule],
+  imports: [DayCountPipe, FormFieldComponent, InputTextModule, Select, ReactiveFormsModule, TranslateModule],
   templateUrl: './admin-doctor-modal.component.html',
   styleUrl: './admin-doctor-modal.component.scss',
 })
@@ -43,6 +45,7 @@ export class AdminDoctorModalComponent {
   governorates: GovernorateCities[] = [];
   direction = this.languageService.getDirection();
   nameField = this.languageService.getCurrentLanguage() === LANGUAGE_ENUM.ARABIC ? 'nameAr' : 'name';
+  protected readonly trialDays = inject(TrialService).days;
   submitted = false;
   saving = false;
 

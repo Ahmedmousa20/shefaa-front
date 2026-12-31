@@ -1,5 +1,5 @@
 <h1 #title tabindex="-1" class="text-4xl focus:outline-none">{{ titles[currentStep - 1] | translate }}</h1>
-<p class="mt-2 text-muted">{{ subtitles[currentStep - 1] | translate }}</p>
+<p class="mt-2 text-muted">{{ subtitles[currentStep - 1] | translate: { days: trialDays() | dayCount } }}</p>
 @if (currentStep > 1) {
   <app-step-bar class="mt-8" label="AUTH.STEPS" [steps]="steps" [current]="barStep" />
 }

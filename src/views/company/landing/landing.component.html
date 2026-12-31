@@ -1,7 +1,7 @@
 <section class="hero">
   <div class="company-wrap split">
     <div>
-      <p class="pill"><span aria-hidden="true"></span>{{ 'LANDING.BADGE' | translate }}</p>
+      <p class="pill"><span aria-hidden="true"></span>{{ 'LANDING.BADGE' | translate: { days: trialDays() | dayCount } }}</p>
       <h1>{{ 'LANDING.HERO_LEAD' | translate }}<br /><em>{{ 'LANDING.HERO_HIGHLIGHT' | translate }}</em></h1>
       <p class="max-w-lg text-lg">{{ 'LANDING.HERO_TEXT' | translate }}</p>
       <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -136,7 +136,7 @@
       @for (question of questions; track question) {
         <details name="questions" [open]="$first">
           <summary>{{ 'LANDING.' + question | translate }}<i class="pi pi-plus" aria-hidden="true"></i></summary>
-          <p>{{ 'LANDING.' + question + '_TEXT' | translate }}</p>
+          <p>{{ 'LANDING.' + question + '_TEXT' | translate: { days: trialDays() | dayCount } }}</p>
         </details>
       }
     </div>

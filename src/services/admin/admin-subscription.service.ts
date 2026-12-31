@@ -26,6 +26,19 @@ export class AdminSubscriptionService extends BaseCrudService<AdminSubscription>
       .pipe(map((response) => unwrapResponse<boolean>(response)));
   }
 
+  setTrialDays(id: number, days: number): Observable<boolean> {
+    return this.http
+      .put<ResponseData<boolean>>(`${this.getUrlSegment()}/${id}/trial-days`, { days })
+      .pipe(map((response) => unwrapResponse<boolean>(response)));
+  }
+
+  // For the doctors who sign up from now on
+  setDefaultTrialDays(days: number): Observable<boolean> {
+    return this.http
+      .put<ResponseData<boolean>>(`${this.getUrlSegment()}/trial-days`, { days })
+      .pipe(map((response) => unwrapResponse<boolean>(response)));
+  }
+
   reject(id: number): Observable<boolean> {
     return this.http
       .post<ResponseData<boolean>>(`${this.getUrlSegment()}/${id}/reject`, {})
