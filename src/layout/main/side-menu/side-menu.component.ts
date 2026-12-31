@@ -60,7 +60,8 @@ export class SideMenuComponent implements OnInit, OnDestroy {
   }
 
   isLocked(item: MenuItem): boolean {
-    return !!item.needsPlan && this.planUsage.isTrial();
+    if (item.needs === 'assistants') return this.planUsage.usage()?.assistants.limit === 0;
+    return item.needs === 'paidPlan' && this.planUsage.isTrial();
   }
 
   @HostListener('window:resize')

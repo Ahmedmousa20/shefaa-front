@@ -1,0 +1,15 @@
+@if (plan.usage(); as usage) {
+  <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem]">
+    <a routerLink="/dashboard/plan" class="flex items-center gap-2 hover:underline" [class]="plan.isExpired() ? 'text-danger-text' : 'text-muted'">
+      <i class="pi" [class]="plan.isExpired() ? 'pi-exclamation-circle' : 'pi-clock'" aria-hidden="true"></i>
+      @if (plan.isExpired()) {
+        <span>{{ (plan.isTrial() ? 'SHELL.TRIAL_ENDED' : 'SHELL.PLAN_ENDED') | translate: { date: usage.expiresAt | localeDate } }}</span>
+      } @else {
+        <span>{{ (plan.isTrial() ? 'SHELL.TRIAL_ENDS' : 'SHELL.PLAN_ENDS') | translate: { date: usage.expiresAt | localeDate, days: plan.daysLeft() | dayCount } }}</span>
+      }
+    </a>
+    @if (plan.isTrial() || plan.isExpired()) {
+      <a routerLink="/dashboard/upgrade" class="font-semibold text-primary hover:underline">{{ 'COMMON.SUBSCRIBE_NOW' | translate }}</a>
+    }
+  </div>
+}

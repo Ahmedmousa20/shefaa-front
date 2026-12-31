@@ -1,32 +1,4 @@
-<section class="card" aria-labelledby="current-plan">
-  @if (plan.usage(); as usage) {
-    <h2 id="current-plan" class="text-[0.8125rem] font-normal text-muted">{{ 'SETTINGS.CURRENT_PLAN' | translate }}</h2>
-    <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-      <p class="text-xl font-bold text-heading">
-        {{ 'SUBSCRIPTION.NAME_' + usage.plan | translate }}
-        @if (price()) {
-          – {{ price() | localeNumber }} {{ 'COMMON.EGP' | translate }} {{ 'SETTINGS.PER_MONTH' | translate }}
-        }
-      </p>
-      @if (plan.isExpired()) {
-        <span class="status-badge danger">{{ 'SETTINGS.PLAN_EXPIRED' | translate }}</span>
-      }
-      <p>
-        {{ 'SETTINGS.BRANCHES_USED' | translate }}
-        {{ usage.branches.used | localeNumber }}@if (usage.branches.limit != null) { / {{ usage.branches.limit | localeNumber }} }
-      </p>
-      <p>
-        {{ 'SETTINGS.ASSISTANTS_USED' | translate }}
-        {{ usage.assistants.used | localeNumber }}@if (usage.assistants.limit != null) { / {{ usage.assistants.limit | localeNumber }} }
-      </p>
-    </div>
-  } @else {
-    <app-list-skeleton [rows]="1" />
-  }
-</section>
-
-<p class="mb-3 mt-5 text-muted">{{ 'SETTINGS.CHANGE_PLAN_HINT' | translate }}</p>
-<a routerLink="/dashboard/upgrade" class="btn primary-btn">{{ 'SETTINGS.VIEW_PLANS' | translate }}</a>
+<a routerLink="/dashboard/plan" class="btn secondary-btn">{{ 'SETTINGS.PLAN_DETAILS' | translate }}</a>
 
 <form class="card mt-6 !p-0" [formGroup]="form" (ngSubmit)="send()" novalidate>
   <header class="flex items-center gap-3 border-b border-line px-6 py-4">

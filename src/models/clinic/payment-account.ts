@@ -6,9 +6,7 @@ export interface PaymentAccount {
 }
 
 export interface PaymentRequest {
-  // SubscriptionPlan enum
+  // The id of the plan
   plan: number;
-  // BillingCycle enum
-  billingCycle: number;
   paymentMethod: string;
 }

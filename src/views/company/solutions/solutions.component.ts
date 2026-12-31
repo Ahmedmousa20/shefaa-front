@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of } from 'rxjs';
 import { SubscriptionPlan } from '@/enums/subscription-plan.enum';
 import { SubscriptionPlanInfo } from '@/models/clinic/subscription-plan-info';
+import { LocaleNamePipe } from '@/pipes/locale-name.pipe';
 import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
 import { SubscriptionService } from '@/services/clinic/subscription.service';
 import { CompanyCtaComponent } from '../company-cta/company-cta.component';
@@ -12,7 +13,7 @@ import { CompanyHeroComponent } from '../company-hero/company-hero.component';
 
 @Component({
   selector: 'app-company-solutions',
-  imports: [RouterLink, TranslatePipe, LocaleNumberPipe, CompanyCtaComponent, CompanyHeroComponent],
+  imports: [RouterLink, TranslatePipe, LocaleNamePipe, LocaleNumberPipe, CompanyCtaComponent, CompanyHeroComponent],
   templateUrl: './solutions.component.html',
   styleUrl: './solutions.component.scss',
 })

@@ -1,0 +1,67 @@
+<div class="modal-container" [attr.dir]="direction">
+  <div class="p-4 sm:p-6">
+    <button type="button" class="dialog-close" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+    <h2 id="editor-dialog-title" class="text-lg font-semibold text-surface-900 mb-4">{{ titleKey | translate }}</h2>
+    @if (model.doctorsCount) {
+      <p class="notice info mb-4">
+        <i class="pi pi-info-circle mt-1" aria-hidden="true"></i>
+        {{ 'ADMIN.PLAN_EDIT_HINT' | translate: { count: model.doctorsCount | localeNumber } }}
+      </p>
+    }
+    <form [formGroup]="form" (ngSubmit)="save$.next()">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <app-form-field label="ADMIN.NAME_AR" for="plan-name-ar" [control]="form.get('nameAr')">
+          <input id="plan-name-ar" pInputText fluid="true" formControlName="nameAr" dir="rtl" />
+        </app-form-field>
+        <app-form-field label="ADMIN.NAME_EN" for="plan-name" [control]="form.get('name')">
+          <input id="plan-name" pInputText fluid="true" formControlName="name" dir="ltr" />
+        </app-form-field>
+        @if (model.isTrial) {
+          <app-form-field label="ADMIN.TRIAL_DAYS" for="plan-trial-days" hint="ADMIN.DEFAULT_TRIAL_HINT" [control]="form.get('trialDays')">
+            <input id="plan-trial-days" pInputText fluid="true" formControlName="trialDays" type="number" min="1" max="365" />
+          </app-form-field>
+        } @else {
+          <app-form-field label="ADMIN.PRICE_EGP" for="plan-price" hint="ADMIN.PRICE_HINT" [control]="form.get('price')">
+            <input id="plan-price" pInputText fluid="true" formControlName="price" type="number" min="0" step="any" />
+          </app-form-field>
+          <div class="grid grid-cols-2 gap-2">
+            <app-form-field label="ADMIN.DURATION" for="plan-duration" [control]="form.get('durationValue')">
+              <input id="plan-duration" pInputText fluid="true" formControlName="durationValue" type="number" min="1" />
+            </app-form-field>
+            <app-form-field label="ADMIN.DURATION_UNIT" for="plan-duration-unit" [control]="form.get('durationUnit')">
+              <p-select inputId="plan-duration-unit" formControlName="durationUnit" [options]="units" optionValue="value" optionLabel="label"
+                        appendTo="body" class="w-full"></p-select>
+            </app-form-field>
+          </div>
+        }
+      </div>
+
+      <fieldset class="mt-6 pt-4 border-t border-surface-200">
+        <legend class="sr-only">{{ 'ADMIN.PLAN_LIMITS' | translate }}</legend>
+        <p class="mb-4 text-sm text-surface-500">{{ 'ADMIN.PLAN_LIMITS_HINT' | translate }}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          @for (limit of limits; track limit.name) {
+            <app-form-field [label]="limit.label" [for]="'plan-' + limit.name" [control]="form.get(limit.name)">
+              <input [id]="'plan-' + limit.name" pInputText fluid="true" [formControlName]="limit.name" type="number" min="0"
+                     [placeholder]="'SUBSCRIPTION.UNLIMITED' | translate" />
+            </app-form-field>
+          }
+        </div>
+      </fieldset>
+
+      @if (form.contains('isActive')) {
+        <label class="flex items-center gap-2 text-sm mt-6">
+          <input type="checkbox" formControlName="isActive" aria-describedby="plan-active-hint" />
+          <span>{{ 'ADMIN.SHOW_PLAN' | translate }}</span>
+        </label>
+        <p id="plan-active-hint" class="text-sm text-surface-500 mt-1">{{ 'ADMIN.SHOW_PLAN_HINT' | translate }}</p>
+      }
+      <div class="flex flex-wrap gap-3 justify-end mt-6 pt-4 border-t border-surface-200">
+        <button type="button" class="btn gray-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+        <button type="submit" class="btn primary-btn">{{ 'COMMON.SAVE' | translate }}</button>
+      </div>
+    </form>
+  </div>
+</div>

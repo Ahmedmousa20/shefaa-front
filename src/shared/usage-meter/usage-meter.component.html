@@ -1,8 +1,10 @@
 <div class="mb-2 flex items-baseline justify-between gap-2 text-[0.8125rem]">
   <span class="truncate text-body">{{ label() | translate }}</span>
   <span class="shrink-0 font-semibold text-heading">
-    {{ used() | localeNumber }} / {{ limit() | localeNumber }}
-    <span class="ms-2 font-normal text-muted">{{ ratio() | localeNumber: 'percent' }}</span>
+    {{ used() | localeNumber }} / {{ limit() == null ? ('SUBSCRIPTION.UNLIMITED' | translate) : (limit() | localeNumber) }}
+    @if (limit() != null) {
+      <span class="ms-2 font-normal text-muted">{{ ratio() | localeNumber: 'percent' }}</span>
+    }
   </span>
 </div>
 <div

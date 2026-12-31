@@ -45,7 +45,6 @@ export class SubscriptionService extends BaseCrudService<Subscription> {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('plan', String(request.plan));
-    formData.append('billingCycle', String(request.billingCycle));
     formData.append('paymentMethod', request.paymentMethod);
     return this.http
       .post<ResponseData<boolean>>(this.getUrlSegment() + '/upload-receipt', formData)

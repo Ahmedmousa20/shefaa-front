@@ -1,0 +1,58 @@
+<div class="workspace-page">
+  <app-page-header title="PLAN_DETAILS.TITLE" subtitle="PLAN_DETAILS.SUBTITLE" />
+
+  @if (plan.usage(); as usage) {
+    <section class="card" aria-labelledby="plan-name">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 id="plan-name" class="text-xl font-bold text-heading">{{ { name: usage.planName, nameAr: usage.planNameAr } | localeName }}</h2>
+        @if (plan.isExpired()) {
+          <span class="status-badge danger">{{ 'SETTINGS.PLAN_EXPIRED' | translate }}</span>
+        }
+      </div>
+      <dl class="mt-4 grid gap-4 sm:grid-cols-3">
+        @if (!plan.isTrial()) {
+          <div>
+            <dt class="text-[0.8125rem] text-muted">{{ 'PLAN_DETAILS.PRICE' | translate }}</dt>
+            <dd class="font-semibold text-heading">
+              {{ usage.price | localeNumber }} {{ 'COMMON.EGP' | translate }} {{ 'SUBSCRIPTION.FOR_DURATION' | translate: { duration: usage | planDuration } }}
+            </dd>
+          </div>
+        }
+        <div>
+          <dt class="text-[0.8125rem] text-muted">{{ (plan.isExpired() ? 'PLAN_DETAILS.ENDED_ON' : 'PLAN_DETAILS.ENDS_ON') | translate }}</dt>
+          <dd class="font-semibold text-heading">{{ usage.expiresAt | localeDate }}</dd>
+        </div>
+        @if (!plan.isExpired()) {
+          <div>
+            <dt class="text-[0.8125rem] text-muted">{{ 'PLAN_DETAILS.LEFT' | translate }}</dt>
+            <dd class="font-semibold text-heading">{{ plan.daysLeft() | dayCount }}</dd>
+          </div>
+        }
+      </dl>
+      @if (plan.isExpired()) {
+        <p class="mt-4 text-danger-text">{{ 'SHELL.ENDED_HINT' | translate }}</p>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="plan-limits">
+      <h2 id="plan-limits" class="mb-4 text-base">{{ 'PLAN_DETAILS.LIMITS' | translate }}</h2>
+      <div class="grid gap-6 sm:grid-cols-2">
+        <app-usage-meter label="NAV.BRANCHES" [used]="usage.branches.used" [limit]="usage.branches.limit" />
+        <app-usage-meter label="PLAN_DETAILS.ASSISTANTS" [used]="usage.assistants.used" [limit]="usage.assistants.limit" />
+        <app-usage-meter label="SHELL.PATIENTS" [used]="usage.patients.used" [limit]="usage.patients.limit" />
+        <app-usage-meter label="PLAN_DETAILS.MESSAGES" [used]="usage.whatsAppMessages.used" [limit]="usage.whatsAppMessages.limit" />
+        <app-usage-meter label="PLAN_DETAILS.AUTOMATIONS" [used]="usage.automations.used" [limit]="usage.automations.limit" />
+      </div>
+    </section>
+
+    <a routerLink="/dashboard/upgrade" class="btn primary-btn justify-self-start">{{ 'SETTINGS.VIEW_PLANS' | translate }}</a>
+  } @else if (plan.failed()) {
+    <div class="card">
+      <app-empty-state error title="COMMON.LOAD_FAILED" hint="COMMON.LOAD_FAILED_HINT">
+        <button type="button" class="btn secondary-btn" (click)="plan.refresh()">{{ 'COMMON.RETRY' | translate }}</button>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="card"><app-list-skeleton [rows]="4" /></div>
+  }
+</div>

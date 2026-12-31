@@ -20,7 +20,7 @@ export class AdminSubscriptionService extends BaseCrudService<AdminSubscription>
     return this.urlService.URLS.MAIN_URL + ENDPOINTS.ADMIN.SUBSCRIPTION;
   }
 
-  activate(id: number, choice: { plan: number; billingCycle: number }): Observable<boolean> {
+  activate(id: number, choice: { plan: number }): Observable<boolean> {
     return this.http
       .post<ResponseData<boolean>>(`${this.getUrlSegment()}/${id}/activate`, choice)
       .pipe(map((response) => unwrapResponse<boolean>(response)));

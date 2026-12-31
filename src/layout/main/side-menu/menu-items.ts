@@ -6,8 +6,8 @@ export interface MenuItem {
   link: string;
   // Who sees it. Left out: the doctor only.
   roles?: UserRole[];
-  // Opens with a paid plan: shows a lock until then
-  needsPlan?: boolean;
+  // Shows a lock until the plan of the clinic has it
+  needs?: 'paidPlan' | 'assistants';
 }
 
 export interface MenuGroup {
@@ -39,8 +39,8 @@ export const CLINIC_MENU: MenuGroup[] = [
   {
     label: 'NAV.FINANCE',
     items: [
-      { label: 'NAV.ACCOUNTS', icon: 'pi-wallet', link: '/dashboard/accounts', roles: STAFF, needsPlan: true },
-      { label: 'NAV.TEAM', icon: 'pi-user-plus', link: '/dashboard/team', needsPlan: true },
+      { label: 'NAV.ACCOUNTS', icon: 'pi-wallet', link: '/dashboard/accounts', roles: STAFF, needs: 'paidPlan' },
+      { label: 'NAV.TEAM', icon: 'pi-user-plus', link: '/dashboard/team', needs: 'assistants' },
       { label: 'NAV.BRANCHES', icon: 'pi-building', link: '/dashboard/branches' },
     ],
   },
@@ -52,6 +52,7 @@ export const CLINIC_MENU: MenuGroup[] = [
     label: 'NAV.SUBSCRIPTION',
     items: [
       { label: 'NAV.SETTINGS', icon: 'pi-cog', link: '/dashboard/settings' },
+      { label: 'NAV.PLAN', icon: 'pi-sparkles', link: '/dashboard/plan' },
       { label: 'NAV.UPGRADE', icon: 'pi-credit-card', link: '/dashboard/upgrade' },
       { label: 'NAV.ACCOUNT', icon: 'pi-key', link: '/dashboard/account' },
     ],
@@ -64,6 +65,7 @@ export const ADMIN_MENU: MenuGroup[] = [
     items: [
       { label: 'ADMIN.DOCTORS', icon: 'pi-users', link: '/admin/doctors', roles: [UserRole.Admin] },
       { label: 'ADMIN.SUBSCRIPTIONS', icon: 'pi-credit-card', link: '/admin/subscriptions', roles: [UserRole.Admin] },
+      { label: 'ADMIN.PLANS', icon: 'pi-sparkles', link: '/admin/plans', roles: [UserRole.Admin] },
       { label: 'ADMIN.DEMO_REQUESTS', icon: 'pi-inbox', link: '/admin/demo-requests', roles: [UserRole.Admin] },
       { label: 'ADMIN.CITIES', icon: 'pi-map-marker', link: '/admin/cities', roles: [UserRole.Admin] },
       { label: 'ADMIN.SPECIALTIES', icon: 'pi-tags', link: '/admin/specialties', roles: [UserRole.Admin] },
