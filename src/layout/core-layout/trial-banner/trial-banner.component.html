@@ -9,7 +9,7 @@
           <p class="font-bold text-heading">{{ (plan.isTrial() ? 'SHELL.TRIAL_ENDED' : 'SHELL.PLAN_ENDED') | translate }}</p>
           <p class="text-[0.8125rem] text-muted">{{ 'SHELL.ENDED_HINT' | translate }}</p>
         } @else {
-          <p class="font-bold text-heading">{{ 'SHELL.TRIAL_LEFT' | translate: { days: daysText } }}</p>
+          <p class="font-bold text-heading">{{ 'SHELL.TRIAL_LEFT' | translate: { days: plan.daysLeft() | dayCount } }}</p>
         }
       </div>
     </div>

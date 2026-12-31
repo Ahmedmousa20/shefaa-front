@@ -1,0 +1,28 @@
+<div class="modal-container" [attr.dir]="direction">
+  <div class="p-4 sm:p-6">
+    <button type="button" class="dialog-close" (click)="close()" [attr.aria-label]="'COMMON.CLOSE' | translate">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+    <h2 id="editor-dialog-title" class="text-lg font-semibold text-surface-900 mb-4">
+      {{ (subscription ? 'ADMIN.EDIT_TRIAL' : 'ADMIN.DEFAULT_TRIAL') | translate }}
+    </h2>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      @if (subscription) {
+        <p class="mb-4">{{ subscription.doctorName }}</p>
+      }
+      <app-form-field label="ADMIN.TRIAL_DAYS" for="trial-days" [control]="days"
+                      [hint]="subscription ? 'ADMIN.TRIAL_DAYS_HINT' : 'ADMIN.DEFAULT_TRIAL_HINT'">
+        <input id="trial-days" pInputText fluid="true" formControlName="days" type="number" min="1" max="365" />
+      </app-form-field>
+      @if (endsAt) {
+        <p class="mt-4 text-sm" [class.text-red-700]="endsNow" role="status">
+          {{ (endsNow ? 'ADMIN.TRIAL_ENDS_NOW' : 'ADMIN.TRIAL_ENDS_ON') | translate: { date: endsAt | localeDate } }}
+        </p>
+      }
+      <div class="flex flex-wrap gap-3 justify-end mt-6 pt-4 border-t border-surface-200">
+        <button type="button" class="btn gray-btn" (click)="close()">{{ 'COMMON.CANCEL' | translate }}</button>
+        <button type="submit" class="btn primary-btn" [disabled]="saving">{{ 'COMMON.SAVE' | translate }}</button>
+      </div>
+    </form>
+  </div>
+</div>
