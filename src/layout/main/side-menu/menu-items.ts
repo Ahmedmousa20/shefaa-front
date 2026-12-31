@@ -52,6 +52,7 @@ export const CLINIC_MENU: MenuGroup[] = [
     label: 'NAV.SUBSCRIPTION',
     items: [
       { label: 'NAV.SETTINGS', icon: 'pi-cog', link: '/dashboard/settings' },
+      { label: 'NAV.PLAN', icon: 'pi-sparkles', link: '/dashboard/plan' },
       { label: 'NAV.UPGRADE', icon: 'pi-credit-card', link: '/dashboard/upgrade' },
       { label: 'NAV.ACCOUNT', icon: 'pi-key', link: '/dashboard/account' },
     ],

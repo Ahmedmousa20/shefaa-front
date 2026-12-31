@@ -6,12 +6,12 @@ import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '@/services/auth/auth.service';
 import { PlanUsageService } from '@/services/clinic/plan-usage.service';
 import { HeaderComponent } from '../../core-layout/header/header.component';
-import { TrialBannerComponent } from '../../core-layout/trial-banner/trial-banner.component';
+import { SubscriptionNoticeComponent } from '../../core-layout/subscription-notice/subscription-notice.component';
 import { SideMenuComponent } from '../side-menu/side-menu.component';
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, RouterLink, TranslatePipe, HeaderComponent, SideMenuComponent, TrialBannerComponent],
+  imports: [RouterOutlet, RouterLink, TranslatePipe, HeaderComponent, SideMenuComponent, SubscriptionNoticeComponent],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss',
 })

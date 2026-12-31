@@ -288,6 +288,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'plan',
+        canActivate: [doctorGuard],
+        data: { title: 'NAV.PLAN' },
+        loadComponent: () =>
+          import('../views/dashboard/plan/plan.component').then((m) => m.PlanComponent),
+      },
+      {
         path: 'upgrade',
         canActivate: [doctorGuard],
         data: { title: 'NAV.UPGRADE' },
