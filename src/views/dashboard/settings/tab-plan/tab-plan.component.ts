@@ -1,15 +1,16 @@
-import { Component, computed, ElementRef, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 import { InputText } from 'primeng/inputtext';
+import { PlanLimitsUsage } from '@/models/clinic/plan-limits-usage';
 import { Referral } from '@/models/clinic/referral/referral';
-import { SubscriptionPlanInfo } from '@/models/clinic/subscription-plan-info';
+import { LocaleNamePipe } from '@/pipes/locale-name.pipe';
 import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
+import { PlanDurationPipe } from '@/pipes/plan-duration.pipe';
 import { PlanUsageService } from '@/services/clinic/plan-usage.service';
 import { ReferralService } from '@/services/clinic/referral.service';
-import { SubscriptionService } from '@/services/clinic/subscription.service';
 import { ToastService } from '@/services/shared/toast-service.service';
 import { FormFieldComponent } from '@/shared/form-field/form-field.component';
 import { ListSkeletonComponent } from '@/shared/list-skeleton/list-skeleton.component';
@@ -18,7 +19,7 @@ import { focusFirstInvalid } from '@/utils/focus-first-invalid';
 
 @Component({
   selector: 'app-tab-plan',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, InputText, LocaleNumberPipe, FormFieldComponent, ListSkeletonComponent],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, InputText, LocaleNamePipe, LocaleNumberPipe, PlanDurationPipe, FormFieldComponent, ListSkeletonComponent],
   templateUrl: './tab-plan.component.html',
   styleUrl: './tab-plan.component.scss',
 })
@@ -29,14 +30,21 @@ export class TabPlanComponent {
   private toast = inject(ToastService);
   protected readonly plan = inject(PlanUsageService);
 
-  private plans = signal<SubscriptionPlanInfo[]>([]);
-  protected readonly price = computed(() => this.plans().find(({ id }) => id === this.plan.usage()?.plan)?.priceMonthly);
   protected readonly form: FormGroup = this.fb.group(new Referral().buildForm());
   protected readonly sending = signal(false);
 
   constructor() {
-    // Without the prices the card still shows the plan and its limits
-    inject(SubscriptionService).loadPlans().subscribe({ next: (plans) => this.plans.set(plans), error: () => {} });
+    // The admin may have changed the plan since the page was opened
+    this.plan.refresh();
+  }
+
+  protected limits(usage: PlanLimitsUsage) {
+    return [
+      { label: 'SETTINGS.BRANCHES_USED', ...usage.branches },
+      { label: 'SETTINGS.ASSISTANTS_USED', ...usage.assistants },
+      { label: 'SETTINGS.MESSAGES_USED', ...usage.whatsAppMessages },
+      { label: 'SETTINGS.AUTOMATIONS_USED', ...usage.automations },
+    ];
   }
 
   protected send(): void {

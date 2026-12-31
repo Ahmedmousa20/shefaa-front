@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -12,6 +12,7 @@ import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
 import { MessagePreviewPipe } from '@/pipes/message-preview.pipe';
 import { AutomationRuleService } from '@/services/clinic/automation-rule.service';
 import { ClinicDialogsService } from '@/services/clinic/clinic-dialogs.service';
+import { PlanUsageService } from '@/services/clinic/plan-usage.service';
 import { WhatsAppService } from '@/services/clinic/whatsapp.service';
 import { SharedService } from '@/services/shared.service';
 import { ToastService } from '@/services/shared/toast-service.service';
@@ -33,10 +34,12 @@ import { getApiErrorKey } from '@/utils/api-response';
 export class AutomationComponent {
   private service = inject(AutomationRuleService);
   private whatsApp = inject(WhatsAppService);
+  private planUsage = inject(PlanUsageService);
   private toast = inject(ToastService);
   protected readonly dialogs = inject(ClinicDialogsService);
 
   protected readonly rules = signal<AutomationRule[] | null>(null);
+  protected readonly usage = computed(() => this.planUsage.usage()?.automations);
   protected readonly isConnected = signal(false);
   protected readonly failed = signal(false);
   protected readonly reload$ = new Subject<void>();
@@ -66,13 +69,18 @@ export class AutomationComponent {
         this.failed.set(false);
         this.isConnected.set(usage.isConnected);
         this.rules.set(rules);
+        // Only now, because a new clinic gets its starting rules with this first load
+        this.planUsage.refresh();
       });
   }
 
   protected setActive(rule: AutomationRule, isActive: boolean): void {
     this.show(rule, isActive);
     this.service.setActive(rule.id, isActive).subscribe({
-      next: () => this.toast.show('success', isActive ? 'AUTOMATION.TURNED_ON' : 'AUTOMATION.TURNED_OFF'),
+      next: () => {
+        this.planUsage.refresh();
+        this.toast.show('success', isActive ? 'AUTOMATION.TURNED_ON' : 'AUTOMATION.TURNED_OFF');
+      },
       error: (error) => {
         this.show(rule, !isActive);
         this.toast.show('error', getApiErrorKey(error, 'COMMON.ERROR_OCCURRED'));

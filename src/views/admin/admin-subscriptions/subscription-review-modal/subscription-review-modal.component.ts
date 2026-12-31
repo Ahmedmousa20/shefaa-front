@@ -1,14 +1,18 @@
 import { Component, inject, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Select } from 'primeng/select';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
 import { DIALOG_ENUM } from '@/enums/dialog-enum';
-import { SubscriptionPlan } from '@/enums/subscription-plan.enum';
+import { LANGUAGE_ENUM } from '@/enums/language-enum';
 import { SubscriptionStatus } from '@/enums/subscription-status.enum';
+import { AdminPlan } from '@/models/admin/admin-plan';
 import { AdminSubscription } from '@/models/admin/admin-subscription';
+import { LocaleNamePipe } from '@/pipes/locale-name.pipe';
+import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
+import { PlanDurationPipe } from '@/pipes/plan-duration.pipe';
 import { AdminSubscriptionService } from '@/services/admin/admin-subscription.service';
 import { AlertService } from '@/services/shared/alert.service';
 import { LanguageService } from '@/services/shared/language.service';
@@ -16,7 +20,7 @@ import { getApiErrorKey } from '@/utils/api-response';
 
 @Component({
   selector: 'app-subscription-review-modal',
-  imports: [Select, ReactiveFormsModule, TranslateModule],
+  imports: [Select, ReactiveFormsModule, TranslateModule, LocaleNamePipe, LocaleNumberPipe, PlanDurationPipe],
   templateUrl: './subscription-review-modal.component.html',
   styleUrl: './subscription-review-modal.component.scss',
 })
@@ -24,30 +28,28 @@ export class SubscriptionReviewModalComponent implements OnDestroy {
   private dialogRef = inject(MatDialogRef);
   private subscriptionService = inject(AdminSubscriptionService);
   private alertService = inject(AlertService);
-  private translate = inject(TranslateService);
   private sanitizer = inject(DomSanitizer);
+  private data = inject(MAT_DIALOG_DATA);
+  private language = inject(LanguageService);
   private objectUrl?: string;
 
-  subscription: AdminSubscription = inject(MAT_DIALOG_DATA).model;
-  direction = inject(LanguageService).getDirection();
+  subscription: AdminSubscription = this.data.model;
+  direction = this.language.getDirection();
+  nameField = this.language.getCurrentLanguage() === LANGUAGE_ENUM.ARABIC ? 'nameAr' : 'name';
   canReject = this.subscription.status === SubscriptionStatus.PendingReview;
   receiptUrl?: SafeUrl;
   receiptFailed = false;
   saving = false;
 
-  plans = [SubscriptionPlan.Starter, SubscriptionPlan.Pro, SubscriptionPlan.Clinic].map((value) => ({
-    value,
-    label: this.translate.instant('ADMIN.PLAN_' + value),
-  }));
-  cycles = [
-    { value: 0, label: this.translate.instant('COMMON.MONTHLY') },
-    { value: 1, label: this.translate.instant('COMMON.ANNUAL') },
-  ];
+  // A hidden plan stays here only for the doctor who asked for it or is on it
+  plans = (this.data.lookups.plans as AdminPlan[]).filter(
+    ({ id, isTrial, isActive }) => !isTrial && (isActive || id === this.subscription.requestedPlan || id === this.subscription.plan)
+  );
+  requestedPlan = this.findPlan(this.subscription.requestedPlan);
 
   form: FormGroup = inject(FormBuilder).group({
     // The trial isn't a plan to pay for, so the admin has to choose one
     plan: [this.subscription.requestedPlan || this.subscription.plan || null, Validators.required],
-    billingCycle: [this.subscription.requestedBillingCycle ?? this.subscription.billingCycle, Validators.required],
   });
 
   constructor() {
@@ -59,6 +61,10 @@ export class SubscriptionReviewModalComponent implements OnDestroy {
       },
       error: () => (this.receiptFailed = true),
     });
+  }
+
+  get chosenPlan(): AdminPlan | undefined {
+    return this.findPlan(this.form.value.plan);
   }
 
   ngOnDestroy(): void {
@@ -75,6 +81,10 @@ export class SubscriptionReviewModalComponent implements OnDestroy {
 
   close(): void {
     this.dialogRef.close();
+  }
+
+  private findPlan(planId?: number | null): AdminPlan | undefined {
+    return this.plans.find(({ id }) => id === planId);
   }
 
   private save(request: Observable<boolean>): void {

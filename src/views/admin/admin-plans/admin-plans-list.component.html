@@ -1,0 +1,69 @@
+<div class="workspace-page">
+  <app-breed-crumb title="ADMIN.PLANS" [breadcrumbs]="breadcrumbs" homeTitle="ADMIN.TITLE"></app-breed-crumb>
+  <div class="workspace-panel">
+    <div class="min-w-0">
+      <div class="workspace-list-header">
+        <div>
+          <h2 class="text-lg font-semibold text-surface-900">{{ 'ADMIN.PLANS' | translate }}</h2>
+          <p class="text-sm text-surface-500">{{ 'ADMIN.PLANS_HINT' | translate }}</p>
+        </div>
+        <button type="button" (click)="add()" class="btn primary-btn flex items-center">
+          <i class="pi pi-plus" aria-hidden="true"></i>
+          <span>{{ 'ADMIN.NEW_PLAN' | translate }}</span>
+        </button>
+      </div>
+      @if (list.length > 0) {
+        <div class="workspace-table" tabindex="0" role="region" [attr.aria-label]="'ADMIN.PLANS' | translate">
+          <p-table [value]="list" size="small" [stripedRows]="true">
+            <ng-template #header>
+              <tr>
+                <th>{{ 'ADMIN.PLAN' | translate }}</th>
+                <th>{{ 'ADMIN.PRICE' | translate }}</th>
+                <th>{{ 'ADMIN.BRANCHES_COUNT' | translate }}</th>
+                <th>{{ 'ADMIN.ASSISTANTS' | translate }}</th>
+                <th>{{ 'ADMIN.MESSAGES_SHORT' | translate }}</th>
+                <th>{{ 'NAV.AUTOMATION' | translate }}</th>
+                <th>{{ 'ADMIN.PATIENTS' | translate }}</th>
+                <th>{{ 'ADMIN.DOCTORS' | translate }}</th>
+                <th class="actions-col">{{ 'COMMON.ACTION' | translate }}</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-item>
+              <tr>
+                <td>
+                  {{ item | localeName }}
+                  @if (!item.isActive) { <span class="status-badge danger ms-1">{{ 'ADMIN.PLAN_HIDDEN' | translate }}</span> }
+                </td>
+                <td>
+                  @if (item.isTrial) {
+                    {{ 'ADMIN.FREE' | translate }}
+                  } @else {
+                    {{ item.price | localeNumber }} {{ 'COMMON.EGP' | translate }}
+                  }
+                  <div class="text-xs text-surface-500">
+                    {{ 'SUBSCRIPTION.FOR_DURATION' | translate: { duration: item.isTrial ? (item.trialDays | dayCount) : (item | planDuration) } }}
+                  </div>
+                </td>
+                @for (limit of limits(item); track $index) {
+                  <td>{{ limit == null ? ('SUBSCRIPTION.UNLIMITED' | translate) : (limit | localeNumber) }}</td>
+                }
+                <td>{{ item.doctorsCount | localeNumber }}</td>
+                <td class="actions-col">
+                  <button type="button" (click)="openDialog(item.clone())" class="table-action-gray-btn"
+                          [attr.aria-label]="('COMMON.EDIT' | translate) + ': ' + (item | localeName)" [title]="'COMMON.EDIT' | translate">
+                    <i class="pi pi-pencil" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      } @else {
+        <div class="workspace-state" role="status">
+          <i class="pi pi-sparkles empty-icon" aria-hidden="true"></i>
+          <p>{{ (listLoadFailed ? 'COMMON.ERROR_OCCURRED' : 'COMMON.NO_DATA') | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

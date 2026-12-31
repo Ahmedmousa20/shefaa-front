@@ -43,6 +43,8 @@ export class TeamComponent {
   protected readonly reload$ = new Subject<void>();
 
   constructor() {
+    // The admin may have changed the limit since the page was opened
+    this.planUsage.refresh();
     merge(this.reload$, inject(SharedService).clinicDataSaved$)
       .pipe(
         startWith(null),

@@ -1,5 +1,5 @@
-import { SubscriptionPlan } from '@/enums/subscription-plan.enum';
 import { SubscriptionStatus } from '@/enums/subscription-status.enum';
+import { PlanDuration } from './subscription-plan-info';
 
 // limit is missing when the plan has no limit for it
 export interface PlanLimitUsage {
@@ -7,8 +7,11 @@ export interface PlanLimitUsage {
   limit?: number | null;
 }
 
-export interface PlanLimitsUsage {
-  plan: SubscriptionPlan;
+export interface PlanLimitsUsage extends PlanDuration {
+  plan: number;
+  planName: string;
+  planNameAr: string;
+  price: number;
   status: SubscriptionStatus;
   expiresAt?: string;
   isExpired: boolean;
@@ -16,4 +19,5 @@ export interface PlanLimitsUsage {
   assistants: PlanLimitUsage;
   patients: PlanLimitUsage;
   whatsAppMessages: PlanLimitUsage;
+  automations: PlanLimitUsage;
 }

@@ -26,8 +26,11 @@
           </div>
           @if (planOf(solution.plan); as plan) {
             <div class="part">
-              <h3>{{ 'SOLUTIONS.SIZE' | translate: { plan: plan.name } }}</h3>
-              <p>{{ 'SUBSCRIPTION.BRANCHES_LABEL' | translate }} {{ plan.branchesLimit | localeNumber }}<br />{{ 'SUBSCRIPTION.ASSISTANTS_LABEL' | translate }} {{ plan.assistantsLimit | localeNumber }}</p>
+              <h3>{{ 'SOLUTIONS.SIZE' | translate: { plan: plan | localeName } }}</h3>
+              <p>
+                {{ 'SUBSCRIPTION.BRANCHES_LABEL' | translate }} {{ plan.branchesLimit == null ? ('SUBSCRIPTION.UNLIMITED' | translate) : (plan.branchesLimit | localeNumber) }}<br />
+                {{ 'SUBSCRIPTION.ASSISTANTS_LABEL' | translate }} {{ plan.assistantsLimit == null ? ('SUBSCRIPTION.UNLIMITED' | translate) : (plan.assistantsLimit | localeNumber) }}
+              </p>
             </div>
           }
           <a routerLink="/contact" fragment="demo" class="btn btn-lg dark-btn mt-auto w-full">{{ 'COMPANY.REQUEST_DEMO' | translate }}<i class="pi pi-arrow-left ltr:rotate-180" aria-hidden="true"></i></a>

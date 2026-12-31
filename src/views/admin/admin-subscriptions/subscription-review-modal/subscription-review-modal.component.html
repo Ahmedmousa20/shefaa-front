@@ -6,11 +6,11 @@
     <h2 id="editor-dialog-title" class="text-lg font-semibold text-surface-900 mb-4">{{ 'ADMIN.REVIEW_SUBSCRIPTION' | translate }}</h2>
     <form [formGroup]="form" (ngSubmit)="activate()">
       <p class="mb-4">{{ subscription.doctorName }}</p>
-      @if (subscription.requestedPlan) {
+      @if (requestedPlan) {
         <p class="mb-4 rounded-lg bg-surface-100 p-3 font-semibold">
           {{ 'ADMIN.REQUESTED' | translate }}
-          {{ 'ADMIN.PLAN_' + subscription.requestedPlan | translate }},
-          {{ (subscription.requestedBillingCycle === 1 ? 'COMMON.ANNUAL' : 'COMMON.MONTHLY') | translate }},
+          {{ requestedPlan | localeName }},
+          {{ requestedPlan.price | localeNumber }} {{ 'COMMON.EGP' | translate }},
           {{ (subscription.paymentMethod === 'instapay' ? 'SUBSCRIPTION.INSTAPAY' : 'SUBSCRIPTION.VODAFONE_CASH') | translate }}
         </p>
       }
@@ -23,18 +23,14 @@
           {{ (receiptFailed ? 'ADMIN.RECEIPT_FAILED' : subscription.hasReceipt ? 'COMMON.LOADING' : 'ADMIN.NO_RECEIPT') | translate }}
         </p>
       }
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-        <div>
-          <label class="label" for="review-plan">{{ 'ADMIN.PLAN' | translate }} *</label>
-          <p-select inputId="review-plan" formControlName="plan" [options]="plans" optionValue="value" optionLabel="label"
-                    appendTo="body" class="w-full"></p-select>
-        </div>
-        <div>
-          <label class="label" for="review-cycle">{{ 'ADMIN.BILLING_CYCLE' | translate }} *</label>
-          <p-select inputId="review-cycle" formControlName="billingCycle" [options]="cycles" optionValue="value" optionLabel="label"
-                    appendTo="body" class="w-full"></p-select>
-        </div>
+      <div class="mb-4">
+        <label class="label" for="review-plan">{{ 'ADMIN.PLAN' | translate }} *</label>
+        <p-select inputId="review-plan" formControlName="plan" [options]="plans" optionValue="id" [optionLabel]="nameField"
+                  appendTo="body" class="w-full"></p-select>
       </div>
+      @if (chosenPlan; as plan) {
+        <p class="mb-2 text-sm">{{ 'ADMIN.DURATION' | translate }}: {{ plan | planDuration }}</p>
+      }
       <p class="text-sm text-surface-500">{{ 'ADMIN.ACTIVATE_HINT' | translate }}</p>
       <div class="flex flex-wrap gap-3 justify-end mt-6 pt-4 border-t border-surface-200">
         @if (canReject) {

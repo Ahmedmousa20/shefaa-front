@@ -36,7 +36,6 @@
               <tr>
                 <th>{{ 'ADMIN.DOCTOR' | translate }}</th>
                 <th>{{ 'ADMIN.PLAN' | translate }}</th>
-                <th>{{ 'ADMIN.BILLING_CYCLE' | translate }}</th>
                 <th>{{ 'COMMON.STATUS' | translate }}</th>
                 <th>{{ 'ADMIN.EXPIRES_AT' | translate }}</th>
                 <th class="actions-col">{{ 'COMMON.ACTION' | translate }}</th>
@@ -48,8 +47,7 @@
                   {{ item.doctorName }}
                   <div class="text-xs text-surface-500"><span dir="ltr">{{ item.doctorEmail }}</span></div>
                 </td>
-                <td>{{ 'ADMIN.PLAN_' + item.plan | translate }}</td>
-                <td>{{ (item.billingCycle === 1 ? 'COMMON.ANNUAL' : 'COMMON.MONTHLY') | translate }}</td>
+                <td>{{ planOf(item) | localeName }}</td>
                 <td>{{ 'ADMIN.STATUS_' + item.status | translate }}</td>
                 <td>{{ (item.expiresAt | localeDate) || '-' }}</td>
                 <td class="actions-col">

@@ -1,13 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize, forkJoin } from 'rxjs';
-import { BillingCycle } from '@/enums/billing-cycle.enum';
 import { SubscriptionPlan } from '@/enums/subscription-plan.enum';
 import { SubscriptionStatus } from '@/enums/subscription-status.enum';
 import { PaymentAccount } from '@/models/clinic/payment-account';
 import { Subscription } from '@/models/clinic/subscription';
 import { SubscriptionPlanInfo } from '@/models/clinic/subscription-plan-info';
+import { LocaleNamePipe } from '@/pipes/locale-name.pipe';
 import { LocaleNumberPipe } from '@/pipes/locale-number.pipe';
+import { PlanDurationPipe } from '@/pipes/plan-duration.pipe';
 import { PlanUsageService } from '@/services/clinic/plan-usage.service';
 import { SubscriptionService } from '@/services/clinic/subscription.service';
 import { ConfigService } from '@/services/config.service';
@@ -25,7 +26,7 @@ import { ReceiptPickerComponent } from './receipt-picker/receipt-picker.componen
 @Component({
   selector: 'app-upgrade',
   imports: [
-    TranslatePipe, LocaleNumberPipe, CopyButtonComponent, EmptyStateComponent, ListSkeletonComponent,
+    TranslatePipe, LocaleNamePipe, LocaleNumberPipe, PlanDurationPipe, CopyButtonComponent, EmptyStateComponent, ListSkeletonComponent,
     PageHeaderComponent, SegmentedComponent, PlanPickerComponent, ReceiptPickerComponent,
   ],
   templateUrl: './upgrade.component.html',
@@ -42,29 +43,27 @@ export class UpgradeComponent {
   protected readonly loaded = signal(false);
   protected readonly failed = signal(false);
 
-  protected readonly cycles = BillingCycle;
-  protected readonly planId = signal(SubscriptionPlan.Starter);
-  protected readonly cycle = signal(BillingCycle.Monthly);
+  protected readonly planId = signal<number>(SubscriptionPlan.Starter);
   protected readonly method = signal<string>('');
   protected readonly receipt = signal<File | null>(null);
   protected readonly receiptMissing = signal(false);
   protected readonly sending = signal(false);
 
   protected readonly plan = computed(() => this.plans().find(({ id }) => id === this.planId()));
-  protected readonly price = computed(() => (this.cycle() === BillingCycle.Annual ? this.plan()?.priceAnnual : this.plan()?.priceMonthly) ?? null);
   protected readonly account = computed(() => this.accounts().find(({ method }) => method === this.method()));
   protected readonly methods = computed(() => this.accounts().map(({ method }) => ({ label: `SUBSCRIPTION.${method === 'instapay' ? 'INSTAPAY' : 'VODAFONE_CASH'}`, value: method as string })));
   protected readonly isPending = computed(() => this.current()?.status === SubscriptionStatus.PendingReview);
   protected readonly paidPlan = computed(() => {
     const current = this.current();
-    return current && current.plan !== SubscriptionPlan.Trial ? (current.plan as SubscriptionPlan) : null;
+    return current && current.plan !== SubscriptionPlan.Trial ? current.plan : null;
   });
   // What the clinic has and the chosen plan has no room for
   protected readonly tooSmall = computed(() => {
     const usage = this.planUsage.usage();
     const plan = this.plan();
     if (!usage || !plan) return false;
-    return usage.branches.used > (plan.branchesLimit ?? Infinity) || usage.assistants.used > (plan.assistantsLimit ?? Infinity);
+    return usage.branches.used > (plan.branchesLimit ?? Infinity) || usage.assistants.used > (plan.assistantsLimit ?? Infinity)
+      || usage.automations.used > (plan.automationsLimit ?? Infinity);
   });
   protected readonly supportUrl: string | null;
 
@@ -72,6 +71,8 @@ export class UpgradeComponent {
     const support = inject(ConfigService).CONFIG.SUPPORT_WHATSAPP;
     this.supportUrl = support ? `https://wa.me/${support}` : null;
     this.load();
+    // The admin may have changed the limits since the page was opened
+    this.planUsage.refresh();
   }
 
   protected load(): void {
@@ -82,7 +83,9 @@ export class UpgradeComponent {
         this.accounts.set(accounts);
         this.method.set(accounts[0]?.method ?? '');
         this.current.set(current);
-        this.planId.set((current?.requestedPlan || current?.plan || plans[0]?.id) as SubscriptionPlan);
+        // The trial and a plan that was hidden aren't in the list
+        const wanted = current?.requestedPlan ?? current?.plan;
+        this.planId.set((plans.find(({ id }) => id === wanted) ?? plans[0])?.id);
         this.loaded.set(true);
       },
       error: () => this.failed.set(true),
@@ -92,11 +95,11 @@ export class UpgradeComponent {
   protected send(): void {
     const receipt = this.receipt();
     this.receiptMissing.set(!receipt);
-    if (!receipt || this.price() === null || !this.account() || this.sending()) return;
+    if (!receipt || !this.plan() || !this.account() || this.sending()) return;
 
     this.sending.set(true);
     this.subscriptions
-      .sendReceipt(receipt, { plan: this.planId(), billingCycle: this.cycle(), paymentMethod: this.method() })
+      .sendReceipt(receipt, { plan: this.planId(), paymentMethod: this.method() })
       .pipe(finalize(() => this.sending.set(false)))
       .subscribe({
         next: () => {

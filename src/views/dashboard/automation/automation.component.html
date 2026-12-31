@@ -9,6 +9,11 @@
     <i class="pi mt-1" [class]="isConnected() ? 'pi-info-circle' : 'pi-exclamation-triangle'" aria-hidden="true"></i>
     {{ (isConnected() ? 'AUTOMATION.CONSENT_HINT' : 'AUTOMATION.NOT_CONNECTED') | translate }}
   </p>
+  @if (usage(); as automations) {
+    @if (automations.limit != null) {
+      <p class="mb-4 text-muted">{{ 'AUTOMATION.USED' | translate }} {{ automations.used | localeNumber }} / {{ automations.limit | localeNumber }}</p>
+    }
+  }
   <div class="grid gap-5 lg:grid-cols-2">
     @for (rule of list; track rule.id) {
       <article class="workspace-panel flex flex-col p-6" [attr.aria-labelledby]="'rule-' + rule.id">

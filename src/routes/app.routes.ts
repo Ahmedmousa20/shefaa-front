@@ -11,7 +11,7 @@ import {
   adminDoctorResolver,
   adminSpecialtyResolver,
   adminDrugResolver,
-  adminDemoRequestResolver, adminSubscriptionResolver,
+  adminDemoRequestResolver, adminPlanResolver, adminSubscriptionResolver,
 } from '@/resolvers/admin/admin.resolvers';
 
 export const routes: Routes = [
@@ -331,6 +331,13 @@ export const routes: Routes = [
         resolve: { list: adminSubscriptionResolver },
         loadComponent: () =>
           import('../views/admin/admin-subscriptions/admin-subscriptions-list.component').then((m) => m.AdminSubscriptionsListComponent),
+      },
+      {
+        path: 'plans',
+        data: { title: 'ADMIN.PLANS' },
+        resolve: { list: adminPlanResolver },
+        loadComponent: () =>
+          import('../views/admin/admin-plans/admin-plans-list.component').then((m) => m.AdminPlansListComponent),
       },
       {
         path: 'demo-requests',
